@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Secure Drop Travel | Student Campus Timings, Verification, Peer Network & Group Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(14, 165, 233, 0.14), transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(16, 185, 129, 0.13), transparent 45%),
+        linear-gradient(145deg, #f8fafc 0%, #eff6ff 55%, #e0f2fe 100%);
+      color: #0f172a;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(186, 230, 253, 0.9);
+      box-shadow: 0 12px 30px -12px rgba(2, 132, 199, 0.14), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+    }
+    .modern-input {
+      background: rgba(248, 250, 252, 0.95);
+      border: 1px solid #cbd5e1;
+      transition: all 0.2s ease;
+    }
+    .modern-input:focus {
+      background: #ffffff;
+      border-color: #0284c7;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+      outline: none;
+    }
+    .tab-btn-active {
+      background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 16px -4px rgba(2, 132, 199, 0.45);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between p-3 sm:p-5 selection:bg-sky-600 selection:text-white">
+
+  <!-- LOGIN / STUDENT ACCESS CARD -->
+  <div id="authScreen" class="glass-card p-7 sm:p-8 rounded-3xl w-full max-w-md my-auto">
+    <div class="text-center mb-6">
+      <div class="inline-flex items-center justify-center w-14 h-14 bg-gradient-to-br from-sky-600 to-emerald-600 text-white rounded-2xl shadow-lg shadow-sky-600/25 mb-3">
+        <i class="fa-solid fa-graduation-cap text-2xl"></i>
+      </div>
+      <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 mb-2">Student Campus & Commute Hub</span>
+      <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Secure Drop Travel</h1>
+      <p class="text-xs text-slate-500 font-semibold mt-1">Campus Timings, Student Verification, Peer Add & Route Groups</p>
+    </div>
+
+    <div class="space-y-3.5 text-xs">
+      <div>
+        <label class="block font-bold text-slate-700 mb-1">Student Name</label>
+        <input type="text" id="authName" placeholder="e.g. Sana Batool / Bilal Ahmed" class="modern-input w-full rounded-xl p-3 text-slate-900 font-medium">
+      </div>
+      <div>
+        <label class="block font-bold text-slate-700 mb-1">Student Email</label>
+        <input type="email" id="authEmail" placeholder="student@campus.edu.pk" class="modern-input w-full rounded-xl p-3 text-slate-900 font-medium">
+      </div>
+      <div>
+        <label class="block font-bold text-slate-700 mb-1">School / College / University</label>
+        <input type="text" id="authInstitute" placeholder="e.g. KIU Gilgit / UOBS Skardu / Public College" class="modern-input w-full rounded-xl p-3 text-slate-900 font-medium">
+      </div>
+      <button type="button" onclick="loginStudentHub()" class="w-full bg-gradient-to-r from-sky-600 to-emerald-600 hover:from-sky-700 hover:to-emerald-700 text-white py-3.5 rounded-xl font-extrabold text-xs uppercase tracking-wider shadow-lg shadow-sky-600/20 transition mt-2">
+        Enter Secure Drop Travel
+      </button>
+    </div>
+  </div>
+
+  <!-- MAIN STUDENT HUB APP -->
+  <div id="mainApp" class="w-full max-w-3xl space-y-5 hidden pb-16 my-auto">
+
+    <!-- Header -->
+    <header class="glass-card p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-600 to-emerald-600 text-white flex items-center justify-center shadow shrink-0">
+          <i class="fa-solid fa-shield-halved text-lg"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-extrabold text-slate-900 truncate">Secure Drop Travel</h1>
+            <span id="headerVerifiedBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">Pending Verification</span>
+          </div>
+          <p id="headerStudentSub" class="text-[11px] text-slate-600 font-medium truncate">Student Community & Commute Planner</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="copyInviteLink()" class="bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 px-3 py-1.5 rounded-xl text-[11px] font-bold transition">
+          <i class="fa-solid fa-user-plus mr-1"></i>Invite Classmates
+        </button>
+        <button type="button" onclick="logoutStudentHub()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3 py-1.5 rounded-xl text-[11px] font-bold transition">
+          Switch Account
+        </button>
+      </div>
+    </header>
+
+    <!-- Live Student Status & Leave-Home Countdown Banner -->
+    <div class="bg-gradient-to-r from-slate-900 via-sky-950 to-emerald-950 text-white p-4 sm:p-5 rounded-3xl shadow-xl border border-sky-400/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-300/30">
+          Smart Departure & Class Schedule System
+        </span>
+        <h2 id="nextDepartureHeadline" class="text-base sm:text-lg font-extrabold">Set your school/college/university class time to calculate when to leave home</h2>
+        <p id="nextDepartureDetail" class="text-xs text-sky-100/90">Includes travel time + buffer + boarding prep time so you never miss class or transport.</p>
+      </div>
+      <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-3 text-center shrink-0 min-w-[140px]">
+        <p class="text-[10px] font-bold uppercase text-sky-200">Leave Home By</p>
+        <p id="leaveHomeClock" class="text-xl font-extrabold text-emerald-300 mt-0.5">--:--</p>
+        <p id="classTimeBadge" class="text-[10px] text-sky-100 mt-0.5">Class: --:--</p>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="glass-card p-1.5 rounded-2xl grid grid-cols-2 sm:grid-cols-5 gap-1 text-center text-[11px] font-bold">
+      <button type="button" id="tab-timings" onclick="switchHubTab('timings')" class="tab-btn-active py-2.5 px-2 rounded-xl transition flex items-center justify-center gap-1.5">
+        <i class="fa-solid fa-clock"></i> <span>Timings & Admission</span>
+      </button>
+      <button type="button" id="tab-verify" onclick="switchHubTab('verify')" class="text-slate-700 hover:bg-sky-50 py-2.5 px-2 rounded-xl transition flex items-center justify-center gap-1.5">
+        <i class="fa-solid fa-id-card text-sky-600"></i> <span>ID Verification</span>
+      </button>
+      <button type="button" id="tab-peers" onclick="switchHubTab('peers')" class="text-slate-700 hover:bg-sky-50 py-2.5 px-2 rounded-xl transition flex items-center justify-center gap-1.5">
+        <i class="fa-solid fa-user-group text-sky-600"></i> <span>Add Friends</span>
+      </button>
+      <button type="button" id="tab-groups" onclick="switchHubTab('groups')" class="text-slate-700 hover:bg-sky-50 py-2.5 px-2 rounded-xl transition flex items-center justify-center gap-1.5">
+        <i class="fa-solid fa-users-rectangle text-sky-600"></i> <span>Groups & Chat</span>
+      </button>
+      <button type="button" id="tab-admin" onclick="switchHubTab('admin')" class="text-slate-700 hover:bg-sky-50 py-2.5 px-2 rounded-xl transition flex items-center justify-center gap-1.5 col-span-2 sm:col-span-1">
+        <i class="fa-solid fa-user-shield text-emerald-600"></i> <span>Verify & Admissions</span>
+      </button>
+    </div>
+
+    <!-- TAB 1: COLLEGE/SCHOOL DEPARTURE TIMINGS & STUDENT ADMISSION -->
+    <div id="hubTab-timings" class="space-y-5">
+
+      <!-- When Should Student Leave Home / Travel System -->
+      <div class="glass-card p-5 sm:p-6 rounded-3xl space-y-4">
+        <div class="border-b border-slate-200/80 pb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+              <i class="fa-solid fa-person-walking-luggage text-sky-600"></i> Student Travel & Departure Time System
+            </h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">Enter your college, school, or university class start time, travel duration, and prep buffer to know exact departure time.</p>
+          </div>
+          <span class="text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-full">Smart Departure Planner</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Institution Type</label>
+            <select id="instTypeSelect" onchange="calculateDepartureSchedule()" class="modern-input w-full rounded-xl p-2.5 font-semibold text-slate-900">
+              <option value="School">School</option>
+              <option value="College" selected>College</option>
+              <option value="University">University</option>
+              <option value="Academy / Coaching">Academy / Coaching</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Class / Assembly Start (24h)</label>
+            <input type="time" id="classStartTime" value="08:30" onchange="calculateDepartureSchedule()" class="modern-input w-full rounded-xl p-2.5 font-bold text-slate-900">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Travel Time (Minutes)</label>
+            <input type="number" id="travelMinutesInput" value="25" min="5" max="240" oninput="calculateDepartureSchedule()" class="modern-input w-full rounded-xl p-2.5 font-bold text-slate-900">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Prep & Buffer (Minutes)</label>
+            <input type="number" id="bufferMinutesInput" value="15" min="0" max="90" oninput="calculateDepartureSchedule()" class="modern-input w-full rounded-xl p-2.5 font-bold text-slate-900">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">College / School / Uni Name</label>
+            <input type="text" id="scheduleCampusInput" oninput="calculateDepartureSchedule()" placeholder="e.g. KIU / Degree College / Public School" class="modern-input w-full rounded-xl p-2.5 font-medium text-slate-900">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Pickup Area / Stop</label>
+            <input type="text" id="schedulePickupInput" oninput="calculateDepartureSchedule()" placeholder="e.g. Danyore / Eidgah / Aliabad" class="modern-input w-full rounded-xl p-2.5 font-medium text-slate-900">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Return / Off Time (24h)</label>
+            <input type="time" id="classEndTime" value="14:15" onchange="calculateDepartureSchedule()" class="modern-input w-full rounded-xl p-2.5 font-bold text-slate-900">
+          </div>
+        </div>
+
+        <div id="departureTimelineCard" class="bg-sky-50/90 border border-sky-200/80 rounded-2xl p-4 space-y-2 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-extrabold text-slate-900" id="timelineSummaryTitle">Daily Departure Breakdown</span>
+            <span class="text-[10px] font-bold bg-sky-600 text-white px-2.5 py-0.5 rounded-full" id="timelineTotalLead">Total Lead: 40 mins before class</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-[11px]">
+            <div class="bg-white p-2.5 rounded-xl border border-sky-200/60">
+              <p class="text-[10px] font-bold text-slate-500 uppercase">1. Wake / Get Ready</p>
+              <p id="stepReadyTime" class="font-extrabold text-slate-900 mt-0.5">--:--</p>
+            </div>
+            <div class="bg-white p-2.5 rounded-xl border border-sky-200/60">
+              <p class="text-[10px] font-bold text-slate-500 uppercase">2. Leave Home / Van Pick</p>
+              <p id="stepLeaveTime" class="font-extrabold text-emerald-700 mt-0.5">--:--</p>
+            </div>
+            <div class="bg-white p-2.5 rounded-xl border border-sky-200/60">
+              <p class="text-[10px] font-bold text-slate-500 uppercase">3. Campus Drop & Return</p>
+              <p id="stepDropReturnTime" class="font-extrabold text-sky-700 mt-0.5">--:--</p>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" onclick="saveStudentTimetable()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl text-xs transition shadow">
+          Save My Daily Class & Travel Schedule
+        </button>
+      </div>
+
+      <!-- New Student Admission / Transport Pass Enrollment Form -->
+      <div class="glass-card p-5 sm:p-6 rounded-3xl space-y-4">
+        <div class="border-b border-slate-200/80 pb-3 flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+              <i class="fa-solid fa-user-graduate text-emerald-600"></i> Bring More Students — New Admission / Pass Enrollment
+            </h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">Enroll yourself or a classmate/sibling into Secure Drop Travel with institute, shift timing, and pass plan.</p>
+          </div>
+          <span class="text-[10px] font-extrabold bg-sky-100 text-sky-800 px-2.5 py-1 rounded-full">Admissions Open</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <input type="text" id="admStudentName" placeholder="Student Full Name" class="modern-input rounded-xl p-2.5 font-medium text-slate-900">
+          <input type="text" id="admInstituteName" placeholder="School / College / University Name" class="modern-input rounded-xl p-2.5 font-medium text-slate-900">
+          <input type="text" id="admClassGrade" placeholder="Class / Semester / Department (e.g. BS CS 4th / 12th)" class="modern-input rounded-xl p-2.5 font-medium text-slate-900">
+          <input type="text" id="admPickupDrop" placeholder="Pickup Zone ➔ Campus Drop (e.g. Danyore ➔ KIU)" class="modern-input rounded-xl p-2.5 font-medium text-slate-900">
+          <input type="text" id="admShiftTiming" placeholder="Morning / Return Timing (e.g. Leave 07:50 AM / Off 02:15 PM)" class="modern-input rounded-xl p-2.5 font-medium text-slate-900">
+          <input type="text" id="admPhoneGuardian" placeholder="Student & Guardian Phone (e.g. 0300-1112233)" class="modern-input rounded-xl p-2.5 font-medium text-slate-900">
+        </div>
+
+        <button type="button" onclick="submitStudentAdmission()" class="w-full bg-gradient-to-r from-sky-600 to-emerald-600 hover:from-sky-700 hover:to-emerald-700 text-white font-extrabold py-3 rounded-xl text-xs uppercase tracking-wider shadow-md transition">
+          Submit Student Admission / Pass Request
+        </button>
+
+        <div id="studentAdmissionsList" class="space-y-2 pt-1 text-xs"></div>
+      </div>
+    </div>
+
+    <!-- TAB 2: STUDENT INSTITUTION VERIFICATION -->
+    <div id="hubTab-verify" class="space-y-5 hidden">
+      <div class="glass-card p-5 sm:p-6 rounded-3xl space-y-4">
+        <div class="border-b border-slate-200/80 pb-3 flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+              <i class="fa-solid fa-id-card text-sky-600"></i> Student Institution Verification
+            </h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">Verify which school, college, or university you attend so classmates and route groups know you are a real student.</p>
+          </div>
+          <span id="verifyStatusPill" class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">Unverified</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Institution Category</label>
+            <select id="verInstCategory" class="modern-input w-full rounded-xl p-2.5 font-semibold text-slate-900">
+              <option value="University">University</option>
+              <option value="Degree / Inter College">Degree / Inter College</option>
+              <option value="High / Secondary School">High / Secondary School</option>
+              <option value="Academy / Institute">Academy / Institute</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">College / School / University Name</label>
+            <input type="text" id="verInstName" placeholder="e.g. Karakoram International University" class="modern-input w-full rounded-xl p-2.5 font-medium text-slate-900">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Student ID / Roll Number</label>
+            <input type="text" id="verRollNo" placeholder="e.g. KIU-BSCS-2026-041" class="modern-input w-full rounded-xl p-2.5 font-medium text-slate-900">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Campus / City / Route</label>
+            <input type="text" id="verCampusRoute" placeholder="e.g. Gilgit Main Campus • Danyore Route" class="modern-input w-full rounded-xl p-2.5 font-medium text-slate-900">
+          </div>
+        </div>
+
+        <button type="button" onclick="submitStudentVerification()" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-3 rounded-xl text-xs transition shadow">
+          Submit Student Verification Request
+        </button>
+
+        <div id="myVerificationCard" class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 text-xs space-y-1">
+          <p class="font-bold text-slate-700">No verification record submitted yet.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: ADD FRIENDS / PEER CONNECTIONS & DIRECT STUDENT CHAT -->
+    <div id="hubTab-peers" class="space-y-5 hidden">
+      <div class="glass-card p-5 sm:p-6 rounded-3xl space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200/80 pb-3">
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+              <i class="fa-solid fa-user-group text-sky-600"></i> Students Directory — Add Friends & Connect
+            </h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">Find students from your college, school, university, or route, add them as friends, and message them directly.</p>
+          </div>
+          <span id="friendsCountBadge" class="text-[10px] font-extrabold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full self-start sm:self-auto">0 Friends Added</span>
+        </div>
+
+        <input type="text" id="peerSearchInput" oninput="renderStudentDirectory()" placeholder="Search student by name, college/school/university, or route..." class="modern-input w-full rounded-xl p-2.5 text-xs font-medium text-slate-900">
+
+        <div id="studentDirectoryList" class="space-y-2.5 text-xs"></div>
+      </div>
+
+      <!-- Direct 1-on-1 Chat with Selected Friend -->
+      <div class="glass-card p-5 sm:p-6 rounded-3xl space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h4 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+            <i class="fa-solid fa-message text-emerald-600"></i>
+            <span id="dmActiveTitle">Direct Student Chat — Select a Friend Above</span>
+          </h4>
+        </div>
+        <div id="dmMessagesBox" class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 h-44 overflow-y-auto space-y-2 text-xs">
+          <p class="text-slate-400 text-center py-4">Add and click "Chat" on a student friend to start messaging.</p>
+        </div>
+        <div class="flex gap-2">
+          <input type="text" id="dmInput" onkeydown="if(event.key==='Enter') sendFriendDirectMessage()" placeholder="Message your classmate about van timing, seat, or notes..." class="modern-input flex-1 rounded-xl p-2.5 text-xs text-slate-900 font-medium">
+          <button type="button" onclick="sendFriendDirectMessage()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition shadow">Send</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: CREATE GROUPS & CAMPUS/ROUTE GROUP CHAT -->
+    <div id="hubTab-groups" class="space-y-5 hidden">
+      <div class="glass-card p-5 sm:p-6 rounded-3xl space-y-4">
+        <div class="border-b border-slate-200/80 pb-3">
+          <h3 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+            <i class="fa-solid fa-users-rectangle text-sky-600"></i> Create Campus / Route Group
+          </h3>
+          <p class="text-[11px] text-slate-500 mt-0.5">Create a group for your college, school, university department, or daily van/pickup route.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+          <input type="text" id="newGroupNameInput" placeholder="Group Name (e.g. KIU Morning Van Group)" class="modern-input rounded-xl p-2.5 font-medium text-slate-900">
+          <input type="text" id="newGroupCampusInput" placeholder="College / School / Route" class="modern-input rounded-xl p-2.5 font-medium text-slate-900">
+          <input type="text" id="newGroupTimeInput" placeholder="Departure Time (e.g. 07:50 AM)" class="modern-input rounded-xl p-2.5 font-medium text-slate-900">
+        </div>
+        <button type="button" onclick="createStudentGroup()" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 rounded-xl text-xs transition shadow">
+          Create & Join Group
+        </button>
+
+        <div id="groupsListContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs pt-1"></div>
+      </div>
+
+      <!-- Active Group Chat Room -->
+      <div class="glass-card p-5 sm:p-6 rounded-3xl space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h4 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+            <i class="fa-solid fa-comments text-sky-600"></i>
+            <span id="activeGroupRoomTitle">Group Chat Room</span>
+          </h4>
+          <span id="activeGroupMeta" class="text-[10px] font-bold bg-sky-100 text-sky-800 px-2.5 py-0.5 rounded-full">Campus & Route Chat</span>
+        </div>
+        <div id="groupChatBox" class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 h-52 overflow-y-auto space-y-2 text-xs"></div>
+        <div class="flex gap-2">
+          <input type="text" id="groupChatInput" onkeydown="if(event.key==='Enter') sendGroupChatMessage()" placeholder="Share pickup updates, arrival times, or class reminders with the group..." class="modern-input flex-1 rounded-xl p-2.5 text-xs text-slate-900 font-medium">
+          <button type="button" onclick="sendGroupChatMessage()" class="bg-sky-600 hover:bg-sky-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition shadow">Post</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: VERIFICATION & ADMISSIONS DESK -->
+    <div id="hubTab-admin" class="space-y-5 hidden">
+      <div class="glass-card p-5 sm:p-6 rounded-3xl space-y-4">
+        <div class="border-b border-slate-200/80 pb-3 flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+              <i class="fa-solid fa-user-shield text-emerald-600"></i> Student Verification & Admissions Queue
+            </h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">Review student school/college/university verification requests and approve new student admissions.</p>
+          </div>
+          <span class="text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-full">Operations Desk</span>
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="text-xs font-extrabold text-slate-800 uppercase">Student ID Verification Requests</h4>
+          <div id="adminVerifyQueue" class="space-y-2 text-xs"></div>
+        </div>
+
+        <div class="space-y-2 pt-2 border-t border-slate-200/70">
+          <h4 class="text-xs font-extrabold text-slate-800 uppercase">New Student Admission Requests</h4>
+          <div id="adminAdmissionsQueue" class="space-y-2 text-xs"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const STORAGE_KEY = "secure_drop_travel_hub_v1";
+
+    const defaultState = {
+      currentUser: null,
+      schedule: {
+        instType: "College",
+        classStart: "08:30",
+        travelMinutes: 25,
+        bufferMinutes: 15,
+        campus: "Karakoram International University / College",
+        pickup: "Danyore / Eidgah",
+        classEnd: "14:15"
+      },
+      students: [
+        { id: "stu_1", name: "Amina Karim", email: "amina@kiu.edu.pk", institute: "KIU Gilgit", rollNo: "KIU-2025-102", route: "Danyore ➔ KIU", verified: true },
+        { id: "stu_2", name: "Daniyal Baig", email: "daniyal@uobs.edu.pk", institute: "University of Baltistan", rollNo: "UOBS-2025-044", route: "Skardu City ➔ UOBS", verified: true },
+        { id: "stu_3", name: "Hira Shah", email: "hira@hunzacollege.edu.pk", institute: "Hunza Public College", rollNo: "HPC-2026-019", route: "Aliabad ➔ Karimabad", verified: true },
+        { id: "stu_4", name: "Zeeshan Mir", email: "zeeshan@astorecollege.edu.pk", institute: "Govt Degree College Astore", rollNo: "GDCA-2026-088", route: "Eidgah ➔ College", verified: false }
+      ],
+      verifications: [],
+      admissions: [],
+      friends: ["stu_1"],
+      directMessages: {
+        "stu_1": [
+          { sender: "Amina Karim", text: "Hi! Are you taking the morning van at 07:50 AM today?", time: "07:20 AM" }
+        ]
+      },
+      groups: [
+        {
+          id: "grp_morning",
+          name: "Morning College & University Van Group",
+          campus: "Gilgit / Skardu / Hunza Campuses",
+          departureTime: "07:50 AM",
+          members: 14,
+          messages: [
+            { sender: "Amina Karim", text: "Morning everyone! Van pickup starts in 25 mins near main stop.", time: "07:25 AM" },
+            { sender: "Daniyal Baig", text: "On my way to the pickup point now.", time: "07:32 AM" }
+          ]
+        },
+        {
+          id: "grp_exam",
+          name: "Exam & Late Shift Commuters",
+          campus: "All Verified Campuses",
+          departureTime: "10:15 AM",
+          members: 8,
+          messages: [
+            { sender: "Hira Shah", text: "Anyone going for the afternoon paper or lab session today?", time: "09:40 AM" }
+          ]
+        }
+      ],
+      activeGroupId: "grp_morning",
+      activeFriendId: "stu_1"
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
+        return Object.assign(JSON.parse(JSON.stringify(defaultState)), JSON.parse(raw));
+      } catch (e) {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function loginStudentHub() {
+      const name = document.getElementById("authName").value.trim() || "Student Member";
+      const email = (document.getElementById("authEmail").value.trim() || "student@securedrop.edu.pk").toLowerCase();
+      const institute = document.getElementById("authInstitute").value.trim() || "Gilgit-Baltistan Institute";
+
+      const myId = "user_" + email.replace(/[^a-z0-9]/g, "_");
+      state.currentUser = { id: myId, name, email, institute };
+
+      if (!state.students.some((s) => s.id === myId)) {
+        state.students.unshift({
+          id: myId,
+          name,
+          email,
+          institute,
+          rollNo: "Pending ID",
+          route: state.schedule.pickup + " ➔ " + institute,
+          verified: false
+        });
+      }
+      saveState();
+      bootMainApp();
+    }
+
+    function logoutStudentHub() {
+      state.currentUser = null;
+      saveState();
+      document.getElementById("mainApp").classList.add("hidden");
+      document.getElementById("authScreen").classList.remove("hidden");
+    }
+
+    function bootMainApp() {
+      if (!state.currentUser) return;
+      document.getElementById("authScreen").classList.add("hidden");
+      document.getElementById("mainApp").classList.remove("hidden");
+
+      const meStudent = state.students.find((s) => s.id === state.currentUser.id);
+      const isVerified = Boolean(meStudent && meStudent.verified);
+
+      document.getElementById("headerStudentSub").innerText = `${state.currentUser.name} • ${state.currentUser.institute}`;
+      const badge = document.getElementById("headerVerifiedBadge");
+      if (isVerified) {
+        badge.className = "text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200";
+        badge.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i>Verified Student`;
+      } else {
+        badge.className = "text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200";
+        badge.innerText = "Pending Verification";
+      }
+
+      document.getElementById("instTypeSelect").value = state.schedule.instType;
+      document.getElementById("classStartTime").value = state.schedule.classStart;
+      document.getElementById("travelMinutesInput").value = state.schedule.travelMinutes;
+      document.getElementById("bufferMinutesInput").value = state.schedule.bufferMinutes;
+      document.getElementById("scheduleCampusInput").value = state.schedule.campus || state.currentUser.institute;
+      document.getElementById("schedulePickupInput").value = state.schedule.pickup;
+      document.getElementById("classEndTime").value = state.schedule.classEnd;
+
+      calculateDepartureSchedule();
+      renderVerificationTab();
+      renderStudentDirectory();
+      renderDirectMessages();
+      renderGroupsAndChat();
+      renderAdmissionsList();
+      renderAdminQueues();
+    }
+
+    function switchHubTab(tabName) {
+      const tabs = ["timings", "verify", "peers", "groups", "admin"];
+      tabs.forEach((t) => {
+        const panel = document.getElementById(`hubTab-${t}`);
+        const btn = document.getElementById(`tab-${t}`);
+        if (panel) panel.classList.toggle("hidden", t !== tabName);
+        if (btn) {
+          btn.className = t === tabName
+            ? "tab-btn-active py-2.5 px-2 rounded-xl transition flex items-center justify-center gap-1.5"
+            : "text-slate-700 hover:bg-sky-50 py-2.5 px-2 rounded-xl transition flex items-center justify-center gap-1.5";
+        }
+      });
+    }
+
+    function parseHHMM(hhmm) {
+      const parts = (hhmm || "08:30").split(":");
+      return (Number(parts[0]) || 8) * 60 + (Number(parts[1]) || 0);
+    }
+
+    function formatMinsTo12h(totalMins) {
+      const wrapped = ((totalMins % 1440) + 1440) % 1440;
+      const h24 = Math.floor(wrapped / 60);
+      const mins = wrapped % 60;
+      const suffix = h24 >= 12 ? "PM" : "AM";
+      const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+      return `${String(h12).padStart(2, "0")}:${String(mins).padStart(2, "0")} ${suffix}`;
+    }
+
+    function calculateDepartureSchedule() {
+      const instType = document.getElementById("instTypeSelect").value;
+      const classStartStr = document.getElementById("classStartTime").value || "08:30";
+      const travelMins = Math.max(5, Number(document.getElementById("travelMinutesInput").value) || 25);
+      const bufferMins = Math.max(0, Number(document.getElementById("bufferMinutesInput").value) || 15);
+      const campus = document.getElementById("scheduleCampusInput").value.trim() || `${instType}`;
+      const pickup = document.getElementById("schedulePickupInput").value.trim() || "Pickup Stop";
+      const classEndStr = document.getElementById("classEndTime").value || "14:15";
+
+      const classMins = parseHHMM(classStartStr);
+      const returnMins = parseHHMM(classEndStr);
+      const totalLead = travelMins + bufferMins;
+      const leaveMins = classMins - totalLead;
+      const readyMins = leaveMins - 20;
+
+      const leaveFormatted = formatMinsTo12h(leaveMins);
+      const classFormatted = formatMinsTo12h(classMins);
+      const returnFormatted = formatMinsTo12h(returnMins);
+
+      document.getElementById("leaveHomeClock").innerText = leaveFormatted;
+      document.getElementById("classTimeBadge").innerText = `${instType}: ${classFormatted}`;
+      document.getElementById("nextDepartureHeadline").innerText = `Leave from ${pickup} by ${leaveFormatted} for ${campus}`;
+      document.getElementById("nextDepartureDetail").innerText = `${instType} starts at ${classFormatted} • ${travelMins}m travel + ${bufferMins}m buffer • Return around ${returnFormatted}`;
+
+      document.getElementById("timelineSummaryTitle").innerText = `${campus} (${pickup} ➔ Campus)`;
+      document.getElementById("timelineTotalLead").innerText = `Start travel ${totalLead} mins before ${instType.toLowerCase()}`;
+      document.getElementById("stepReadyTime").innerText = formatMinsTo12h(readyMins);
+      document.getElementById("stepLeaveTime").innerText = leaveFormatted;
+      document.getElementById("stepDropReturnTime").innerText = `Arrive ${classFormatted} • Off ${returnFormatted}`;
+
+      state.schedule = {
+        instType,
+        classStart: classStartStr,
+        travelMinutes: travelMins,
+        bufferMinutes: bufferMins,
+        campus,
+        pickup,
+        classEnd: classEndStr
+      };
+      saveState();
+    }
+
+    function saveStudentTimetable() {
+      calculateDepartureSchedule();
+      alert(`Schedule saved! Leave ${state.schedule.pickup} at ${formatMinsTo12h(parseHHMM(state.schedule.classStart) - state.schedule.travelMinutes - state.schedule.bufferMinutes)}.`);
+    }
+
+    function submitStudentVerification() {
+      if (!state.currentUser) return;
+      const category = document.getElementById("verInstCategory").value;
+      const instName = document.getElementById("verInstName").value.trim();
+      const rollNo = document.getElementById("verRollNo").value.trim();
+      const campusRoute = document.getElementById("verCampusRoute").value.trim();
+
+      if (!instName || !rollNo) {
+        alert("Please enter your School / College / University name and Student ID / Roll Number.");
+        return;
+      }
+
+      const record = {
+        id: "ver_" + Date.now(),
+        studentId: state.currentUser.id,
+        studentName: state.currentUser.name,
+        email: state.currentUser.email,
+        category,
+        instName,
+        rollNo,
+        campusRoute: campusRoute || "Campus Route",
+        status: "Pending Review"
+      };
+
+      state.verifications = state.verifications.filter((v) => v.studentId !== state.currentUser.id);
+      state.verifications.unshift(record);
+      state.currentUser.institute = instName;
+
+      const meStu = state.students.find((s) => s.id === state.currentUser.id);
+      if (meStu) {
+        meStu.institute = instName;
+        meStu.rollNo = rollNo;
+        meStu.route = campusRoute || meStu.route;
+      }
+
+      saveState();
+      document.getElementById("verInstName").value = "";
+      document.getElementById("verRollNo").value = "";
+      document.getElementById("verCampusRoute").value = "";
+      renderVerificationTab();
+      renderAdminQueues();
+      bootMainApp();
+      alert("Student institution verification request submitted!");
+    }
+
+    function renderVerificationTab() {
+      const box = document.getElementById("myVerificationCard");
+      const pill = document.getElementById("verifyStatusPill");
+      if (!state.currentUser || !box || !pill) return;
+
+      const meStu = state.students.find((s) => s.id === state.currentUser.id);
+      const mine = state.verifications.find((v) => v.studentId === state.currentUser.id);
+
+      if (meStu && meStu.verified) {
+        pill.className = "text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800";
+        pill.innerText = "Verified Student";
+      } else if (mine) {
+        pill.className = "text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800";
+        pill.innerText = mine.status;
+      } else {
+        pill.className = "text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700";
+        pill.innerText = "Unverified";
+      }
+
+      if (mine) {
+        box.innerHTML = `
+          <p class="font-extrabold text-slate-900">${mine.instName} (${mine.category})</p>
+          <p class="text-slate-600">Student ID / Roll #: <strong>${mine.rollNo}</strong> • Route: <strong>${mine.campusRoute}</strong></p>
+          <p class="text-[11px] font-bold text-sky-700">Status: ${meStu && meStu.verified ? "Verified ✓" : mine.status}</p>
+        `;
+      } else {
+        box.innerHTML = `<p class="font-bold text-slate-700">No verification record submitted yet. Fill out the form above to verify your school, college, or university.</p>`;
+      }
+    }
+
+    function renderStudentDirectory() {
+      const listEl = document.getElementById("studentDirectoryList");
+      const friendsBadge = document.getElementById("friendsCountBadge");
+      if (!listEl || !state.currentUser) return;
+
+      const q = (document.getElementById("peerSearchInput")?.value || "").toLowerCase();
+      friendsBadge.innerText = `${state.friends.length} Friends Added`;
+
+      const others = state.students.filter((s) => {
+        if (s.id === state.currentUser.id) return false;
+        if (!q) return true;
+        return (
+          s.name.toLowerCase().includes(q) ||
+          s.institute.toLowerCase().includes(q) ||
+          (s.route || "").toLowerCase().includes(q)
+        );
+      });
+
+      listEl.innerHTML = "";
+      if (others.length === 0) {
+        listEl.innerHTML = `<p class="text-slate-400 text-center py-3">No matching students found.</p>`;
+        return;
+      }
+
+      others.forEach((stu) => {
+        const isFriend = state.friends.includes(stu.id);
+        const card = document.createElement("div");
+        card.className = "p-3 bg-white rounded-2xl border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-sm";
+        const vBadge = stu.verified
+          ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Verified Student</span>`
+          : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Unverified</span>`;
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-extrabold text-slate-900">${stu.name}</span>
+              ${vBadge}
+            </div>
+            <p class="text-[11px] text-slate-600 font-medium mt-0.5">${stu.institute} • ID: ${stu.rollNo || "N/A"} • Route: ${stu.route || "GB Route"}</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="toggleStudentFriend('${stu.id}')" class="${isFriend ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-sky-600 hover:bg-sky-700 text-white border-sky-600"} border px-3 py-1.5 rounded-xl text-[11px] font-bold transition">
+              ${isFriend ? `<i class="fa-solid fa-user-check mr-1"></i>Added` : `<i class="fa-solid fa-user-plus mr-1"></i>Add Friend`}
+            </button>
+            <button type="button" onclick="openFriendChat('${stu.id}')" class="bg-slate-900 hover:bg-slate-800 text-white px-3 py-1.5 rounded-xl text-[11px] font-bold transition">
+              Chat
+            </button>
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
+    }
+
+    function toggleStudentFriend(stuId) {
+      if (state.friends.includes(stuId)) {
+        state.friends = state.friends.filter((id) => id !== stuId);
+      } else {
+        state.friends.push(stuId);
+        if (!state.directMessages[stuId]) {
+          state.directMessages[stuId] = [];
+        }
+        state.activeFriendId = stuId;
+      }
+      saveState();
+      renderStudentDirectory();
+      renderDirectMessages();
+    }
+
+    function openFriendChat(stuId) {
+      if (!state.friends.includes(stuId)) {
+        state.friends.push(stuId);
+      }
+      state.activeFriendId = stuId;
+      saveState();
+      renderStudentDirectory();
+      renderDirectMessages();
+    }
+
+    function renderDirectMessages() {
+      const box = document.getElementById("dmMessagesBox");
+      const title = document.getElementById("dmActiveTitle");
+      if (!box || !title) return;
+
+      const friend = state.students.find((s) => s.id === state.activeFriendId);
+      if (!friend) {
+        title.innerText = "Direct Student Chat — Select a Friend Above";
+        box.innerHTML = `<p class="text-slate-400 text-center py-4">Add and click "Chat" on a student friend to start messaging.</p>`;
+        return;
+      }
+
+      title.innerText = `Direct Chat with ${friend.name} (${friend.institute})`;
+      const msgs = state.directMessages[friend.id] || [];
+      box.innerHTML = "";
+      if (msgs.length === 0) {
+        box.innerHTML = `<p class="text-slate-400 text-center py-4">No messages yet. Say hello to ${friend.name}!</p>`;
+        return;
+      }
+
+      msgs.forEach((m) => {
+        const div = document.createElement("div");
+        div.className = "p-2.5 bg-white rounded-xl border border-slate-200/80";
+        div.innerHTML = `<div class="flex justify-between text-[10px] font-extrabold text-slate-900"><span>${m.sender}</span><span class="text-slate-400">${m.time}</span></div><p class="text-slate-700 mt-0.5">${m.text}</p>`;
+        box.appendChild(div);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendFriendDirectMessage() {
+      if (!state.currentUser) return;
+      if (!state.activeFriendId) {
+        alert("Please select or add a student friend first.");
+        return;
+      }
+      const input = document.getElementById("dmInput");
+      const text = input.value.trim();
+      if (!text) return;
+
+      if (!state.directMessages[state.activeFriendId]) {
+        state.directMessages[state.activeFriendId] = [];
+      }
+      state.directMessages[state.activeFriendId].push({
+        sender: state.currentUser.name,
+        text,
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      });
+      input.value = "";
+      saveState();
+      renderDirectMessages();
+    }
+
+    function createStudentGroup() {
+      if (!state.currentUser) return;
+      const name = document.getElementById("newGroupNameInput").value.trim();
+      const campus = document.getElementById("newGroupCampusInput").value.trim() || state.currentUser.institute;
+      const departureTime = document.getElementById("newGroupTimeInput").value.trim() || "08:00 AM";
+
+      if (!name) {
+        alert("Please enter a group name.");
+        return;
+      }
+
+      const newGroup = {
+        id: "grp_" + Date.now(),
+        name,
+        campus,
+        departureTime,
+        members: 1,
+        messages: [
+          {
+            sender: state.currentUser.name,
+            text: `Created ${name} (${campus} • Departure ${departureTime}).`,
+            time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+          }
+        ]
+      };
+
+      state.groups.unshift(newGroup);
+      state.activeGroupId = newGroup.id;
+      document.getElementById("newGroupNameInput").value = "";
+      document.getElementById("newGroupCampusInput").value = "";
+      document.getElementById("newGroupTimeInput").value = "";
+      saveState();
+      renderGroupsAndChat();
+    }
+
+    function selectGroupRoom(grpId) {
+      state.activeGroupId = grpId;
+      saveState();
+      renderGroupsAndChat();
+    }
+
+    function joinGroupRoom(grpId, evt) {
+      evt.stopPropagation();
+      const grp = state.groups.find((g) => g.id === grpId);
+      if (grp) {
+        grp.members = (grp.members || 1) + 1;
+        state.activeGroupId = grpId;
+        saveState();
+        renderGroupsAndChat();
+      }
+    }
+
+    function renderGroupsAndChat() {
+      const container = document.getElementById("groupsListContainer");
+      const chatBox = document.getElementById("groupChatBox");
+      const roomTitle = document.getElementById("activeGroupRoomTitle");
+      const roomMeta = document.getElementById("activeGroupMeta");
+      if (!container || !chatBox) return;
+
+      container.innerHTML = "";
+      state.groups.forEach((g) => {
+        const isSelected = g.id === state.activeGroupId;
+        const card = document.createElement("div");
+        card.onclick = () => selectGroupRoom(g.id);
+        card.className = `p-3 rounded-2xl border cursor-pointer transition space-y-1.5 ${isSelected ? "bg-sky-50 border-sky-400 shadow-sm" : "bg-white border-slate-200/80 hover:border-sky-300"}`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-extrabold text-slate-900">${g.name}</span>
+            <span class="text-[10px] font-extrabold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">${g.departureTime}</span>
+          </div>
+          <p class="text-[11px] text-slate-600">${g.campus}</p>
+          <div class="flex items-center justify-between pt-1 text-[10px] font-bold text-slate-500">
+            <span>${g.members || 1} members</span>
+            <button type="button" onclick="joinGroupRoom('${g.id}', event)" class="text-sky-700 hover:underline">Join Group</button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      const activeGroup = state.groups.find((g) => g.id === state.activeGroupId) || state.groups[0];
+      if (!activeGroup) return;
+
+      roomTitle.innerText = activeGroup.name;
+      roomMeta.innerText = `${activeGroup.campus} • ${activeGroup.departureTime}`;
+
+      chatBox.innerHTML = "";
+      (activeGroup.messages || []).forEach((m) => {
+        const div = document.createElement("div");
+        div.className = "p-2.5 bg-white rounded-xl border border-slate-200/80";
+        div.innerHTML = `<div class="flex justify-between text-[10px] font-extrabold text-slate-900"><span>${m.sender}</span><span class="text-slate-400">${m.time}</span></div><p class="text-slate-700 mt-0.5">${m.text}</p>`;
+        chatBox.appendChild(div);
+      });
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function sendGroupChatMessage() {
+      if (!state.currentUser) return;
+      const input = document.getElementById("groupChatInput");
+      const text = input.value.trim();
+      if (!text) return;
+
+      const activeGroup = state.groups.find((g) => g.id === state.activeGroupId) || state.groups[0];
+      if (!activeGroup) return;
+
+      activeGroup.messages.push({
+        sender: state.currentUser.name,
+        text,
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      });
+      input.value = "";
+      saveState();
+      renderGroupsAndChat();
+    }
+
+    function submitStudentAdmission() {
+      if (!state.currentUser) return;
+      const studentName = document.getElementById("admStudentName").value.trim();
+      const instituteName = document.getElementById("admInstituteName").value.trim();
+      const classGrade = document.getElementById("admClassGrade").value.trim() || "Student";
+      const pickupDrop = document.getElementById("admPickupDrop").value.trim();
+      const shiftTiming = document.getElementById("admShiftTiming").value.trim() || "Morning / Return";
+      const phoneGuardian = document.getElementById("admPhoneGuardian").value.trim();
+
+      if (!studentName || !instituteName || !pickupDrop) {
+        alert("Please enter Student Name, School/College/University, and Pickup ➔ Drop route.");
+        return;
+      }
+
+      const adm = {
+        id: "adm_" + Date.now(),
+        referredBy: state.currentUser.name,
+        studentName,
+        instituteName,
+        classGrade,
+        pickupDrop,
+        shiftTiming,
+        phoneGuardian: phoneGuardian || "Not provided",
+        status: "Admission Pending"
+      };
+
+      state.admissions.unshift(adm);
+      saveState();
+
+      ["admStudentName", "admInstituteName", "admClassGrade", "admPickupDrop", "admShiftTiming", "admPhoneGuardian"].forEach((id) => {
+        document.getElementById(id).value = "";
+      });
+
+      renderAdmissionsList();
+      renderAdminQueues();
+      alert(`Admission request submitted for ${studentName} (${instituteName})!`);
+    }
+
+    function renderAdmissionsList() {
+      const box = document.getElementById("studentAdmissionsList");
+      if (!box) return;
+      box.innerHTML = "";
+
+      if (state.admissions.length === 0) {
+        box.innerHTML = `<p class="text-slate-400 text-[11px]">No student admissions submitted yet. Use the form above to enroll new students.</p>`;
+        return;
+      }
+
+      state.admissions.forEach((a) => {
+        const row = document.createElement("div");
+        row.className = "p-3 bg-white rounded-2xl border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2";
+        row.innerHTML = `
+          <div>
+            <p class="font-extrabold text-slate-900">${a.studentName} • <span class="text-sky-700">${a.instituteName}</span> (${a.classGrade})</p>
+            <p class="text-[11px] text-slate-600">Route: ${a.pickupDrop} • Timing: ${a.shiftTiming} • Contact: ${a.phoneGuardian}</p>
+          </div>
+          <span class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 self-start sm:self-auto">${a.status}</span>
+        `;
+        box.appendChild(row);
+      });
+    }
+
+    function renderAdminQueues() {
+      const verQueue = document.getElementById("adminVerifyQueue");
+      const admQueue = document.getElementById("adminAdmissionsQueue");
+      if (!verQueue || !admQueue) return;
+
+      verQueue.innerHTML = "";
+      if (state.verifications.length === 0) {
+        verQueue.innerHTML = `<p class="text-slate-400 text-[11px] py-2">No pending student ID verifications.</p>`;
+      } else {
+        state.verifications.forEach((v) => {
+          const card = document.createElement("div");
+          card.className = "p-3 bg-white rounded-2xl border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2";
+          card.innerHTML = `
+            <div>
+              <p class="font-extrabold text-slate-900">${v.studentName} — ${v.instName} (${v.category})</p>
+              <p class="text-[11px] text-slate-600">ID/Roll: ${v.rollNo} • Route: ${v.campusRoute} • Status: <strong>${v.status}</strong></p>
+            </div>
+            <button type="button" onclick="approveStudentVerification('${v.studentId}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-[11px] font-bold transition shrink-0">
+              Verify Student Badge
+            </button>
+          `;
+          verQueue.appendChild(card);
+        });
+      }
+
+      admQueue.innerHTML = "";
+      if (state.admissions.length === 0) {
+        admQueue.innerHTML = `<p class="text-slate-400 text-[11px] py-2">No new student admissions yet.</p>`;
+      } else {
+        state.admissions.forEach((a) => {
+          const card = document.createElement("div");
+          card.className = "p-3 bg-white rounded-2xl border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2";
+          card.innerHTML = `
+            <div>
+              <p class="font-extrabold text-slate-900">${a.studentName} — ${a.instituteName} (${a.classGrade})</p>
+              <p class="text-[11px] text-slate-600">Route: ${a.pickupDrop} • Timing: ${a.shiftTiming} • Referred by: ${a.referredBy} • Status: <strong>${a.status}</strong></p>
+            </div>
+            <button type="button" onclick="approveStudentAdmission('${a.id}')" class="bg-sky-600 hover:bg-sky-700 text-white px-3 py-1.5 rounded-xl text-[11px] font-bold transition shrink-0">
+              Approve Admission
+            </button>
+          `;
+          admQueue.appendChild(card);
+        });
+      }
+    }
+
+    function approveStudentVerification(studentId) {
+      const stu = state.students.find((s) => s.id === studentId);
+      if (stu) stu.verified = true;
+      const ver = state.verifications.find((v) => v.studentId === studentId);
+      if (ver) ver.status = "Verified";
+      saveState();
+      renderVerificationTab();
+      renderStudentDirectory();
+      renderAdminQueues();
+      bootMainApp();
+      alert("Student verified with Verified Student badge!");
+    }
+
+    function approveStudentAdmission(admId) {
+      const adm = state.admissions.find((a) => a.id === admId);
+      if (adm) {
+        adm.status = "Admitted & Enrolled";
+        state.students.unshift({
+          id: "adm_stu_" + Date.now(),
+          name: adm.studentName,
+          email: "enrolled@securedrop.edu.pk",
+          institute: adm.instituteName,
+          rollNo: adm.classGrade,
+          route: adm.pickupDrop,
+          verified: true
+        });
+      }
+      saveState();
+      renderAdmissionsList();
+      renderStudentDirectory();
+      renderAdminQueues();
+      alert("Student admission approved and added to student network!");
+    }
+
+    function copyInviteLink() {
+      const inviteText = `Join Secure Drop Travel for student campus timings, verified school/college/university peers, group chats, and transport passes: ${window.location.href}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(inviteText).then(() => alert("Classmate invite message copied!"));
+      } else {
+        alert(inviteText);
+      }
+    }
+
+    if (state.currentUser) {
+      bootMainApp();
+    }
+  </script>
+</body>
+</html>
