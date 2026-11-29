@@ -1,0 +1,3605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Secure Drop Travel • Gilgit Commute & Student Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com">
+    // === ENHANCED LOGIN FLOW, HOME NAVIGATION, FRIEND REQUEST LOCK & COMMUTE FEATURES ===
+    live.incomingRequests = live.incomingRequests || {};
+    live.sentRequests = live.sentRequests || {};
+    let reminderIntervalId = null;
+    let lastAlertKey = "";
+
+    function escHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    window.openHomeDashboard = function() {
+      if (!currentUser) return;
+      isolatedSingleScreen = false;
+      syncIsolatedScreenState();
+      prevTab = currentActiveTab;
+      currentActiveTab = "timings";
+
+      ALL_TABS.forEach((t) => {
+        const panel = document.getElementById(`tab-${t}`);
+        if (panel) {
+          const show = t === "timings";
+          panel.classList.toggle("hidden", !show);
+          if (show) triggerSideSlideAnimation(panel);
+        }
+      });
+
+      ["home", "timings", "fare", "friends", "groups", "invite", "profile", "passplan", "emergency"].forEach((qi) => {
+        const qBtn = document.getElementById(`qicon-${qi}`);
+        if (qBtn) {
+          qBtn.className =
+            qi === "home"
+              ? "px-3 py-2 rounded-xl bg-blue-600 text-white flex items-center gap-1.5 shrink-0 transition shadow-xs"
+              : "px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center gap-1.5 shrink-0 transition";
+        }
+      });
+
+      ["home", "timings", "fare", "friends", "groups", "more"].forEach((d) => {
+        const dockBtn = document.getElementById(`dock-${d}`);
+        if (dockBtn) {
+          dockBtn.className =
+            d === "home"
+              ? "relative dock-active py-1.5 rounded-xl flex flex-col items-center gap-0.5"
+              : "relative py-1.5 rounded-xl flex flex-col items-center gap-0.5";
+        }
+      });
+
+      recalcClock();
+      calcFareEstimate();
+      renderVanStrip();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    // Override onAuthStateChanged routing so new/incomplete users go to Requirements and old/completed users go direct to Home Dashboard
+    const _baseAuthStateChanged = onAuthStateChanged;
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) return;
+      const emailLower = (user.email || "").toLowerCase();
+      const opUser = emailLower === OPERATOR_EMAIL;
+
+      unsubUser.push(
+        onValue(ref(db, `${RTDB_ROOT}/friendRequests/${user.uid}`), (snap) => {
+          live.incomingRequests = snap.val() || {};
+          if (currentUser) renderFriendsList();
+        })
+      );
+
+      unsubUser.push(
+        onValue(ref(db, `${RTDB_ROOT}/sentRequests/${user.uid}`), (snap) => {
+          live.sentRequests = snap.val() || {};
+          if (currentUser) renderFriendsList();
+        })
+      );
+
+      if (!opUser) {
+        const stuRef = ref(db, `${RTDB_ROOT}/students/${user.uid}`);
+        const snap = await get(stuRef);
+        const existing = snap.exists() ? snap.val() : {};
+        const hasCompletedReq = Boolean(existing.requirementsCompleted || (existing.institute && existing.locality && existing.updatedAt));
+
+        if (pendingSignupProfile) {
+          await update(stuRef, { requirementsCompleted: false });
+          showRequirementsView();
+        } else if (openReqAfterAuth && !hasCompletedReq) {
+          openReqAfterAuth = false;
+          showRequirementsView();
+        } else if (!hasCompletedReq && !existing.name) {
+          showRequirementsView();
+        } else {
+          openReqAfterAuth = false;
+          await update(stuRef, { requirementsCompleted: true });
+          openHomeDashboard();
+        }
+      }
+      startCommuteReminderWatch();
+    });
+
+    const _origSaveReq = window.saveRequirementsForm;
+    window.saveRequirementsForm = async function() {
+      if (currentUser && !isOperator()) {
+        await update(ref(db, `${RTDB_ROOT}/students/${currentUser.uid}`), {
+          requirementsCompleted: true
+        });
+      }
+      await _origSaveReq();
+      openHomeDashboard();
+    };
+
+    // Friend Request System: No duplicate/repeated requests, Accept/Decline, Chat only after friend acceptance
+    window.sendFriendRequest = async function(targetUid) {
+      if (!currentUser || !targetUid || targetUid === currentUser.uid) return;
+      if (live.friends && live.friends[targetUid]) {
+        alert("Yeh user pehle se aapki friend list mein hai.");
+        return;
+      }
+      if (live.sentRequests && live.sentRequests[targetUid] && live.sentRequests[targetUid].status === "pending") {
+        alert("Friend request pehle se bheji ja chuki hai. Accept hone ka intezar karein.");
+        return;
+      }
+      if (live.incomingRequests && live.incomingRequests[targetUid] && live.incomingRequests[targetUid].status === "pending") {
+        await window.acceptFriendRequest(targetUid);
+        return;
+      }
+
+      const me = live.students[currentUser.uid] || {};
+      const target = live.students[targetUid] || {};
+      const payload = {
+        fromUid: currentUser.uid,
+        fromName: escHtml(me.name || currentUser.displayName || "Gilgit Student"),
+        fromLocality: escHtml(me.locality || "Jutial"),
+        fromInstitute: escHtml(me.institute || "Gilgit Campus"),
+        fromPhoto: me.photoData || DEFAULT_AVATAR,
+        toUid: targetUid,
+        toName: escHtml(target.name || "Student"),
+        status: "pending",
+        sentAt: nowLabel(),
+        createdAt: Date.now()
+      };
+
+      await set(ref(db, `${RTDB_ROOT}/friendRequests/${targetUid}/${currentUser.uid}`), payload);
+      await set(ref(db, `${RTDB_ROOT}/sentRequests/${currentUser.uid}/${targetUid}`), payload);
+      renderFriendsList();
+    };
+
+    window.acceptFriendRequest = async function(requesterUid) {
+      if (!currentUser || !requesterUid) return;
+      await set(ref(db, `${RTDB_ROOT}/friends/${currentUser.uid}/${requesterUid}`), true);
+      await set(ref(db, `${RTDB_ROOT}/friends/${requesterUid}/${currentUser.uid}`), true);
+      await remove(ref(db, `${RTDB_ROOT}/friendRequests/${currentUser.uid}/${requesterUid}`));
+      await remove(ref(db, `${RTDB_ROOT}/sentRequests/${requesterUid}/${currentUser.uid}`));
+      live.activeFriend = requesterUid;
+      attachDMListener();
+      renderFriendsList();
+      renderAll();
+    };
+
+    window.declineFriendRequest = async function(requesterUid) {
+      if (!currentUser || !requesterUid) return;
+      await remove(ref(db, `${RTDB_ROOT}/friendRequests/${currentUser.uid}/${requesterUid}`));
+      await remove(ref(db, `${RTDB_ROOT}/sentRequests/${requesterUid}/${currentUser.uid}`));
+      renderFriendsList();
+    };
+
+    window.removeFriendConnection = async function(friendUid) {
+      if (!currentUser || !friendUid) return;
+      if (!confirm("Kya aap is dost ko friend list se hatana chahte hain?")) return;
+      await remove(ref(db, `${RTDB_ROOT}/friends/${currentUser.uid}/${friendUid}`));
+      await remove(ref(db, `${RTDB_ROOT}/friends/${friendUid}/${currentUser.uid}`));
+      if (live.activeFriend === friendUid) live.activeFriend = "";
+      attachDMListener();
+      renderFriendsList();
+    };
+
+    window.selectDM = async function(uid) {
+      if (!currentUser) return;
+      if (!live.friends || !live.friends[uid]) {
+        alert("Pehle friend request bhejein aur accept hone ke baad chat karein.");
+        return;
+      }
+      live.activeFriend = uid;
+      attachDMListener();
+    };
+
+    window.sendDM = async function() {
+      const input = document.getElementById("dmText");
+      const text = input.value.trim();
+      if (!text || !currentUser || !live.activeFriend) return;
+      if (!isOperator() && (!live.friends || !live.friends[live.activeFriend])) {
+        alert("Sirf accepted friends ke sath direct chat mumkin hai.");
+        return;
+      }
+      const room = dmRoomId(currentUser.uid, live.activeFriend);
+      const me = live.students[currentUser.uid] || {};
+      const senderName = isOperator() ? "Support Desk" : me.name || currentUser.displayName || currentUser.email;
+      const msgRef = push(ref(db, `${RTDB_ROOT}/dms/${room}`));
+      input.value = "";
+      live.lastSeenDMCount += 1;
+      await set(msgRef, {
+        sender: escHtml(senderName),
+        uid: currentUser.uid,
+        text: escHtml(text),
+        time: nowLabel(),
+        createdAt: Date.now()
+      });
+    };
+
+    window.renderFriendsList = function() {
+      if (!currentUser) return;
+      const incBox = document.getElementById("incomingRequestsBox");
+      const box = document.getElementById("friendsListBox");
+      const q = (document.getElementById("friendSearch")?.value || "").toLowerCase();
+
+      const pendingIncoming = Object.values(live.incomingRequests || {}).filter(
+        (r) => r && r.status === "pending" && r.fromUid
+      );
+
+      if (incBox) {
+        if (pendingIncoming.length) {
+          incBox.innerHTML = `<div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 space-y-2">
+            <p class="font-bold text-amber-950 text-[11px] uppercase"><i class="fa-solid fa-user-clock mr-1"></i>Incoming Friend Requests (${pendingIncoming.length})</p>
+            ${pendingIncoming
+              .map((req) => {
+                const senderStu = live.students[req.fromUid] || {};
+                const pName = escHtml(senderStu.name || req.fromName || "Student");
+                const pArea = escHtml(senderStu.locality || req.fromLocality || "Gilgit");
+                const pInst = escHtml(senderStu.institute || req.fromInstitute || "Gilgit Campus");
+                return `<div class="p-2.5 bg-white rounded-xl border border-amber-200 flex items-center justify-between gap-2">
+                  <div>
+                    <p class="font-bold text-slate-900">${pName}</p>
+                    <p class="text-[11px] text-slate-600">${pArea} • ${pInst}</p>
+                  </div>
+                  <div class="flex gap-1.5 shrink-0">
+                    <button type="button" onclick="acceptFriendRequest('${escHtml(req.fromUid)}')" class="bg-teal-600 hover:bg-teal-700 text-white px-2.5 py-1.5 rounded-xl font-bold text-[11px]">Accept</button>
+                    <button type="button" onclick="declineFriendRequest('${escHtml(req.fromUid)}')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2.5 py-1.5 rounded-xl font-bold text-[11px]">Decline</button>
+                  </div>
+                </div>`;
+              })
+              .join("")}
+          </div>`;
+        } else {
+          incBox.innerHTML = "";
+        }
+      }
+
+      const allStudents = Object.values(live.students).filter((s) => s && s.uid && s.uid !== currentUser.uid);
+      document.getElementById("onlineStudentsCount").innerText = `${allStudents.length} Students`;
+
+      box.innerHTML = "";
+      const filtered = allStudents.filter(
+        (s) =>
+          !q ||
+          (s.name || "").toLowerCase().includes(q) ||
+          (s.locality || "").toLowerCase().includes(q) ||
+          (s.institute || "").toLowerCase().includes(q) ||
+          (s.status || "").toLowerCase().includes(q)
+      );
+
+      if (!filtered.length) {
+        box.innerHTML = `<p class="text-slate-400">No matching Gilgit students found.</p>`;
+        return;
+      }
+
+      const acceptedFriends = filtered.filter((s) => Boolean(live.friends && live.friends[s.uid]));
+      if (acceptedFriends.length && (!live.activeFriend || !live.friends[live.activeFriend])) {
+        live.activeFriend = acceptedFriends[0].uid;
+        attachDMListener();
+      } else if (!acceptedFriends.length) {
+        live.activeFriend = "";
+        renderDM();
+      }
+
+      filtered.forEach((s) => {
+        const isFriend = Boolean(live.friends && live.friends[s.uid]);
+        const sentPending = Boolean(live.sentRequests && live.sentRequests[s.uid] && live.sentRequests[s.uid].status === "pending");
+        const incPending = Boolean(live.incomingRequests && live.incomingRequests[s.uid] && live.incomingRequests[s.uid].status === "pending");
+
+        let actionHtml = "";
+        if (isFriend) {
+          actionHtml = `
+            <button type="button" onclick="selectDM('${escHtml(s.uid)}')" class="bg-teal-600 hover:bg-teal-700 text-white px-2.5 py-1.5 rounded-xl font-bold text-[11px]">Chat</button>
+            <button type="button" onclick="removeFriendConnection('${escHtml(s.uid)}')" class="bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200 px-2 py-1.5 rounded-xl font-bold text-[10px]">Remove</button>
+          `;
+        } else if (sentPending) {
+          actionHtml = `
+            <button type="button" disabled class="bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-1.5 rounded-xl font-bold text-[11px] opacity-90 cursor-not-allowed">Request Sent</button>
+          `;
+        } else if (incPending) {
+          actionHtml = `
+            <button type="button" onclick="acceptFriendRequest('${escHtml(s.uid)}')" class="bg-teal-600 hover:bg-teal-700 text-white px-2.5 py-1.5 rounded-xl font-bold text-[11px]">Accept Request</button>
+          `;
+        } else {
+          actionHtml = `
+            <button type="button" onclick="sendFriendRequest('${escHtml(s.uid)}')" class="bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1.5 rounded-xl font-bold text-[11px]">Send Request</button>
+          `;
+        }
+
+        const row = document.createElement("div");
+        row.className = "p-3 bg-slate-50 border border-slate-200 rounded-2xl flex items-center justify-between gap-2";
+        row.innerHTML = `
+          <div class="flex items-center gap-3">
+            <img src="${escHtml(s.photoData || DEFAULT_AVATAR)}" alt="${escHtml(s.name)}" class="w-10 h-10 rounded-full object-cover border border-slate-200 shrink-0">
+            <div>
+              <p class="font-bold text-slate-900">
+                ${escHtml(s.name)}
+                ${s.verified ? '<span class="text-teal-700 text-[10px] ml-1">✓ Verified</span>' : ""}
+                <span class="ml-1.5 text-[10px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-800 border border-blue-200">${escHtml(s.status || "Ready")}</span>
+              </p>
+              <p class="text-[11px] text-slate-600">${escHtml(s.locality || "Gilgit")} • ${escHtml(s.institute || "Gilgit Campus")}</p>
+            </div>
+          </div>
+          <div class="flex gap-1.5 shrink-0">${actionHtml}</div>`;
+        box.appendChild(row);
+      });
+    };
+
+    function renderDM() {
+      const box = document.getElementById("dmBox");
+      const friend = live.students[live.activeFriend];
+      const canChat = Boolean(friend && ((live.friends && live.friends[friend.uid]) || isOperator()));
+
+      document.getElementById("dmAvatarImg").src = canChat ? (friend.photoData || DEFAULT_AVATAR) : DEFAULT_AVATAR;
+      document.getElementById("dmHeader").innerHTML = canChat
+        ? `<span>Direct Chat — ${escHtml(friend.name)} (${escHtml(friend.locality || "Gilgit")})</span>`
+        : `<span>Direct Chat (Friends Only)</span>`;
+
+      if (!currentUser || !canChat) {
+        box.innerHTML = `<p class="text-slate-400">Friend request bhejein aur accept hone ke baad yahan direct chat open hogi.</p>`;
+        return;
+      }
+
+      const room = dmRoomId(currentUser.uid, friend.uid);
+      const msgs = Object.values(live.dms[room] || {});
+      box.innerHTML = msgs.length
+        ? msgs
+            .map(
+              (m) =>
+                `<div class="p-2 bg-white rounded-xl border border-slate-200 flex justify-between gap-2"><span><strong class="text-slate-900">${escHtml(m.sender)}:</strong> ${escHtml(m.text)}</span><span class="text-[10px] text-slate-400 shrink-0">${escHtml(m.time || "")}</span></div>`
+            )
+            .join("")
+        : `<p class="text-slate-400">No messages yet. Say salam!</p>`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function startCommuteReminderWatch() {
+      if (reminderIntervalId) clearInterval(reminderIntervalId);
+      reminderIntervalId = setInterval(() => {
+        if (!currentUser) return;
+        const startVal = document.getElementById("calcStart")?.value || "08:30";
+        const travel = Math.max(5, Number(document.getElementById("calcTravel")?.value) || 20);
+        const buffer = Math.max(0, Number(document.getElementById("calcBuffer")?.value) || 15);
+        const [sh, sm] = startVal.split(":").map(Number);
+        const leaveMins = (((sh || 8) * 60 + (sm || 30) - (travel + buffer)) % 1440 + 1440) % 1440;
+        const now = new Date();
+        const nowMins = now.getHours() * 60 + now.getMinutes();
+        const diff = leaveMins - nowMins;
+        const key = `${now.toDateString()}-${leaveMins}-${diff}`;
+        if (diff > 0 && diff <= 10 && lastAlertKey !== key) {
+          lastAlertKey = key;
+          const bar = document.getElementById("broadcastBar");
+          const tag = document.getElementById("broadcastCategoryTag");
+          const msg = document.getElementById("broadcastMessage");
+          if (bar && tag && msg) {
+            tag.innerText = "Departure Reminder";
+            msg.innerText = `Aapka leave time ${diff} min mein hai (${to12h(leaveMins)}). Stop par ready ho jayein!`;
+            bar.classList.remove("hidden");
+          }
+        }
+      }, 30000);
+    }
+
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 10% 8%, rgba(37, 99, 235, 0.08), transparent 40%),
+        radial-gradient(circle at 90% 12%, rgba(13, 148, 136, 0.08), transparent 40%),
+        #f8fafc;
+      color: #0f172a;
+    }
+    .surface-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 10px 25px -15px rgba(15, 23, 42, 0.12);
+    }
+    .field-input {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      transition: all 0.16s ease;
+    }
+    .field-input:focus {
+      background: #ffffff;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+      outline: none;
+    }
+    .dock-active {
+      color: #2563eb !important;
+      background: #eff6ff !important;
+    }
+    @keyframes slideInFromSide {
+      0% {
+        opacity: 0;
+        transform: translateX(36px) scale(0.99);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+      }
+    }
+    .icon-card-slide {
+      animation: slideInFromSide 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    body.icon-isolated-mode .icon-isolate-hide {
+      display: none !important;
+    }
+    body.icon-isolated-mode #sysView {
+      padding-top: 0.75rem !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-24 icon-isolated-mode">
+
+  <!-- EXPANDED MODERN LOGIN & SIGN-UP VIEW WITH FREE UNSPLASH IMAGERY -->
+  <div id="authView" class="max-w-5xl mx-auto p-3 sm:p-6 space-y-6">
+    <div class="surface-card rounded-3xl overflow-hidden">
+
+      <!-- Rich Hero Header with Unsplash Image -->
+      <div class="relative bg-slate-900 text-white">
+        <img
+          src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1400&q=80"
+          alt="Gilgit Student Commute Network"
+          class="w-full h-56 sm:h-72 object-cover opacity-30"
+        >
+        <div class="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-900/90 to-slate-900/75 p-5 sm:p-8 flex flex-col justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full bg-white/10 text-slate-200 border border-white/15">
+              <i class="fa-solid fa-mountain-sun text-teal-400"></i>
+              <span>Gilgit Localities • Jutial, Danyore, Konodass, Kashrote, Nagral, Amphary, Baseen, Sultanabad & More</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full bg-blue-500/20 text-blue-200 border border-blue-400/30">
+              <i class="fa-solid fa-shield-halved"></i>
+              <span>Secure Drop Student Network</span>
+            </span>
+          </div>
+
+          <div class="space-y-2 max-w-2xl">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-blue-600 flex items-center justify-center text-white text-xl shadow-lg">
+                <i class="fa-solid fa-van-shuttle"></i>
+              </div>
+              <div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Secure Drop Travel</h1>
+                <p class="text-xs sm:text-sm text-slate-300">
+                  Gilgit student commute planning, morning & return timing calculator, locality fare estimates, QR friend add & invites, direct & group chat, van updates, fee tracker, and QR pass.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detailed Feature Showcase with Free Unsplash Photos -->
+      <div class="p-5 sm:p-8 space-y-6">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+          <div class="rounded-2xl border border-slate-200 overflow-hidden bg-slate-50/70">
+            <img
+              src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=900&q=80"
+              alt="Commute Timing & Route Planning"
+              class="w-full h-32 object-cover"
+            >
+            <div class="p-4 space-y-1">
+              <p class="font-bold text-slate-900 flex items-center gap-1.5">
+                <i class="fa-solid fa-clock text-blue-600"></i>
+                <span>Departure & Return Planner</span>
+              </p>
+              <p class="text-[11px] text-slate-600 leading-relaxed">
+                Calculate exact morning departure, campus pickup, and home arrival ETA across Jutial, Danyore, Konodass, Kashrote, Nagral, Amphary, Baseen, and Sultanabad.
+              </p>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 overflow-hidden bg-slate-50/70">
+            <img
+              src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=900&q=80"
+              alt="Student Friends & Group Chat"
+              class="w-full h-32 object-cover"
+            >
+            <div class="p-4 space-y-1">
+              <p class="font-bold text-slate-900 flex items-center gap-1.5">
+                <i class="fa-solid fa-qrcode text-teal-600"></i>
+                <span>QR Friend Add, Chat & Invites</span>
+              </p>
+              <p class="text-[11px] text-slate-600 leading-relaxed">
+                Add classmates or send invites by scanning QR codes, send instant direct messages, join route group rooms, and share invites with friends on your commute route.
+              </p>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 overflow-hidden bg-slate-50/70">
+            <img
+              src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=900&q=80"
+              alt="Student Profile & QR Pass"
+              class="w-full h-32 object-cover"
+            >
+            <div class="p-4 space-y-1">
+              <p class="font-bold text-slate-900 flex items-center gap-1.5">
+                <i class="fa-solid fa-id-card text-indigo-600"></i>
+                <span>Profile Photo, Fees & QR Pass</span>
+              </p>
+              <p class="text-[11px] text-slate-600 leading-relaxed">
+                Upload profile photos directly from device storage, track monthly pass/fees, log safe guardian updates, and access your digital QR pass anytime.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Detailed Commute & Student Highlights -->
+        <div class="rounded-2xl border border-slate-200 bg-slate-50/80 p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div class="flex items-start gap-2.5">
+            <i class="fa-solid fa-calculator text-blue-600 mt-0.5"></i>
+            <div>
+              <p class="font-bold text-slate-900">Locality Fare Guide</p>
+              <p class="text-[11px] text-slate-600">Estimate monthly, weekly, or single-day commute costs by Gilgit area.</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <i class="fa-solid fa-qrcode text-teal-600 mt-0.5"></i>
+            <div>
+              <p class="font-bold text-slate-900">QR Add & Invite</p>
+              <p class="text-[11px] text-slate-600">Show your QR code or scan a friend's QR to add or invite in seconds.</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <i class="fa-solid fa-van-shuttle text-indigo-600 mt-0.5"></i>
+            <div>
+              <p class="font-bold text-slate-900">Van & Road Alerts</p>
+              <p class="text-[11px] text-slate-600">Live van status, Gilgit road/weather alerts, and fee/pass tracking.</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <i class="fa-solid fa-shield-heart text-amber-600 mt-0.5"></i>
+            <div>
+              <p class="font-bold text-slate-900">Guardian & Lost-Found</p>
+              <p class="text-[11px] text-slate-600">One-tap safe arrival alerts, timetable presets, and lost & found board.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Google Sign-In Bar -->
+        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-rose-500 text-base shrink-0">
+              <i class="fa-brands fa-google"></i>
+            </div>
+            <div>
+              <p class="text-xs sm:text-sm font-bold text-slate-900">Continue with Google</p>
+              <p class="text-[11px] text-slate-600">Sign in quickly with your Google account and manage your student profile.</p>
+            </div>
+          </div>
+          <button type="button" id="btnGoogleAuth" onclick="loginWithGoogle()" class="bg-white hover:bg-slate-100 text-slate-900 border border-slate-300 px-4 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 shrink-0 shadow-xs">
+            <i class="fa-brands fa-google text-rose-500"></i>
+            <span>Continue with Google</span>
+          </button>
+        </div>
+
+        <!-- Alert Box -->
+        <div id="authAlert" class="hidden rounded-2xl p-3 text-xs font-semibold"></div>
+
+        <!-- Login / Sign-Up Switcher -->
+        <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-2xl text-xs font-bold">
+          <button type="button" id="btnShowLogin" onclick="toggleAuthMode('login')" class="bg-white text-slate-900 py-2.5 px-3 rounded-xl shadow-xs flex items-center justify-center gap-2">
+            <i class="fa-solid fa-right-to-bracket text-blue-600"></i>
+            <span>Member Login</span>
+          </button>
+          <button type="button" id="btnShowSignup" onclick="toggleAuthMode('signup')" class="text-slate-600 hover:text-slate-900 py-2.5 px-3 rounded-xl flex items-center justify-center gap-2">
+            <i class="fa-solid fa-user-plus text-teal-600"></i>
+            <span>Create Student Account</span>
+          </button>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <div id="boxLogin" class="space-y-4 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1.5"><i class="fa-solid fa-envelope mr-1.5 text-blue-600"></i>Email Address *</label>
+              <input type="email" id="loginEmailInput" placeholder="Enter your registered email" class="field-input w-full rounded-xl p-2.5 text-slate-900 font-medium">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1.5"><i class="fa-solid fa-lock mr-1.5 text-blue-600"></i>Password *</label>
+              <input type="password" id="loginPassInput" onkeydown="if(event.key==='Enter') handleStandardLogin()" placeholder="Enter your password" class="field-input w-full rounded-xl p-2.5 text-slate-900 font-medium">
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <button type="button" onclick="resetUserPassword()" class="text-[11px] font-semibold text-blue-700 hover:underline flex items-center gap-1.5">
+              <i class="fa-solid fa-key"></i>
+              <span>Forgot Password? Reset via Email</span>
+            </button>
+            <button type="button" id="btnLoginSubmit" onclick="handleStandardLogin()" class="flex-1 sm:flex-none sm:min-w-[210px] bg-blue-600 hover:bg-blue-700 text-white py-3 px-6 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm">
+              <i class="fa-solid fa-arrow-right-to-bracket"></i>
+              <span>Sign In</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- DETAILED STUDENT SIGN-UP FORM (WITH DIRECT FILE STORAGE PHOTO PICKER) -->
+        <div id="boxSignup" class="space-y-5 text-xs hidden">
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+            <p class="font-bold text-slate-900 uppercase text-[11px] tracking-wide flex items-center gap-1.5">
+              <i class="fa-solid fa-image text-blue-600"></i>
+              <span>1. Profile Photo From Device Storage</span>
+            </p>
+            <div class="flex flex-wrap items-center gap-4">
+              <img id="suPhotoPreview" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=240&q=80" alt="Profile Preview" class="w-16 h-16 rounded-2xl object-cover border border-slate-300 shrink-0">
+              <div class="space-y-1.5 flex-1 min-w-[210px]">
+                <label class="inline-flex items-center gap-2 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 px-3.5 py-2 rounded-xl font-bold cursor-pointer">
+                  <i class="fa-solid fa-folder-open text-blue-600"></i>
+                  <span>Choose Photo from Storage</span>
+                  <input type="file" id="suPhotoFile" accept="image/*" onchange="handlePhotoFileSelect(event, 'su')" class="hidden">
+                </label>
+                <p class="text-[11px] text-slate-500">Select an image directly from your phone or computer storage (no URL needed).</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+            <p class="font-bold text-slate-900 uppercase text-[11px] tracking-wide flex items-center gap-1.5">
+              <i class="fa-solid fa-user text-blue-600"></i>
+              <span>2. Account & Contact Details</span>
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input type="text" id="suName" placeholder="Full Name *" class="field-input rounded-xl p-2.5 font-medium">
+              <input type="email" id="suEmail" placeholder="Email Address *" class="field-input rounded-xl p-2.5 font-medium">
+              <input type="text" id="suPhone" placeholder="Phone / WhatsApp *" class="field-input rounded-xl p-2.5 font-medium">
+              <input type="password" id="suPass" placeholder="Password (min 6 chars) *" class="field-input rounded-xl p-2.5 font-medium">
+              <input type="password" id="suPass2" placeholder="Confirm Password *" class="field-input rounded-xl p-2.5 font-medium">
+              <select id="suGender" class="field-input rounded-xl p-2.5 font-medium">
+                <option value="Male Student">Male Student</option>
+                <option value="Female Student">Female Student</option>
+                <option value="Prefer Not to Say">Prefer Not to Say</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+            <p class="font-bold text-slate-900 uppercase text-[11px] tracking-wide flex items-center gap-1.5">
+              <i class="fa-solid fa-map-pin text-teal-600"></i>
+              <span>3. Gilgit Locality & Campus Information</span>
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <select id="suLocality" class="field-input rounded-xl p-2.5 font-medium">
+                <option value="Jutial">Jutial</option>
+                <option value="Danyore">Danyore</option>
+                <option value="Konodass">Konodass</option>
+                <option value="Kashrote">Kashrote</option>
+                <option value="Nagral">Nagral</option>
+                <option value="Amphary">Amphary</option>
+                <option value="Baseen">Baseen</option>
+                <option value="Sultanabad">Sultanabad</option>
+                <option value="Sonikot">Sonikot</option>
+                <option value="Nomal">Nomal</option>
+                <option value="Danki">Danki</option>
+                <option value="Gilgit Main City / Bazar">Gilgit Main City / Bazar</option>
+              </select>
+              <input type="text" id="suInstitute" placeholder="School / College / University *" class="field-input rounded-xl p-2.5 font-medium">
+              <input type="text" id="suClassRoll" placeholder="Class / Semester / Roll No" class="field-input rounded-xl p-2.5 font-medium">
+              <input type="text" id="suStop" placeholder="Pickup Stop / Landmark in Gilgit" class="field-input rounded-xl p-2.5 font-medium">
+              <input type="text" id="suGuardian" placeholder="Guardian Contact Number" class="field-input rounded-xl p-2.5 font-medium">
+              <input type="text" id="suShift" placeholder="Shift (Morning / Afternoon / Exam)" class="field-input rounded-xl p-2.5 font-medium">
+            </div>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+            <p class="font-bold text-slate-900 uppercase text-[11px] tracking-wide flex items-center gap-1.5">
+              <i class="fa-solid fa-clock text-indigo-600"></i>
+              <span>4. Class Schedule & Commute Duration</span>
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">Class Start Time</label>
+                <input type="time" id="suStart" value="08:30" class="field-input w-full rounded-xl p-2.5 font-semibold">
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">Class Off Time</label>
+                <input type="time" id="suEnd" value="14:15" class="field-input w-full rounded-xl p-2.5 font-semibold">
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">Travel Minutes</label>
+                <input type="number" id="suTravel" value="20" min="5" max="180" class="field-input w-full rounded-xl p-2.5 font-semibold">
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2">
+            <p class="font-bold text-slate-900 uppercase text-[11px] tracking-wide flex items-center gap-1.5">
+              <i class="fa-solid fa-clipboard-list text-slate-700"></i>
+              <span>5. Commute Notes & Preferences</span>
+            </p>
+            <textarea id="suNotes" rows="3" placeholder="Share your pickup timing, return plan, or buddy preferences..." class="field-input w-full rounded-xl p-2.5 font-medium"></textarea>
+          </div>
+
+          <button type="button" id="btnSignupSubmit" onclick="handleSignupSubmit()" class="w-full bg-teal-600 hover:bg-teal-700 text-white py-3 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm">
+            <i class="fa-solid fa-circle-check"></i>
+            <span>Register & Continue to Requirements</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REQUIREMENTS FORM VIEW -->
+  <div id="reqView" class="max-w-2xl mx-auto p-3 sm:p-6 my-4 hidden">
+    <div class="surface-card rounded-3xl p-6 sm:p-8 space-y-5">
+      <div class="flex items-start justify-between gap-2 border-b border-slate-200 pb-4">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
+            <i class="fa-solid fa-clipboard-check mr-1"></i> Student Preferences
+          </span>
+          <h2 id="reqHeading" class="text-xl font-extrabold text-slate-900 mt-1">Gilgit Student Requirements</h2>
+          <p class="text-xs text-slate-500">Update your commute stop, class timing, and requirements.</p>
+        </div>
+        <button type="button" onclick="openSystemView()" class="text-xs font-bold text-blue-700 hover:underline flex items-center gap-1">
+          <i class="fa-solid fa-arrow-left"></i>
+          <span>Back</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1"><i class="fa-solid fa-location-dot mr-1 text-blue-600"></i> Gilgit Locality *</label>
+          <select id="rfLocality" class="field-input w-full rounded-xl p-2.5 font-medium">
+            <option value="Jutial">Jutial</option>
+            <option value="Danyore">Danyore</option>
+            <option value="Konodass">Konodass</option>
+            <option value="Kashrote">Kashrote</option>
+            <option value="Nagral">Nagral</option>
+            <option value="Amphary">Amphary</option>
+            <option value="Baseen">Baseen</option>
+            <option value="Sultanabad">Sultanabad</option>
+            <option value="Sonikot">Sonikot</option>
+            <option value="Nomal">Nomal</option>
+            <option value="Danki">Danki</option>
+            <option value="Gilgit Main City / Bazar">Gilgit Main City / Bazar</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1"><i class="fa-solid fa-school mr-1 text-teal-600"></i> Institution Name *</label>
+          <input type="text" id="rfInstitute" placeholder="School / College / University" class="field-input w-full rounded-xl p-2.5 font-medium">
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1"><i class="fa-solid fa-phone mr-1 text-indigo-600"></i> Phone / WhatsApp</label>
+          <input type="text" id="rfPhone" placeholder="03xx-xxxxxxx" class="field-input w-full rounded-xl p-2.5 font-medium">
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1"><i class="fa-solid fa-bus mr-1 text-blue-600"></i> Pickup Stop / Landmark</label>
+          <input type="text" id="rfStop" placeholder="e.g. Jutial Chowk / Danyore Bridge" class="field-input w-full rounded-xl p-2.5 font-medium">
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1"><i class="fa-solid fa-clock mr-1 text-blue-600"></i> Class Start Time</label>
+          <input type="time" id="rfStart" value="08:30" class="field-input w-full rounded-xl p-2.5 font-semibold">
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1"><i class="fa-solid fa-hourglass-half mr-1 text-teal-600"></i> Travel Minutes</label>
+          <input type="number" id="rfTravel" value="20" min="5" max="180" class="field-input w-full rounded-xl p-2.5 font-semibold">
+        </div>
+      </div>
+
+      <div class="text-xs">
+        <label class="block font-semibold text-slate-700 mb-1">Detailed Requirements</label>
+        <textarea id="rfNotes" rows="3" placeholder="Morning/return timing, exam schedule, seat preference..." class="field-input w-full rounded-xl p-2.5 font-medium"></textarea>
+      </div>
+
+      <button type="button" onclick="saveRequirementsForm()" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm">
+        <i class="fa-solid fa-floppy-disk"></i>
+        <span>Save & Open Student App</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- MAIN MODERN APP DASHBOARD -->
+  <div id="sysView" class="max-w-5xl mx-auto p-3 sm:p-6 space-y-5 hidden">
+
+    <!-- Top App Header with User Photo & Profile Data -->
+    <header class="icon-isolate-hide surface-card rounded-2xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <img
+          id="headerUserPhoto"
+          src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=240&q=80"
+          alt="User Profile"
+          onclick="openTab('profile')"
+          class="w-11 h-11 rounded-2xl object-cover border border-slate-200 cursor-pointer shrink-0"
+          title="Open Profile & Photo Settings"
+        >
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 id="headerUserName" class="text-base sm:text-lg font-extrabold text-slate-900">Gilgit Student</h1>
+            <span id="roleTag" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-800 border border-blue-200">
+              <i class="fa-solid fa-graduation-cap mr-1"></i>Student
+            </span>
+            <span id="modeBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
+              <i class="fa-solid fa-calendar-check mr-1"></i>Regular Mode
+            </span>
+          </div>
+          <p id="userSubtitle" class="text-[11px] text-slate-600 font-medium"></p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <button type="button" onclick="toggleCommuteMode()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-2 rounded-xl text-[11px] font-bold flex items-center gap-1.5">
+          <i class="fa-solid fa-repeat text-blue-600"></i>
+          <span id="modeBtnLabel">Exam Mode</span>
+        </button>
+        <button type="button" onclick="openQrPassModal()" class="bg-slate-900 hover:bg-slate-800 text-white px-3 py-2 rounded-xl text-[11px] font-bold flex items-center gap-1.5">
+          <i class="fa-solid fa-qrcode text-teal-300"></i>
+          <span>QR Pass & Add</span>
+        </button>
+        <button type="button" onclick="openTab('more')" class="bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 px-3 py-2 rounded-xl text-[11px] font-bold flex items-center gap-1.5">
+          <i class="fa-solid fa-ellipsis"></i>
+          <span>More</span>
+        </button>
+        <button type="button" onclick="logoutUser()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3 py-2 rounded-xl text-[11px] font-bold flex items-center gap-1.5">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span class="hidden sm:inline">Sign Out</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Live Notice Banner -->
+    <div id="broadcastBar" class="icon-isolate-hide hidden bg-amber-50 border border-amber-200 text-amber-950 rounded-2xl p-3.5 flex items-center justify-between gap-3 text-xs">
+      <div class="flex items-center gap-2">
+        <i class="fa-solid fa-bullhorn text-amber-700 text-sm"></i>
+        <div>
+          <span id="broadcastCategoryTag" class="font-bold uppercase text-[10px] px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-900 mr-1">Gilgit Notice</span>
+          <span id="broadcastMessage" class="font-medium ml-1"></span>
+        </div>
+      </div>
+      <button type="button" onclick="document.getElementById('broadcastBar').classList.add('hidden')" class="text-[11px] font-bold text-amber-800 hover:underline">Hide</button>
+    </div>
+
+    <!-- USER PROFILE, VAN & GUARDIAN QUICK SNAPSHOT CARD ON DASHBOARD -->
+    <div class="icon-isolate-hide surface-card rounded-3xl p-4 sm:p-5 space-y-3.5 text-xs">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <img
+            id="dashProfilePhoto"
+            src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=240&q=80"
+            alt="Profile Avatar"
+            class="w-14 h-14 rounded-2xl object-cover border border-slate-200 shrink-0"
+          >
+          <div class="space-y-0.5">
+            <div class="flex items-center gap-2 flex-wrap">
+              <p id="dashProfileName" class="text-sm font-extrabold text-slate-900">Gilgit Student</p>
+              <span id="dashProfileBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">Student</span>
+              <span id="dashFeePill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-800 border border-blue-200">Pass: Active</span>
+            </div>
+            <p id="dashProfileMeta" class="text-[11px] text-slate-600">Jutial, Gilgit • Campus</p>
+            <p id="dashProfileStats" class="text-[11px] font-semibold text-blue-700">Friends: 0 • Stop: Default</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="openTab('profile')" class="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-xl font-bold text-[11px] flex items-center gap-1.5">
+            <i class="fa-solid fa-user-pen"></i>
+            <span>Edit Profile</span>
+          </button>
+          <button type="button" onclick="openTab('invite')" class="bg-teal-600 hover:bg-teal-700 text-white px-3.5 py-2 rounded-xl font-bold text-[11px] flex items-center gap-1.5">
+            <i class="fa-solid fa-qrcode"></i>
+            <span>QR Add & Invite</span>
+          </button>
+          <button type="button" onclick="sendGuardianSafePing()" class="bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 rounded-xl font-bold text-[11px] flex items-center gap-1.5">
+            <i class="fa-solid fa-shield-heart text-teal-300"></i>
+            <span>Guardian Ping</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Assigned Van & Gilgit Route Strip -->
+      <div id="vanRouteStrip" class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] bg-slate-50/90 rounded-2xl px-3.5 py-2.5">
+        <div class="flex items-center gap-2 flex-wrap">
+          <i class="fa-solid fa-van-shuttle text-blue-600"></i>
+          <span id="vanRouteInfo" class="font-bold text-slate-800">Van: Gilgit Route #1 • Driver: Waqar Ahmad (0313-5550192)</span>
+        </div>
+        <span id="vanRouteStatus" class="font-bold px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">On Route • Clear Road</span>
+      </div>
+    </div>
+
+    <!-- Departure & Return Summary Cards -->
+    <div class="icon-isolate-hide grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="bg-slate-900 text-white rounded-3xl p-5 flex items-center justify-between gap-4">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-200">
+            <i class="fa-solid fa-sun mr-1"></i> Morning Departure
+          </span>
+          <h2 id="clockHeadline" class="text-base sm:text-lg font-extrabold mt-1.5">Leave Jutial by --:--</h2>
+          <p id="clockSub" class="text-xs text-slate-300 mt-0.5"></p>
+        </div>
+        <div class="bg-white/10 rounded-2xl px-4 py-3 text-center shrink-0">
+          <p class="text-[10px] uppercase font-semibold text-slate-300">Leave By</p>
+          <p id="clockBigTime" class="text-xl font-extrabold text-teal-300 mt-0.5">--:--</p>
+        </div>
+      </div>
+
+      <div class="surface-card rounded-3xl p-5 flex items-center justify-between gap-4">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
+            <i class="fa-solid fa-house-user mr-1"></i> Return Commute Plan
+          </span>
+          <h2 id="returnHeadline" class="text-base sm:text-lg font-extrabold text-slate-900 mt-1.5">Campus Pickup at --:--</h2>
+          <p id="returnSub" class="text-xs text-slate-600 mt-0.5"></p>
+        </div>
+        <div class="bg-slate-100 rounded-2xl px-4 py-3 text-center shrink-0">
+          <p class="text-[10px] uppercase font-bold text-slate-500">Home ETA</p>
+          <p id="returnEtaTime" class="text-xl font-extrabold text-blue-700 mt-0.5">--:--</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Status Bar -->
+    <div class="icon-isolate-hide surface-card rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2">
+        <i class="fa-solid fa-signal text-teal-600"></i>
+        <span class="font-bold text-slate-800">Live Status:</span>
+        <span id="statusBadgeText" class="px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200 font-bold text-[11px]">Ready</span>
+      </div>
+      <div class="flex flex-wrap gap-1.5 text-[11px] font-bold">
+        <button type="button" onclick="updateStatus('At Pickup Stop')" class="bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 px-2.5 py-1.5 rounded-xl flex items-center gap-1">
+          <i class="fa-solid fa-location-crosshairs"></i><span>At Stop</span>
+        </button>
+        <button type="button" onclick="updateStatus('5 Mins Late')" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-2.5 py-1.5 rounded-xl flex items-center gap-1">
+          <i class="fa-solid fa-clock-rotate-left"></i><span>5m Late</span>
+        </button>
+        <button type="button" onclick="updateStatus('Class Off')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2.5 py-1.5 rounded-xl flex items-center gap-1">
+          <i class="fa-solid fa-ban"></i><span>Class Off</span>
+        </button>
+        <button type="button" onclick="updateStatus('Reached Campus')" class="bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 px-2.5 py-1.5 rounded-xl flex items-center gap-1">
+          <i class="fa-solid fa-circle-check"></i><span>Reached</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- QUICK ICON STRIP (ISOLATED SINGLE-SCREEN MODE) -->
+    <div id="quickIconStrip" class="surface-card rounded-2xl p-2 flex items-center justify-between gap-1.5 overflow-x-auto text-[11px] font-bold">
+      <div class="flex items-center gap-1.5">
+        <button type="button" id="qicon-home" onclick="openHomeDashboard()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center gap-1.5 shrink-0 transition">
+          <i class="fa-solid fa-house text-blue-600"></i><span>Home</span>
+        </button>
+        <button type="button" id="qicon-timings" onclick="openTab('timings')" class="px-3 py-2 rounded-xl bg-blue-600 text-white flex items-center gap-1.5 shrink-0 transition">
+          <i class="fa-solid fa-clock"></i><span>Timings</span>
+        </button>
+        <button type="button" id="qicon-fare" onclick="openTab('fare')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center gap-1.5 shrink-0 transition">
+          <i class="fa-solid fa-calculator text-teal-600"></i><span>Fare</span>
+        </button>
+        <button type="button" id="qicon-friends" onclick="openTab('friends')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center gap-1.5 shrink-0 transition">
+          <i class="fa-solid fa-comment-dots text-purple-600"></i><span>Chat</span>
+        </button>
+        <button type="button" id="qicon-groups" onclick="openTab('groups')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center gap-1.5 shrink-0 transition">
+          <i class="fa-solid fa-users text-amber-600"></i><span>Groups</span>
+        </button>
+        <button type="button" id="qicon-invite" onclick="openTab('invite')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center gap-1.5 shrink-0 transition">
+          <i class="fa-solid fa-qrcode text-teal-600"></i><span>QR Add</span>
+        </button>
+        <button type="button" id="qicon-profile" onclick="openTab('profile')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center gap-1.5 shrink-0 transition">
+          <i class="fa-solid fa-user-pen text-blue-600"></i><span>Profile</span>
+        </button>
+        <button type="button" id="qicon-passplan" onclick="openTab('passplan')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center gap-1.5 shrink-0 transition">
+          <i class="fa-solid fa-wallet text-indigo-600"></i><span>Fee Log</span>
+        </button>
+        <button type="button" id="qicon-emergency" onclick="openTab('emergency')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center gap-1.5 shrink-0 transition">
+          <i class="fa-solid fa-shield-heart text-rose-600"></i><span>Safety</span>
+        </button>
+      </div>
+      <button type="button" id="btnToggleOverview" onclick="toggleOverviewMode()" class="px-2.5 py-2 rounded-xl bg-slate-900 text-white text-[10px] font-bold shrink-0 flex items-center gap-1" title="Show or hide dashboard summary cards">
+        <i class="fa-solid fa-layer-group"></i><span id="overviewToggleLabel">Full Hub</span>
+      </button>
+    </div>
+
+    <!-- MODULE 1: TIMINGS, RETURN PLANNER & SMART TIMETABLE PRESETS -->
+    <div id="tab-timings" class="surface-card icon-card-slide rounded-3xl p-5 sm:p-6 space-y-5 text-xs">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <h3 class="text-sm font-extrabold text-slate-900 uppercase flex items-center gap-2">
+          <i class="fa-solid fa-clock text-blue-600"></i>
+          <span>Gilgit Locality Timings & Smart Schedule</span>
+        </h3>
+        <button type="button" onclick="goBackTab()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-1.5 rounded-xl font-bold text-[11px] flex items-center gap-1">
+          <i class="fa-solid fa-arrow-left"></i><span>Back</span>
+        </button>
+      </div>
+
+      <!-- Quick Timetable Presets -->
+      <div class="flex flex-wrap items-center gap-2 bg-slate-50 border border-slate-200 rounded-2xl p-3">
+        <span class="font-bold text-slate-700 mr-1"><i class="fa-solid fa-wand-magic-sparkles text-indigo-600 mr-1"></i>Quick Presets:</span>
+        <button type="button" onclick="applySchedulePreset('regular')" class="bg-white hover:bg-blue-50 text-slate-800 border border-slate-300 px-3 py-1.5 rounded-xl font-bold text-[11px]">Mon–Thu Regular (08:30–14:15)</button>
+        <button type="button" onclick="applySchedulePreset('friday')" class="bg-white hover:bg-blue-50 text-slate-800 border border-slate-300 px-3 py-1.5 rounded-xl font-bold text-[11px]">Friday Short (08:30–12:15)</button>
+        <button type="button" onclick="applySchedulePreset('exam')" class="bg-white hover:bg-amber-50 text-slate-800 border border-slate-300 px-3 py-1.5 rounded-xl font-bold text-[11px]">Exam Day (09:00–12:30 +25m Buffer)</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-5 gap-3">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1"><i class="fa-solid fa-map-pin mr-1 text-blue-600"></i> Gilgit Locality</label>
+          <select id="calcLocality" onchange="recalcClock(); renderVanStrip();" class="field-input w-full rounded-xl p-2.5 font-medium">
+            <option value="Jutial">Jutial</option>
+            <option value="Danyore">Danyore</option>
+            <option value="Konodass">Konodass</option>
+            <option value="Kashrote">Kashrote</option>
+            <option value="Nagral">Nagral</option>
+            <option value="Amphary">Amphary</option>
+            <option value="Baseen">Baseen</option>
+            <option value="Sultanabad">Sultanabad</option>
+            <option value="Sonikot">Sonikot</option>
+            <option value="Nomal">Nomal</option>
+            <option value="Danki">Danki</option>
+            <option value="Gilgit Main City / Bazar">Gilgit Main City / Bazar</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1"><i class="fa-solid fa-bell mr-1 text-teal-600"></i> Class Start</label>
+          <input type="time" id="calcStart" value="08:30" onchange="recalcClock()" class="field-input w-full rounded-xl p-2.5 font-semibold">
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1"><i class="fa-solid fa-door-closed mr-1 text-indigo-600"></i> Class Off</label>
+          <input type="time" id="calcEnd" value="14:15" onchange="recalcClock()" class="field-input w-full rounded-xl p-2.5 font-semibold">
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1"><i class="fa-solid fa-car mr-1 text-blue-600"></i> Travel Mins</label>
+          <input type="number" id="calcTravel" value="20" min="5" max="180" oninput="recalcClock()" class="field-input w-full rounded-xl p-2.5 font-semibold">
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1"><i class="fa-solid fa-shield mr-1 text-amber-600"></i> Buffer Mins</label>
+          <input type="number" id="calcBuffer" value="15" min="0" max="90" oninput="recalcClock()" class="field-input w-full rounded-xl p-2.5 font-semibold">
+        </div>
+      </div>
+      <button type="button" onclick="saveClockSettings()" class="bg-slate-900 hover:bg-slate-800 text-white font-bold px-4 py-2.5 rounded-xl flex items-center gap-2">
+        <i class="fa-solid fa-cloud-arrow-up"></i>
+        <span>Save Schedule</span>
+      </button>
+    </div>
+
+    <!-- MODULE 2: FARE ESTIMATOR -->
+    <div id="tab-fare" class="surface-card rounded-3xl p-5 sm:p-6 space-y-4 text-xs hidden">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <h3 class="text-sm font-extrabold text-slate-900 uppercase flex items-center gap-2">
+          <i class="fa-solid fa-calculator text-teal-600"></i>
+          <span>Gilgit Locality Fare Estimator</span>
+        </h3>
+        <button type="button" onclick="goBackTab()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-1.5 rounded-xl font-bold text-[11px] flex items-center gap-1">
+          <i class="fa-solid fa-arrow-left"></i><span>Back</span>
+        </button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1"><i class="fa-solid fa-location-dot mr-1 text-blue-600"></i> Pickup Locality</label>
+          <select id="fareLocality" onchange="calcFareEstimate()" class="field-input w-full rounded-xl p-2.5 font-medium">
+            <option value="Jutial" data-km="4" data-min="15">Jutial</option>
+            <option value="Konodass" data-km="3" data-min="12">Konodass</option>
+            <option value="Kashrote" data-km="5" data-min="18">Kashrote</option>
+            <option value="Danyore" data-km="9" data-min="25">Danyore</option>
+            <option value="Nagral" data-km="11" data-min="28">Nagral</option>
+            <option value="Amphary" data-km="6" data-min="20">Amphary</option>
+            <option value="Baseen" data-km="5" data-min="18">Baseen</option>
+            <option value="Sultanabad" data-km="4" data-min="15">Sultanabad</option>
+            <option value="Sonikot" data-km="3" data-min="12">Sonikot</option>
+            <option value="Nomal" data-km="22" data-min="40">Nomal</option>
+            <option value="Danki" data-km="14" data-min="32">Danki</option>
+            <option value="Gilgit Main City / Bazar" data-km="3" data-min="12">Gilgit Main City / Bazar</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1"><i class="fa-solid fa-calendar-days mr-1 text-indigo-600"></i> Plan Duration</label>
+          <select id="farePlan" onchange="calcFareEstimate()" class="field-input w-full rounded-xl p-2.5 font-medium">
+            <option value="22">Monthly Student Pass (22 Days)</option>
+            <option value="5">Weekly Commute (5 Days)</option>
+            <option value="1">Single Day Return</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1"><i class="fa-solid fa-tag mr-1 text-amber-600"></i> Rate Tier</label>
+          <select id="fareDiscount" onchange="calcFareEstimate()" class="field-input w-full rounded-xl p-2.5 font-medium">
+            <option value="0.8">20% Verified Student Rate</option>
+            <option value="1">Standard Rate</option>
+          </select>
+        </div>
+      </div>
+      <div id="fareResultBox" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p id="fareTitle" class="font-bold text-slate-900 text-sm">Jutial • Estimated Route</p>
+          <p id="fareMeta" class="text-[11px] text-slate-600 mt-0.5">Approx 4 km • ~15 mins drive</p>
+        </div>
+        <div class="text-right">
+          <p id="farePrice" class="text-lg font-extrabold text-blue-700">PKR --</p>
+          <p class="text-[10px] font-semibold text-slate-500">Estimated Total</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODULE 3: FRIENDS, QR CODE ADD & REAL-TIME 1-ON-1 CHAT -->
+    <div id="tab-friends" class="space-y-4 text-xs hidden">
+      <div class="surface-card rounded-3xl p-5 sm:p-6 space-y-3">
+        <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <h3 class="text-sm font-extrabold text-slate-900 uppercase flex items-center gap-2">
+            <i class="fa-solid fa-comment-dots text-purple-600"></i>
+            <span>Gilgit Students — Friends & Direct Chat</span>
+          </h3>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="openTab('invite')" class="bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 px-2.5 py-1.5 rounded-xl font-bold text-[11px] flex items-center gap-1">
+              <i class="fa-solid fa-qrcode"></i><span>QR Add / Invite</span>
+            </button>
+            <span id="onlineStudentsCount" class="text-[11px] font-bold text-teal-700">0 Students</span>
+            <button type="button" onclick="goBackTab()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-1.5 rounded-xl font-bold text-[11px] flex items-center gap-1">
+              <i class="fa-solid fa-arrow-left"></i><span>Back</span>
+            </button>
+          </div>
+        </div>
+        <div id="incomingRequestsBox" class="space-y-2"></div>
+        <input type="text" id="friendSearch" oninput="renderFriendsList()" placeholder="Search by name, Jutial, Danyore, Konodass, status, or institute..." class="field-input w-full rounded-xl p-2.5 font-medium">
+        <div id="friendsListBox" class="space-y-2 max-h-72 overflow-y-auto"></div>
+      </div>
+
+      <div class="surface-card rounded-3xl p-5 sm:p-6 space-y-3">
+        <div class="flex items-center gap-2.5">
+          <img id="dmAvatarImg" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80" alt="Chat Peer" class="w-9 h-9 rounded-full object-cover border border-slate-200 shrink-0">
+          <h4 id="dmHeader" class="font-extrabold text-slate-900 uppercase flex items-center gap-1.5">
+            <span>Direct Chat</span>
+          </h4>
+        </div>
+
+        <!-- Quick Reply Chips -->
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="insertQuickChat('dmText', 'Main nikal raha hoon, stop par milte hain!')" class="bg-slate-100 hover:bg-blue-50 text-slate-700 border border-slate-200 px-2.5 py-1 rounded-full text-[10px] font-bold">Main nikal raha hoon</button>
+          <button type="button" onclick="insertQuickChat('dmText', '2 min wait karo stop par, van aa rahi hai.')" class="bg-slate-100 hover:bg-blue-50 text-slate-700 border border-slate-200 px-2.5 py-1 rounded-full text-[10px] font-bold">2 min wait karo</button>
+          <button type="button" onclick="insertQuickChat('dmText', 'Aaj class off hai ya early off hai?')" class="bg-slate-100 hover:bg-blue-50 text-slate-700 border border-slate-200 px-2.5 py-1 rounded-full text-[10px] font-bold">Class timing update?</button>
+        </div>
+
+        <div id="dmBox" class="bg-slate-50 border border-slate-200 rounded-2xl p-3 h-48 overflow-y-auto space-y-2"></div>
+        <div class="flex gap-2">
+          <input type="text" id="dmText" onkeydown="if(event.key==='Enter') sendDM()" placeholder="Type message..." class="field-input flex-1 rounded-xl p-2.5 font-medium">
+          <button type="button" onclick="sendDM()" class="bg-teal-600 hover:bg-teal-700 text-white font-bold px-4 rounded-xl flex items-center gap-1.5">
+            <i class="fa-solid fa-paper-plane"></i>
+            <span>Send</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODULE 4: REAL-TIME GROUPS & GROUP CHAT (WITH PINNED NOTICE & MODERATION) -->
+    <div id="tab-groups" class="space-y-4 text-xs hidden">
+      <div class="surface-card rounded-3xl p-5 sm:p-6 space-y-3">
+        <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <h3 class="text-sm font-extrabold text-slate-900 uppercase flex items-center gap-2">
+            <i class="fa-solid fa-users text-amber-600"></i>
+            <span>Gilgit Group Rooms</span>
+          </h3>
+          <button type="button" onclick="goBackTab()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-1.5 rounded-xl font-bold text-[11px] flex items-center gap-1">
+            <i class="fa-solid fa-arrow-left"></i><span>Back</span>
+          </button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <input type="text" id="grpName" placeholder="Group Name (e.g. Jutial Morning)" class="field-input rounded-xl p-2.5 font-medium">
+          <input type="text" id="grpArea" placeholder="Gilgit Area / Institute" class="field-input rounded-xl p-2.5 font-medium">
+          <input type="text" id="grpTime" placeholder="Time (e.g. 07:55 AM)" class="field-input rounded-xl p-2.5 font-medium">
+        </div>
+        <button type="button" onclick="createGroup()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2.5 rounded-xl flex items-center gap-2">
+          <i class="fa-solid fa-plus"></i>
+          <span>Create Group</span>
+        </button>
+        <div id="groupsListBox" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1"></div>
+      </div>
+
+      <div class="surface-card rounded-3xl p-5 sm:p-6 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h4 id="grpChatTitle" class="font-extrabold text-slate-900 uppercase flex items-center gap-1.5">
+            <i class="fa-solid fa-comments text-indigo-600"></i>
+            <span>Group Chat Room</span>
+          </h4>
+          <div id="groupModControls" class="hidden flex items-center gap-1.5">
+            <button type="button" onclick="pinGroupAnnouncement()" class="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 px-2.5 py-1 rounded-xl font-bold text-[10px]">Pin Notice</button>
+            <button type="button" onclick="toggleGroupLock()" id="btnLockGroup" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 px-2.5 py-1 rounded-xl font-bold text-[10px]">Lock Group</button>
+          </div>
+        </div>
+
+        <div id="grpPinnedBanner" class="hidden bg-indigo-50 border border-indigo-200 text-indigo-950 rounded-xl px-3 py-2 text-[11px] font-semibold"></div>
+
+        <div id="grpChatBox" class="bg-slate-50 border border-slate-200 rounded-2xl p-3 h-48 overflow-y-auto space-y-2"></div>
+        <div class="flex gap-2">
+          <input type="text" id="grpChatText" onkeydown="if(event.key==='Enter') sendGroupMsg()" placeholder="Post update to group..." class="field-input flex-1 rounded-xl p-2.5 font-medium">
+          <button type="button" onclick="sendGroupMsg()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 rounded-xl flex items-center gap-1.5">
+            <i class="fa-solid fa-paper-plane"></i>
+            <span>Post</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODULE 5: PROFILE EDIT & PHOTO UPLOAD FROM DEVICE STORAGE -->
+    <div id="tab-profile" class="surface-card rounded-3xl p-5 sm:p-6 space-y-4 text-xs hidden">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <h3 class="text-sm font-extrabold text-slate-900 uppercase flex items-center gap-2">
+          <i class="fa-solid fa-user-pen text-blue-600"></i>
+          <span>Edit Student Profile & Photo</span>
+        </h3>
+        <button type="button" onclick="goBackTab()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-1.5 rounded-xl font-bold text-[11px] flex items-center gap-1">
+          <i class="fa-solid fa-arrow-left"></i><span>Back</span>
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-4 bg-slate-50 border border-slate-200 rounded-2xl p-4">
+        <img id="pfPhotoPreview" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=240&q=80" alt="Profile Photo" class="w-20 h-20 rounded-2xl object-cover border border-slate-300 shrink-0">
+        <div class="space-y-1.5 flex-1 min-w-[200px]">
+          <p class="font-bold text-slate-900">Update Profile Picture from Device Storage</p>
+          <label class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-xl font-bold cursor-pointer">
+            <i class="fa-solid fa-upload"></i>
+            <span>Select Image from Storage</span>
+            <input type="file" id="pfPhotoFile" accept="image/*" onchange="handlePhotoFileSelect(event, 'pf')" class="hidden">
+          </label>
+          <p class="text-[11px] text-slate-500">Saved directly to your profile and visible in friends & chat.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Full Name</label>
+          <input type="text" id="pfName" class="field-input w-full rounded-xl p-2.5 font-medium">
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Gilgit Locality</label>
+          <select id="pfLocality" class="field-input w-full rounded-xl p-2.5 font-medium">
+            <option value="Jutial">Jutial</option>
+            <option value="Danyore">Danyore</option>
+            <option value="Konodass">Konodass</option>
+            <option value="Kashrote">Kashrote</option>
+            <option value="Nagral">Nagral</option>
+            <option value="Amphary">Amphary</option>
+            <option value="Baseen">Baseen</option>
+            <option value="Sultanabad">Sultanabad</option>
+            <option value="Sonikot">Sonikot</option>
+            <option value="Nomal">Nomal</option>
+            <option value="Danki">Danki</option>
+            <option value="Gilgit Main City / Bazar">Gilgit Main City / Bazar</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">School / College / University</label>
+          <input type="text" id="pfInstitute" class="field-input w-full rounded-xl p-2.5 font-medium">
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Pickup Stop / Landmark</label>
+          <input type="text" id="pfStop" class="field-input w-full rounded-xl p-2.5 font-medium">
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Phone / WhatsApp</label>
+          <input type="text" id="pfPhone" class="field-input w-full rounded-xl p-2.5 font-medium">
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Guardian Contact</label>
+          <input type="text" id="pfGuardian" class="field-input w-full rounded-xl p-2.5 font-medium">
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Class / Roll No</label>
+          <input type="text" id="pfRollNo" class="field-input w-full rounded-xl p-2.5 font-medium">
+        </div>
+      </div>
+
+      <div>
+        <label class="block font-semibold text-slate-700 mb-1">Bio / Commute Note</label>
+        <textarea id="pfNotes" rows="2" class="field-input w-full rounded-xl p-2.5 font-medium"></textarea>
+      </div>
+
+      <button type="button" onclick="saveProfileChanges()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-2.5 rounded-xl flex items-center gap-2">
+        <i class="fa-solid fa-check"></i>
+        <span>Save Profile Changes</span>
+      </button>
+    </div>
+
+    <!-- MODULE 6: QR CODE FRIEND ADD & INVITE SYSTEM -->
+    <div id="tab-invite" class="surface-card rounded-3xl p-5 sm:p-6 space-y-5 text-xs hidden">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <h3 class="text-sm font-extrabold text-slate-900 uppercase flex items-center gap-2">
+          <i class="fa-solid fa-qrcode text-teal-600"></i>
+          <span>QR Code Friend Add & Invite Hub</span>
+        </h3>
+        <button type="button" onclick="goBackTab()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-1.5 rounded-xl font-bold text-[11px] flex items-center gap-1">
+          <i class="fa-solid fa-arrow-left"></i><span>Back</span>
+        </button>
+      </div>
+
+      <!-- My Personal Friend/Invite QR + Scan/Add by QR or Code -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col items-center text-center space-y-3">
+          <p class="font-bold text-slate-900">Your Personal Add/Invite QR Code</p>
+          <p class="text-[11px] text-slate-600">Friends can scan this QR code or enter your code to add you or join via invite.</p>
+          <div id="myUserQrBox" class="p-3 bg-white rounded-2xl border border-slate-200 inline-flex items-center justify-center min-h-[156px] min-w-[156px]"></div>
+          <div class="w-full flex items-center justify-center gap-2">
+            <span id="myFriendCodeBadge" class="px-3 py-1 rounded-xl bg-blue-50 text-blue-800 border border-blue-200 font-mono font-bold text-[11px]">SDT-USR-...</span>
+            <button type="button" onclick="copyMyFriendCode()" class="bg-slate-900 hover:bg-slate-800 text-white px-3 py-1 rounded-xl font-bold text-[11px]">Copy Code</button>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+          <p class="font-bold text-slate-900">Scan Friend's QR or Add / Invite by Code</p>
+          <p class="text-[11px] text-slate-600">Use live camera scanner, pick a QR screenshot from storage, or paste a friend's QR payload/code.</p>
+
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btnStartQrCam" onclick="toggleQrCameraScanner()" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-xl font-bold text-[11px] flex items-center gap-1.5">
+              <i class="fa-solid fa-camera"></i><span>Scan QR Camera</span>
+            </button>
+            <label class="inline-flex items-center gap-1.5 bg-teal-600 hover:bg-teal-700 text-white px-3 py-2 rounded-xl font-bold text-[11px] cursor-pointer">
+              <i class="fa-solid fa-image"></i>
+              <span>Scan QR Image</span>
+              <input type="file" accept="image/*" onchange="scanQrFromImageFile(event)" class="hidden">
+            </label>
+          </div>
+
+          <video id="qrScanVideo" class="hidden w-full max-h-48 rounded-2xl bg-slate-950 object-cover border border-slate-300"></video>
+          <canvas id="qrScanCanvas" class="hidden"></canvas>
+          <p id="qrScanStatus" class="text-[11px] font-semibold text-slate-600">Scanner ready.</p>
+
+          <div class="flex gap-2 pt-1">
+            <input type="text" id="qrCodeOrPayloadInput" placeholder="Paste QR code / UID / Invite link..." class="field-input flex-1 rounded-xl p-2.5 font-medium">
+            <button type="button" onclick="addOrInviteFromQrInput()" class="bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2.5 rounded-xl font-bold text-[11px] shrink-0">Add / Invite</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Link & Manual Friend Invite -->
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+        <p class="font-bold text-slate-900">Your Personal Invite Link</p>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input type="text" id="inviteLinkField" readonly value="https://u-s-h.github.io/securedrop/" class="field-input flex-1 rounded-xl p-2.5 font-mono text-[11px] text-slate-700">
+          <button type="button" onclick="copyInviteLink()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl font-bold flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-copy"></i>
+            <span>Copy Invite</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <input type="text" id="invName" placeholder="Friend's Name *" class="field-input rounded-xl p-2.5 font-medium">
+        <input type="text" id="invContact" placeholder="Phone / WhatsApp / Email *" class="field-input rounded-xl p-2.5 font-medium">
+        <select id="invLocality" class="field-input rounded-xl p-2.5 font-medium">
+          <option value="Jutial">Jutial</option>
+          <option value="Danyore">Danyore</option>
+          <option value="Konodass">Konodass</option>
+          <option value="Kashrote">Kashrote</option>
+          <option value="Nagral">Nagral</option>
+          <option value="Amphary">Amphary</option>
+          <option value="Baseen">Baseen</option>
+          <option value="Sultanabad">Sultanabad</option>
+          <option value="Gilgit Main City / Bazar">Gilgit Main City / Bazar</option>
+        </select>
+      </div>
+      <button type="button" onclick="sendFriendInvite()" class="bg-teal-600 hover:bg-teal-700 text-white font-bold px-4 py-2.5 rounded-xl flex items-center gap-2">
+        <i class="fa-solid fa-paper-plane"></i>
+        <span>Send & Log Invite</span>
+      </button>
+
+      <div id="invitesListBox" class="space-y-2 pt-1"></div>
+    </div>
+
+    <!-- MODULE 7: MORE MENU -->
+    <div id="tab-more" class="surface-card rounded-3xl p-5 sm:p-6 space-y-4 text-xs hidden">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <h3 class="text-sm font-extrabold text-slate-900 uppercase flex items-center gap-2">
+          <i class="fa-solid fa-grip text-blue-600"></i>
+          <span>More Options & Tools</span>
+        </h3>
+        <button type="button" onclick="goBackTab()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-1.5 rounded-xl font-bold text-[11px] flex items-center gap-1">
+          <i class="fa-solid fa-arrow-left"></i><span>Back</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 font-bold">
+        <button type="button" onclick="openTab('profile')" class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-blue-50 text-left space-y-1.5">
+          <i class="fa-solid fa-user-pen text-blue-600 text-base"></i>
+          <p class="text-slate-900">Profile & Photo</p>
+          <p class="text-[10px] font-medium text-slate-500">Edit info & storage photo</p>
+        </button>
+
+        <button type="button" onclick="openTab('invite')" class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-teal-50 text-left space-y-1.5">
+          <i class="fa-solid fa-qrcode text-teal-600 text-base"></i>
+          <p class="text-slate-900">QR Add & Invite</p>
+          <p class="text-[10px] font-medium text-slate-500">Scan QR, code & invites</p>
+        </button>
+
+        <button type="button" onclick="openTab('passplan')" class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 text-left space-y-1.5">
+          <i class="fa-solid fa-wallet text-indigo-600 text-base"></i>
+          <p class="text-slate-900">Fee & Pass Log</p>
+          <p class="text-[10px] font-medium text-slate-500">Monthly fee & receipts</p>
+        </button>
+
+        <button type="button" onclick="openTab('lostfound')" class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-amber-50 text-left space-y-1.5">
+          <i class="fa-solid fa-magnifying-glass-location text-amber-600 text-base"></i>
+          <p class="text-slate-900">Lost & Found</p>
+          <p class="text-[10px] font-medium text-slate-500">Van & stop items board</p>
+        </button>
+
+        <button type="button" onclick="openTab('admissions')" class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-sky-50 text-left space-y-1.5">
+          <i class="fa-solid fa-user-graduate text-sky-600 text-base"></i>
+          <p class="text-slate-900">Admissions</p>
+          <p class="text-[10px] font-medium text-slate-500">New student requests</p>
+        </button>
+
+        <button type="button" onclick="openTab('verify')" class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-emerald-50 text-left space-y-1.5">
+          <i class="fa-solid fa-id-badge text-emerald-600 text-base"></i>
+          <p class="text-slate-900">Verify ID</p>
+          <p class="text-[10px] font-medium text-slate-500">Student roll verification</p>
+        </button>
+
+        <button type="button" onclick="openTab('buddies')" class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-cyan-50 text-left space-y-1.5">
+          <i class="fa-solid fa-user-group text-cyan-600 text-base"></i>
+          <p class="text-slate-900">Route Buddies</p>
+          <p class="text-[10px] font-medium text-slate-500">Same locality riders</p>
+        </button>
+
+        <button type="button" onclick="openTab('checklist')" class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-lime-50 text-left space-y-1.5">
+          <i class="fa-solid fa-list-check text-lime-600 text-base"></i>
+          <p class="text-slate-900">Daily Checklist</p>
+          <p class="text-[10px] font-medium text-slate-500">Pre-departure items</p>
+        </button>
+
+        <button type="button" onclick="openTab('emergency')" class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-rose-50 text-left space-y-1.5">
+          <i class="fa-solid fa-phone-volume text-rose-600 text-base"></i>
+          <p class="text-slate-900">Safety & Guardian</p>
+          <p class="text-[10px] font-medium text-slate-500">Helpline & status share</p>
+        </button>
+      </div>
+
+      <div class="pt-2 border-t border-slate-100 flex flex-wrap gap-2">
+        <button type="button" onclick="showRequirementsView()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-3.5 py-2 rounded-xl font-bold text-[11px] flex items-center gap-1.5">
+          <i class="fa-solid fa-sliders"></i><span>Preferences Form</span>
+        </button>
+        <button type="button" onclick="openTab('admin')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-3.5 py-2 rounded-xl font-bold text-[11px] flex items-center gap-1.5">
+          <i class="fa-solid fa-shield-halved"></i><span>Console</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- SECONDARY SUB-MODULES -->
+    <div id="tab-passplan" class="surface-card rounded-3xl p-5 sm:p-6 space-y-4 text-xs hidden">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <h3 class="text-sm font-extrabold text-slate-900 uppercase flex items-center gap-2">
+          <i class="fa-solid fa-wallet text-indigo-600"></i><span>Monthly Fee, Pass & Receipt Tracker</span>
+        </h3>
+        <button type="button" onclick="goBackTab()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-1.5 rounded-xl font-bold text-[11px] flex items-center gap-1">
+          <i class="fa-solid fa-arrow-left"></i><span>Back</span>
+        </button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+          <p class="text-[10px] font-bold uppercase text-slate-500">Pass Holder</p>
+          <p id="passHolderName" class="text-sm font-extrabold text-slate-900 mt-1">Gilgit Student</p>
+          <p id="passHolderLocality" class="text-[11px] text-slate-600 mt-0.5">Jutial • Gilgit</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+          <p class="text-[10px] font-bold uppercase text-slate-500">Fee Status</p>
+          <p id="passFeeStatusText" class="text-sm font-extrabold text-blue-700 mt-1">Due / Pending</p>
+          <p id="passVerifyText" class="text-[11px] text-slate-600 mt-0.5">Standard Student</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+          <p class="text-[10px] font-bold uppercase text-slate-500">Active Cycle</p>
+          <p class="text-sm font-extrabold text-teal-700 mt-1">Monthly Term Pass</p>
+          <p class="text-[11px] text-slate-600 mt-0.5">Submit TxID / receipt ref below</p>
+        </div>
+      </div>
+
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+        <p class="font-bold text-slate-900">Log Fee Payment / Receipt Reference</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <input type="number" id="feeAmountInput" placeholder="Amount (PKR, e.g. 3500)" class="field-input rounded-xl p-2.5 font-medium">
+          <input type="text" id="feeMethodInput" placeholder="Method (EasyPaisa / JazzCash / Cash)" class="field-input rounded-xl p-2.5 font-medium">
+          <input type="text" id="feeTxIdInput" placeholder="Transaction / Receipt ID *" class="field-input rounded-xl p-2.5 font-medium">
+        </div>
+        <button type="button" onclick="submitFeeReceipt()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2.5 rounded-xl flex items-center gap-2">
+          <i class="fa-solid fa-receipt"></i><span>Submit Payment Proof</span>
+        </button>
+      </div>
+
+      <div id="myFeeHistoryBox" class="space-y-2"></div>
+    </div>
+
+    <div id="tab-lostfound" class="surface-card rounded-3xl p-5 sm:p-6 space-y-4 text-xs hidden">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <h3 class="text-sm font-extrabold text-slate-900 uppercase flex items-center gap-2">
+          <i class="fa-solid fa-magnifying-glass-location text-amber-600"></i><span>Van & Stop Lost & Found Board</span>
+        </h3>
+        <button type="button" onclick="goBackTab()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-1.5 rounded-xl font-bold text-[11px] flex items-center gap-1">
+          <i class="fa-solid fa-arrow-left"></i><span>Back</span>
+        </button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <select id="lfType" class="field-input rounded-xl p-2.5 font-medium">
+          <option value="Lost Item">Lost Item</option>
+          <option value="Found in Van">Found in Van</option>
+        </select>
+        <input type="text" id="lfItem" placeholder="Item (e.g. Notebook, ID Card, Bag) *" class="field-input rounded-xl p-2.5 font-medium">
+        <input type="text" id="lfPlace" placeholder="Locality / Van / Stop (e.g. Jutial Stop)" class="field-input rounded-xl p-2.5 font-medium">
+      </div>
+      <button type="button" onclick="postLostFoundItem()" class="bg-teal-600 hover:bg-teal-700 text-white font-bold px-4 py-2.5 rounded-xl flex items-center gap-2">
+        <i class="fa-solid fa-plus"></i><span>Post Update</span>
+      </button>
+      <div id="lostFoundListBox" class="space-y-2"></div>
+    </div>
+
+    <div id="tab-admissions" class="surface-card rounded-3xl p-5 sm:p-6 space-y-4 text-xs hidden">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <h3 class="text-sm font-extrabold text-slate-900 uppercase flex items-center gap-2">
+          <i class="fa-solid fa-user-graduate text-sky-600"></i><span>New Gilgit Student Admission</span>
+        </h3>
+        <button type="button" onclick="goBackTab()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-1.5 rounded-xl font-bold text-[11px] flex items-center gap-1">
+          <i class="fa-solid fa-arrow-left"></i><span>Back</span>
+        </button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+        <input type="text" id="admName" placeholder="Student Name *" class="field-input rounded-xl p-2.5 font-medium">
+        <select id="admArea" class="field-input rounded-xl p-2.5 font-medium">
+          <option value="Jutial">Jutial</option>
+          <option value="Danyore">Danyore</option>
+          <option value="Konodass">Konodass</option>
+          <option value="Kashrote">Kashrote</option>
+          <option value="Nagral">Nagral</option>
+          <option value="Amphary">Amphary</option>
+          <option value="Baseen">Baseen</option>
+          <option value="Sultanabad">Sultanabad</option>
+          <option value="Gilgit Main City / Bazar">Gilgit Main City / Bazar</option>
+        </select>
+        <input type="text" id="admSchool" placeholder="School / College / University *" class="field-input rounded-xl p-2.5 font-medium">
+        <input type="text" id="admPhone" placeholder="WhatsApp / Contact" class="field-input rounded-xl p-2.5 font-medium">
+      </div>
+      <button type="button" onclick="addAdmission()" class="bg-teal-600 hover:bg-teal-700 text-white font-bold px-4 py-2.5 rounded-xl flex items-center gap-2">
+        <i class="fa-solid fa-paper-plane"></i><span>Submit Admission</span>
+      </button>
+      <div id="admissionsOutput" class="space-y-2 pt-2"></div>
+    </div>
+
+    <div id="tab-verify" class="surface-card rounded-3xl p-5 sm:p-6 space-y-4 text-xs hidden">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <h3 class="text-sm font-extrabold text-slate-900 uppercase flex items-center gap-2">
+          <i class="fa-solid fa-id-badge text-emerald-600"></i><span>Gilgit Student ID Verification</span>
+        </h3>
+        <button type="button" onclick="goBackTab()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-1.5 rounded-xl font-bold text-[11px] flex items-center gap-1">
+          <i class="fa-solid fa-arrow-left"></i><span>Back</span>
+        </button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <select id="verArea" class="field-input rounded-xl p-2.5 font-medium">
+          <option value="Jutial">Jutial</option>
+          <option value="Danyore">Danyore</option>
+          <option value="Konodass">Konodass</option>
+          <option value="Kashrote">Kashrote</option>
+          <option value="Nagral">Nagral</option>
+          <option value="Amphary">Amphary</option>
+          <option value="Baseen">Baseen</option>
+          <option value="Sultanabad">Sultanabad</option>
+          <option value="Gilgit Main City / Bazar">Gilgit Main City / Bazar</option>
+        </select>
+        <input type="text" id="verSchool" placeholder="Institute Name *" class="field-input rounded-xl p-2.5 font-medium">
+        <input type="text" id="verIdNo" placeholder="Student ID / Roll No *" class="field-input rounded-xl p-2.5 font-medium">
+      </div>
+      <button type="button" onclick="submitVerification()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2.5 rounded-xl flex items-center gap-2">
+        <i class="fa-solid fa-shield-check"></i><span>Request ID Verification</span>
+      </button>
+      <div id="myVerificationStatus" class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 font-semibold text-slate-700">No verification request yet.</div>
+    </div>
+
+    <div id="tab-buddies" class="surface-card rounded-3xl p-5 sm:p-6 space-y-4 text-xs hidden">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <h3 class="text-sm font-extrabold text-slate-900 uppercase flex items-center gap-2">
+          <i class="fa-solid fa-user-group text-cyan-600"></i><span>Same Locality Route Buddies</span>
+        </h3>
+        <div class="flex items-center gap-2">
+          <select id="buddyAreaFilter" onchange="renderBuddies()" class="field-input rounded-xl px-3 py-1.5 font-medium text-[11px]">
+            <option value="ALL">All Gilgit Localities</option>
+            <option value="Jutial">Jutial</option>
+            <option value="Danyore">Danyore</option>
+            <option value="Konodass">Konodass</option>
+            <option value="Kashrote">Kashrote</option>
+            <option value="Nagral">Nagral</option>
+            <option value="Amphary">Amphary</option>
+            <option value="Baseen">Baseen</option>
+            <option value="Sultanabad">Sultanabad</option>
+            <option value="Gilgit Main City / Bazar">Gilgit Main City / Bazar</option>
+          </select>
+          <button type="button" onclick="goBackTab()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-1.5 rounded-xl font-bold text-[11px] flex items-center gap-1">
+            <i class="fa-solid fa-arrow-left"></i><span>Back</span>
+          </button>
+        </div>
+      </div>
+      <div id="buddiesBox" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </div>
+
+    <div id="tab-checklist" class="surface-card rounded-3xl p-5 sm:p-6 space-y-4 text-xs hidden">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <h3 class="text-sm font-extrabold text-slate-900 uppercase flex items-center gap-2">
+          <i class="fa-solid fa-list-check text-lime-600"></i><span>Daily Commute Checklist</span>
+        </h3>
+        <button type="button" onclick="goBackTab()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-1.5 rounded-xl font-bold text-[11px] flex items-center gap-1">
+          <i class="fa-solid fa-arrow-left"></i><span>Back</span>
+        </button>
+      </div>
+      <div class="space-y-2.5 font-semibold text-slate-800">
+        <label class="flex items-center gap-2.5 p-3 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer">
+          <input type="checkbox" class="chk-item w-4 h-4 accent-blue-600" onchange="updateChecklistProgress()">
+          <span><i class="fa-solid fa-qrcode mr-1.5 text-blue-600"></i> Student QR Pass / ID Card Ready</span>
+        </label>
+        <label class="flex items-center gap-2.5 p-3 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer">
+          <input type="checkbox" class="chk-item w-4 h-4 accent-blue-600" onchange="updateChecklistProgress()">
+          <span><i class="fa-solid fa-book mr-1.5 text-teal-600"></i> Books, Assignments & Charger Packed</span>
+        </label>
+        <label class="flex items-center gap-2.5 p-3 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer">
+          <input type="checkbox" class="chk-item w-4 h-4 accent-blue-600" onchange="updateChecklistProgress()">
+          <span><i class="fa-solid fa-location-crosshairs mr-1.5 text-indigo-600"></i> Live Status Set Before Departure</span>
+        </label>
+        <label class="flex items-center gap-2.5 p-3 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer">
+          <input type="checkbox" class="chk-item w-4 h-4 accent-blue-600" onchange="updateChecklistProgress()">
+          <span><i class="fa-solid fa-wallet mr-1.5 text-amber-600"></i> Commute Fare / Pass Confirmed</span>
+        </label>
+      </div>
+      <p id="checklistStatus" class="text-xs font-bold text-blue-700">0 / 4 items ready</p>
+    </div>
+
+    <div id="tab-emergency" class="surface-card rounded-3xl p-5 sm:p-6 space-y-4 text-xs hidden">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <h3 class="text-sm font-extrabold text-slate-900 uppercase flex items-center gap-2">
+          <i class="fa-solid fa-phone-volume text-rose-600"></i><span>Safety, Guardian & Quick Status Share</span>
+        </h3>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="sendGuardianSafePing()" class="bg-teal-600 hover:bg-teal-700 text-white px-3 py-1.5 rounded-xl font-bold text-[11px] flex items-center gap-1">
+            <i class="fa-solid fa-shield-heart"></i><span>Guardian Ping</span>
+          </button>
+          <button type="button" onclick="copyStatusSummary()" class="bg-slate-900 hover:bg-slate-800 text-white px-3 py-1.5 rounded-xl font-bold text-[11px] flex items-center gap-1">
+            <i class="fa-solid fa-copy"></i><span>Copy Status</span>
+          </button>
+          <button type="button" onclick="goBackTab()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-1.5 rounded-xl font-bold text-[11px] flex items-center gap-1">
+            <i class="fa-solid fa-arrow-left"></i><span>Back</span>
+          </button>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200">
+          <p class="font-bold text-rose-900 flex items-center gap-1.5"><i class="fa-solid fa-shield"></i> Emergency Helpline</p>
+          <p class="text-lg font-extrabold text-rose-700 mt-1">15 / 1122</p>
+          <p class="text-[11px] text-rose-800 mt-0.5">Gilgit Rescue & Safety Assistance</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-blue-50 border border-blue-200">
+          <p class="font-bold text-blue-900 flex items-center gap-1.5"><i class="fa-solid fa-route"></i> Gilgit Coverage</p>
+          <p class="text-sm font-extrabold text-blue-800 mt-1">Gilgit Localities</p>
+          <p class="text-[11px] text-blue-700 mt-0.5">Jutial, Danyore, Konodass, Kashrote, Nagral & more</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-teal-50 border border-teal-200">
+          <p class="font-bold text-teal-900 flex items-center gap-1.5"><i class="fa-solid fa-circle-check"></i> Guardian Info</p>
+          <p id="guardianDisplayPhone" class="text-sm font-extrabold text-teal-800 mt-1">Not Set</p>
+          <p class="text-[11px] text-teal-700 mt-0.5">Edit in Profile & Photo anytime</p>
+        </div>
+      </div>
+      <div id="guardianPingLogBox" class="space-y-2"></div>
+    </div>
+
+    <!-- ADMIN / OPERATOR CONSOLE (EXPANDED WITH ROUTES/SEATS, FEES, QR CHECK-IN, TARGETED BROADCASTS & CSV/JSON EXPORT) -->
+    <div id="tab-admin" class="surface-card rounded-3xl p-5 sm:p-6 space-y-6 text-xs hidden">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <h3 class="text-sm font-extrabold text-slate-900 uppercase flex items-center gap-2">
+          <i class="fa-solid fa-shield-halved text-blue-700"></i><span>Operator & Admin Console</span>
+        </h3>
+        <button type="button" onclick="goBackTab()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-1.5 rounded-xl font-bold text-[11px] flex items-center gap-1">
+          <i class="fa-solid fa-arrow-left"></i><span>Back</span>
+        </button>
+      </div>
+      <div id="adminLockedNotice" class="bg-rose-50 border border-rose-200 rounded-2xl p-4 text-rose-900 space-y-1 hidden">
+        <p class="font-bold text-sm flex items-center gap-1.5"><i class="fa-solid fa-lock"></i> Restricted Management Section</p>
+        <p class="text-[11px]">This section is restricted to authorized system operators only.</p>
+      </div>
+      <div id="adminControlsWrapper" class="space-y-6">
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="font-bold text-slate-900">Operations Console</p>
+            <p class="text-[11px] text-slate-600">Manage notices, routes/seats, monthly fees, QR check-ins, verifications & backups.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="exportStudentsCSV()" class="bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-bold px-3 py-1.5 rounded-xl text-[11px]">Export CSV</button>
+            <button type="button" onclick="exportBackupJSON()" class="bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-bold px-3 py-1.5 rounded-xl text-[11px]">Export JSON</button>
+            <button type="button" onclick="clearBroadcast()" class="bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-bold px-3 py-1.5 rounded-xl text-[11px]">Clear Notice</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3">
+            <p class="text-[10px] font-bold text-slate-500 uppercase">Students</p>
+            <p id="kTotal" class="text-lg font-extrabold text-slate-900">0</p>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3">
+            <p class="text-[10px] font-bold text-slate-500 uppercase">Verified</p>
+            <p id="kVerified" class="text-lg font-extrabold text-teal-700">0</p>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3">
+            <p class="text-[10px] font-bold text-slate-500 uppercase">Paid Passes</p>
+            <p id="kPaid" class="text-lg font-extrabold text-blue-700">0</p>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3">
+            <p class="text-[10px] font-bold text-slate-500 uppercase">Check-Ins</p>
+            <p id="kCheckins" class="text-lg font-extrabold text-indigo-700">0</p>
+          </div>
+        </div>
+
+        <!-- Categorized & Targeted Broadcast -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5">
+          <p class="font-bold text-slate-900 uppercase text-[11px]">Categorized & Locality Broadcast</p>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <select id="broadcastCategory" class="field-input rounded-xl p-2.5 font-medium sm:w-44">
+              <option value="General Notice">General Notice</option>
+              <option value="Weather / Road Alert">Weather / Road Alert</option>
+              <option value="Schedule Update">Schedule Update</option>
+              <option value="Fee Reminder">Fee Reminder</option>
+            </select>
+            <select id="broadcastTargetArea" class="field-input rounded-xl p-2.5 font-medium sm:w-44">
+              <option value="ALL">All Gilgit Areas</option>
+              <option value="Jutial">Jutial</option>
+              <option value="Danyore">Danyore</option>
+              <option value="Konodass">Konodass</option>
+              <option value="Kashrote">Kashrote</option>
+              <option value="Nagral">Nagral</option>
+              <option value="Sultanabad">Sultanabad</option>
+            </select>
+            <input type="text" id="broadcastInput" placeholder="Publish live Gilgit notice..." class="field-input flex-1 rounded-xl p-2.5 font-medium">
+            <button type="button" onclick="sendBroadcast()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2.5 rounded-xl flex items-center gap-1.5 shrink-0">
+              <i class="fa-solid fa-bullhorn"></i><span>Publish</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- QR Pass Check-In / Ride Attendance -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5">
+          <p class="font-bold text-slate-900 uppercase text-[11px]">QR Pass Check-In & Ride Attendance</p>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="text" id="checkinCodeInput" placeholder="Enter student pass code (e.g. SDT-...) or name" class="field-input flex-1 rounded-xl p-2.5 font-medium">
+            <select id="checkinTripType" class="field-input rounded-xl p-2.5 font-medium sm:w-40">
+              <option value="Morning Pickup">Morning Pickup</option>
+              <option value="Afternoon Return">Afternoon Return</option>
+            </select>
+            <button type="button" onclick="recordQrCheckin()" class="bg-teal-600 hover:bg-teal-700 text-white font-bold px-4 py-2.5 rounded-xl shrink-0">Log Check-In</button>
+          </div>
+          <div id="adminCheckinList" class="space-y-1.5 pt-1"></div>
+        </div>
+
+        <!-- Route & Van Seat Capacity Manager -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5">
+          <p class="font-bold text-slate-900 uppercase text-[11px]">Route, Van & Seat Capacity Manager</p>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+            <input type="text" id="rtNameInput" placeholder="Route (e.g. Jutial Express)" class="field-input rounded-xl p-2.5 font-medium">
+            <input type="text" id="rtDriverInput" placeholder="Van / Driver (e.g. Ali • GLT-104)" class="field-input rounded-xl p-2.5 font-medium">
+            <input type="number" id="rtSeatsInput" placeholder="Total Seats (e.g. 16)" value="16" class="field-input rounded-xl p-2.5 font-medium">
+            <select id="rtStatusInput" class="field-input rounded-xl p-2.5 font-medium">
+              <option value="On Route • Clear Road">On Route • Clear Road</option>
+              <option value="Weather / Road Delay">Weather / Road Delay</option>
+              <option value="At Pickup Stop">At Pickup Stop</option>
+            </select>
+          </div>
+          <button type="button" onclick="saveRouteCapacity()" class="bg-slate-900 hover:bg-slate-800 text-white font-bold px-4 py-2 rounded-xl">Save Route</button>
+          <div id="adminRoutesList" class="space-y-1.5 pt-1"></div>
+        </div>
+
+        <div class="space-y-2"><h4 class="font-bold text-slate-800 uppercase">Verification Requests</h4><div id="adminVerList" class="space-y-2"></div></div>
+        <div class="space-y-2"><h4 class="font-bold text-slate-800 uppercase">Admissions</h4><div id="adminAdmList" class="space-y-2"></div></div>
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="font-bold text-slate-800 uppercase">Student Records & Fee Status</h4>
+            <input type="text" id="adminStuSearch" oninput="renderAll()" placeholder="Filter student by name or area..." class="field-input rounded-xl px-3 py-1.5 text-[11px] font-medium">
+          </div>
+          <div id="adminStuList" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QR Pass & Friend QR Modal -->
+    <div id="qrPassModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl max-w-sm w-full p-6 space-y-4 text-center shadow-2xl border border-slate-200">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-bold uppercase px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
+            <i class="fa-solid fa-qrcode mr-1"></i> Gilgit Student Pass & Add QR
+          </span>
+          <button type="button" onclick="closeQrPassModal()" class="text-slate-400 hover:text-slate-700 font-bold text-sm">✕</button>
+        </div>
+        <img id="qrPassPhoto" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=180&q=80" alt="Pass Avatar" class="w-16 h-16 rounded-full object-cover mx-auto border border-slate-200">
+        <h3 id="qrPassName" class="text-lg font-extrabold text-slate-900">Gilgit Student</h3>
+        <p id="qrPassMeta" class="text-xs text-slate-600">Jutial • Gilgit Campus</p>
+        <div id="modalQrVisual" class="mx-auto rounded-2xl border border-slate-200 bg-slate-50 flex flex-col items-center justify-center p-3"></div>
+        <span id="qrPassCode" class="inline-block text-[10px] font-mono font-bold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg">SDT-GILGIT-LIVE</span>
+        <p id="qrPassStatus" class="text-xs font-bold text-teal-700">Status: Ready</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="closeQrPassModal(); openTab('invite');" class="bg-teal-600 hover:bg-teal-700 text-white font-bold py-2.5 rounded-xl text-xs">Scan / Add QR</button>
+          <button type="button" onclick="closeQrPassModal()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl text-xs">Close</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- BOTTOM NAVIGATION DOCK -->
+  <nav id="bottomDock" class="hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 px-2 py-1.5">
+    <div class="max-w-2xl mx-auto grid grid-cols-6 gap-1 text-[10px] sm:text-[11px] font-bold text-slate-600">
+      <button type="button" id="dock-home" onclick="openHomeDashboard()" class="py-1.5 rounded-xl flex flex-col items-center gap-0.5">
+        <i class="fa-solid fa-house text-sm"></i><span>Home</span>
+      </button>
+      <button type="button" id="dock-timings" onclick="openTab('timings')" class="dock-active py-1.5 rounded-xl flex flex-col items-center gap-0.5">
+        <i class="fa-solid fa-clock text-sm"></i><span>Timings</span>
+      </button>
+      <button type="button" id="dock-fare" onclick="openTab('fare')" class="py-1.5 rounded-xl flex flex-col items-center gap-0.5">
+        <i class="fa-solid fa-calculator text-sm"></i><span>Fare</span>
+      </button>
+      <button type="button" id="dock-friends" onclick="openTab('friends')" class="relative py-1.5 rounded-xl flex flex-col items-center gap-0.5">
+        <i class="fa-solid fa-comment-dots text-sm"></i><span>Chat</span>
+        <span id="badgeUnreadDM" class="hidden absolute top-1 right-3 bg-rose-600 text-white text-[9px] font-extrabold px-1.5 rounded-full">0</span>
+      </button>
+      <button type="button" id="dock-groups" onclick="openTab('groups')" class="relative py-1.5 rounded-xl flex flex-col items-center gap-0.5">
+        <i class="fa-solid fa-users text-sm"></i><span>Groups</span>
+        <span id="badgeUnreadGrp" class="hidden absolute top-1 right-2 bg-blue-600 text-white text-[9px] font-extrabold px-1.5 rounded-full">0</span>
+      </button>
+      <button type="button" id="dock-more" onclick="openTab('more')" class="py-1.5 rounded-xl flex flex-col items-center gap-0.5">
+        <i class="fa-solid fa-ellipsis text-sm"></i><span>More</span>
+      </button>
+    </div>
+  </nav>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      updateProfile,
+      GoogleAuthProvider,
+      signInWithPopup,
+      sendPasswordResetEmail,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+    import {
+      getDatabase,
+      ref,
+      set,
+      update,
+      push,
+      remove,
+      onValue,
+      get
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+
+    const OPERATOR_EMAIL = ["webhub262", "gmail.com"].join("@");
+    const RTDB_ROOT = "securedrop/gilgit_live_v1";
+    const LEGACY_CLEAN_NODE = "securedrop/gilgit_clean_v1";
+    const DEFAULT_AVATAR = "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=240&q=80";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAfFNeNiZD-pV4-Xwrom6z5-yQ6b5Bk5kQ",
+      authDomain: "talkzone-3dd4a.firebaseapp.com",
+      databaseURL: "https://talkzone-3dd4a-default-rtdb.firebaseio.com",
+      projectId: "talkzone-3dd4a",
+      storageBucket: "talkzone-3dd4a.firebasestorage.app",
+      messagingSenderId: "690220216857",
+      appId: "1:690220216857:web:8371be61ea544b69bc7088"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+    const googleProvider = new GoogleAuthProvider();
+
+    let currentUser = null;
+    let syncedUidForInputs = null;
+    let pendingSignupProfile = null;
+    let openReqAfterAuth = false;
+    let examModeActive = false;
+    let currentActiveTab = "timings";
+    let prevTab = "timings";
+    let uploadedSignupPhotoData = "";
+    let uploadedProfilePhotoData = "";
+    let qrCamStream = null;
+    let qrCamTimer = null;
+    let isolatedSingleScreen = true;
+
+    function syncIsolatedScreenState() {
+      document.body.classList.toggle("icon-isolated-mode", isolatedSingleScreen);
+      const lbl = document.getElementById("overviewToggleLabel");
+      if (lbl) lbl.innerText = isolatedSingleScreen ? "Full Hub" : "Single View";
+    }
+
+    window.toggleOverviewMode = function() {
+      isolatedSingleScreen = !isolatedSingleScreen;
+      syncIsolatedScreenState();
+    };
+
+    function triggerSideSlideAnimation(panel) {
+      if (!panel) return;
+      panel.classList.remove("icon-card-slide");
+      void panel.offsetWidth;
+      panel.classList.add("icon-card-slide");
+    }
+
+    const live = {
+      broadcastMeta: null,
+      students: {},
+      verifications: {},
+      admissions: {},
+      groups: {},
+      friends: {},
+      invites: {},
+      feeReceipts: {},
+      lostFound: {},
+      guardianLogs: {},
+      routes: {},
+      checkins: {},
+      activeFriend: "",
+      activeGroup: "",
+      dms: {},
+      groupMsgs: {},
+      lastSeenDMCount: 0,
+      lastSeenGrpCount: 0
+    };
+
+    let unsubRoot = [];
+    let unsubUser = [];
+    let unsubDM = null;
+    let unsubGroupMsg = null;
+
+    function detachListeners(arr) {
+      while (arr.length) {
+        const fn = arr.pop();
+        if (typeof fn === "function") {
+          try { fn(); } catch (_) {}
+        }
+      }
+    }
+
+    function showAuthAlert(msg, isErr = true) {
+      const el = document.getElementById("authAlert");
+      el.innerText = msg;
+      el.className = isErr
+        ? "rounded-2xl p-3 text-xs font-semibold bg-rose-50 border border-rose-200 text-rose-800"
+        : "rounded-2xl p-3 text-xs font-semibold bg-teal-50 border border-teal-200 text-teal-800";
+      el.classList.remove("hidden");
+    }
+
+    function clearAuthAlert() {
+      document.getElementById("authAlert").classList.add("hidden");
+    }
+
+    function isOperator() {
+      return Boolean(currentUser && (currentUser.email || "").toLowerCase() === OPERATOR_EMAIL);
+    }
+
+    function dmRoomId(uidA, uidB) {
+      return [uidA, uidB].sort().join("__");
+    }
+
+    function nowLabel() {
+      return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function getUserFriendCode(uid) {
+      return `SDT-STU-${String(uid || "GILGIT").replace(/[^a-zA-Z0-9]/g, "").slice(0, 10).toUpperCase()}`;
+    }
+
+    function getUserQrPayload(uid) {
+      const me = live.students[uid] || {};
+      return JSON.stringify({
+        app: "SecureDropGilgit",
+        type: "friend_invite",
+        uid: uid,
+        code: getUserFriendCode(uid),
+        name: me.name || currentUser?.displayName || "Student",
+        locality: me.locality || "Jutial"
+      });
+    }
+
+    function renderQrIntoElement(containerId, payload, size = 132) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      el.innerHTML = "";
+      if (window.QRCode) {
+        new window.QRCode(el, {
+          text: payload,
+          width: size,
+          height: size,
+          colorDark: "#0f172a",
+          colorLight: "#ffffff",
+          correctLevel: window.QRCode.CorrectLevel.M
+        });
+      } else {
+        el.innerHTML = `<span class="font-mono text-[10px] break-all">${payload}</span>`;
+      }
+    }
+
+    window.copyMyFriendCode = function() {
+      if (!currentUser) return;
+      const code = getUserFriendCode(currentUser.uid);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).catch(() => {});
+      }
+      alert("Your friend/invite code copied: " + code);
+    };
+
+    async function processScannedQrText(rawText) {
+      if (!currentUser || !rawText) return false;
+      let targetUid = "";
+      let friendName = "";
+      let friendLocality = "Gilgit";
+
+      const trimmed = String(rawText).trim();
+      try {
+        const parsed = JSON.parse(trimmed);
+        if (parsed && parsed.uid) {
+          targetUid = String(parsed.uid).trim();
+          friendName = parsed.name || "";
+          friendLocality = parsed.locality || "Gilgit";
+        }
+      } catch (_) {}
+
+      if (!targetUid) {
+        const upper = trimmed.toUpperCase();
+        const matchedStu = Object.values(live.students || {}).find((s) => {
+          if (!s || !s.uid) return false;
+          return (
+            s.uid.toUpperCase() === upper ||
+            getUserFriendCode(s.uid).toUpperCase() === upper ||
+            upper.includes(getUserFriendCode(s.uid).toUpperCase())
+          );
+        });
+        if (matchedStu) {
+          targetUid = matchedStu.uid;
+          friendName = matchedStu.name || "";
+          friendLocality = matchedStu.locality || "Gilgit";
+        }
+      }
+
+      if (targetUid && targetUid === currentUser.uid) {
+        document.getElementById("qrScanStatus").innerText = "That is your own QR code.";
+        return true;
+      }
+
+      if (targetUid && live.students[targetUid]) {
+        await set(ref(db, `${RTDB_ROOT}/friends/${currentUser.uid}/${targetUid}`), true);
+        const invRef = push(ref(db, `${RTDB_ROOT}/invites/${currentUser.uid}`));
+        await set(invRef, {
+          id: invRef.key,
+          name: friendName || live.students[targetUid].name || "QR Student",
+          contact: "QR Added (" + getUserFriendCode(targetUid) + ")",
+          locality: friendLocality,
+          status: "Added via QR",
+          createdAt: Date.now()
+        });
+        live.activeFriend = targetUid;
+        attachDMListener();
+        document.getElementById("qrScanStatus").innerText = `Added ${friendName || live.students[targetUid].name} via QR!`;
+        alert(`Added ${friendName || live.students[targetUid].name} to your friends via QR!`);
+        return true;
+      }
+
+      const invRef = push(ref(db, `${RTDB_ROOT}/invites/${currentUser.uid}`));
+      await set(invRef, {
+        id: invRef.key,
+        name: "QR / Code Guest",
+        contact: trimmed.slice(0, 80),
+        locality: live.students[currentUser.uid]?.locality || "Jutial",
+        status: "Invited via QR",
+        createdAt: Date.now()
+      });
+      document.getElementById("qrScanStatus").innerText = `Logged QR invite: ${trimmed.slice(0, 40)}`;
+      alert("QR invite code logged! You can also share your invite link with your friend.");
+      return true;
+    }
+
+    window.addOrInviteFromQrInput = async function() {
+      const val = document.getElementById("qrCodeOrPayloadInput").value.trim();
+      if (!val) return alert("Enter or paste a QR code / friend code / invite link first.");
+      await processScannedQrText(val);
+      document.getElementById("qrCodeOrPayloadInput").value = "";
+    };
+
+    window.scanQrFromImageFile = function(event) {
+      const file = event.target?.files?.[0];
+      if (!file || !window.jsQR) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.getElementById("qrScanCanvas");
+          const ctx = canvas.getContext("2d");
+          canvas.width = img.width;
+          canvas.height = img.height;
+          ctx.drawImage(img, 0, 0);
+          const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const code = window.jsQR(imgData.data, imgData.width, imgData.height);
+          if (code && code.data) {
+            processScannedQrText(code.data);
+          } else {
+            document.getElementById("qrScanStatus").innerText = "No QR code detected in that image.";
+            alert("Could not read a QR code from that image.");
+          }
+        };
+        img.src = String(reader.result || "");
+      };
+      reader.readAsDataURL(file);
+    };
+
+    function stopQrCameraScanner() {
+      if (qrCamTimer) {
+        clearInterval(qrCamTimer);
+        qrCamTimer = null;
+      }
+      if (qrCamStream) {
+        qrCamStream.getTracks().forEach((t) => t.stop());
+        qrCamStream = null;
+      }
+      const vid = document.getElementById("qrScanVideo");
+      if (vid) vid.classList.add("hidden");
+      const btn = document.getElementById("btnStartQrCam");
+      if (btn) btn.innerHTML = '<i class="fa-solid fa-camera"></i><span>Scan QR Camera</span>';
+    }
+
+    window.toggleQrCameraScanner = async function() {
+      const vid = document.getElementById("qrScanVideo");
+      const btn = document.getElementById("btnStartQrCam");
+      if (qrCamStream) {
+        stopQrCameraScanner();
+        document.getElementById("qrScanStatus").innerText = "Camera stopped.";
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.jsQR) {
+        alert("Camera QR scanner is not supported on this browser; use Scan QR Image or paste code.");
+        return;
+      }
+      try {
+        qrCamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        vid.srcObject = qrCamStream;
+        vid.classList.remove("hidden");
+        await vid.play();
+        btn.innerHTML = '<i class="fa-solid fa-stop"></i><span>Stop Camera</span>';
+        document.getElementById("qrScanStatus").innerText = "Point camera at a friend's QR code...";
+
+        const canvas = document.getElementById("qrScanCanvas");
+        const ctx = canvas.getContext("2d");
+        qrCamTimer = setInterval(async () => {
+          if (vid.readyState === vid.HAVE_ENOUGH_DATA) {
+            canvas.width = vid.videoWidth;
+            canvas.height = vid.videoHeight;
+            ctx.drawImage(vid, 0, 0, canvas.width, canvas.height);
+            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const code = window.jsQR(imgData.data, imgData.width, imgData.height);
+            if (code && code.data) {
+              stopQrCameraScanner();
+              await processScannedQrText(code.data);
+            }
+          }
+        }, 350);
+      } catch (err) {
+        stopQrCameraScanner();
+        document.getElementById("qrScanStatus").innerText = "Camera permission denied or unavailable.";
+      }
+    };
+
+    window.handlePhotoFileSelect = function(event, target) {
+      const file = event.target?.files?.[0];
+      if (!file) return;
+      if (!file.type.startsWith("image/")) {
+        alert("Please select an image file from your device storage.");
+        return;
+      }
+      if (file.size > 1600000) {
+        alert("Please choose an image smaller than 1.6 MB so it syncs smoothly.");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = String(reader.result || "");
+        if (target === "su") {
+          uploadedSignupPhotoData = dataUrl;
+          document.getElementById("suPhotoPreview").src = dataUrl;
+        } else if (target === "pf") {
+          uploadedProfilePhotoData = dataUrl;
+          document.getElementById("pfPhotoPreview").src = dataUrl;
+        }
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.saveProfileChanges = async function() {
+      if (!currentUser) return;
+      const name = document.getElementById("pfName").value.trim() || currentUser.displayName || "Student";
+      const locality = document.getElementById("pfLocality").value;
+      const institute = document.getElementById("pfInstitute").value.trim() || "Gilgit Campus";
+      const stop = document.getElementById("pfStop").value.trim();
+      const phone = document.getElementById("pfPhone").value.trim();
+      const guardian = document.getElementById("pfGuardian").value.trim();
+      const rollNo = document.getElementById("pfRollNo").value.trim();
+      const notes = document.getElementById("pfNotes").value.trim();
+      const me = live.students[currentUser.uid] || {};
+      const photoData = uploadedProfilePhotoData || me.photoData || DEFAULT_AVATAR;
+
+      if (!isOperator()) {
+        await update(ref(db, `${RTDB_ROOT}/students/${currentUser.uid}`), {
+          name, locality, institute, stop, phone, guardian, rollNo, notes, photoData, updatedAt: Date.now()
+        });
+      }
+      alert("Profile & photo saved.");
+      renderAll();
+    };
+
+    window.copyInviteLink = function() {
+      const base = document.getElementById("inviteLinkField").value.split("?")[0];
+      const code = currentUser ? getUserFriendCode(currentUser.uid) : "SDT-GILGIT";
+      const fullLink = `${base}?invite=${encodeURIComponent(code)}`;
+      document.getElementById("inviteLinkField").value = fullLink;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(fullLink).catch(() => {});
+      }
+      alert("Invite link copied: " + fullLink);
+    };
+
+    window.sendFriendInvite = async function() {
+      if (!currentUser) return;
+      const name = document.getElementById("invName").value.trim();
+      const contact = document.getElementById("invContact").value.trim();
+      const locality = document.getElementById("invLocality").value;
+      if (!name || !contact) return alert("Enter friend's name and contact/WhatsApp/email.");
+
+      const invRef = push(ref(db, `${RTDB_ROOT}/invites/${currentUser.uid}`));
+      await set(invRef, {
+        id: invRef.key, name, contact, locality, status: "Invited", createdAt: Date.now()
+      });
+      document.getElementById("invName").value = "";
+      document.getElementById("invContact").value = "";
+    };
+
+    function renderInvites() {
+      const box = document.getElementById("invitesListBox");
+      if (!box) return;
+      const list = Object.values(live.invites || {});
+      if (!list.length) {
+        box.innerHTML = `<p class="text-slate-400">No friend invites sent yet.</p>`;
+        return;
+      }
+      box.innerHTML = list
+        .map(
+          (i) =>
+            `<div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2"><div><p class="font-bold text-slate-900">${i.name} • ${i.locality}, Gilgit</p><p class="text-[11px] text-slate-600">${i.contact}</p></div><span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200">${i.status}</span></div>`
+        )
+        .join("");
+    }
+
+    window.toggleCommuteMode = function() {
+      examModeActive = !examModeActive;
+      document.getElementById("modeBadge").innerHTML = examModeActive
+        ? '<i class="fa-solid fa-file-lines mr-1"></i>Exam Mode'
+        : '<i class="fa-solid fa-calendar-check mr-1"></i>Regular Mode';
+      document.getElementById("modeBtnLabel").innerText = examModeActive ? "Regular Mode" : "Exam Mode";
+      recalcClock();
+    };
+
+    window.applySchedulePreset = function(preset) {
+      if (preset === "regular") {
+        examModeActive = false;
+        document.getElementById("calcStart").value = "08:30";
+        document.getElementById("calcEnd").value = "14:15";
+        document.getElementById("calcBuffer").value = 15;
+      } else if (preset === "friday") {
+        examModeActive = false;
+        document.getElementById("calcStart").value = "08:30";
+        document.getElementById("calcEnd").value = "12:15";
+        document.getElementById("calcBuffer").value = 15;
+      } else if (preset === "exam") {
+        examModeActive = true;
+        document.getElementById("calcStart").value = "09:00";
+        document.getElementById("calcEnd").value = "12:30";
+        document.getElementById("calcBuffer").value = 25;
+      }
+      document.getElementById("modeBadge").innerHTML = examModeActive
+        ? '<i class="fa-solid fa-file-lines mr-1"></i>Exam Mode'
+        : '<i class="fa-solid fa-calendar-check mr-1"></i>Regular Mode';
+      document.getElementById("modeBtnLabel").innerText = examModeActive ? "Regular Mode" : "Exam Mode";
+      recalcClock();
+    };
+
+    window.sendGuardianSafePing = async function() {
+      if (!currentUser) return;
+      const me = live.students[currentUser.uid] || {};
+      const msg = `${me.name || "Student"} (${me.locality || "Gilgit"}) • Status: ${me.status || "Ready"} • Leave: ${document.getElementById("clockBigTime").innerText} • Home ETA: ${document.getElementById("returnEtaTime").innerText} • Guardian: ${me.guardian || "Not Set"}`;
+      const gRef = push(ref(db, `${RTDB_ROOT}/guardianLogs/${currentUser.uid}`));
+      await set(gRef, {
+        id: gRef.key, message: msg, time: nowLabel(), createdAt: Date.now()
+      });
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(msg).catch(() => {});
+      }
+      alert("Guardian status logged & copied:\n" + msg);
+    };
+
+    window.copyStatusSummary = function() {
+      const me = live.students[currentUser?.uid] || {};
+      const summary = `Secure Drop • ${me.name || "Student"} | ${me.locality || "Gilgit"} | Status: ${me.status || "Ready"} | Leave By: ${document.getElementById("clockBigTime").innerText}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(summary).catch(() => {});
+      }
+      alert("Status summary ready: " + summary);
+    };
+
+    window.openQrPassModal = function() {
+      if (!currentUser) return;
+      const me = live.students[currentUser.uid] || {};
+      document.getElementById("qrPassPhoto").src = me.photoData || DEFAULT_AVATAR;
+      document.getElementById("qrPassName").innerText = me.name || currentUser.displayName || "Gilgit Student";
+      document.getElementById("qrPassMeta").innerText = `${me.locality || "Jutial"}, Gilgit • ${me.institute || "Gilgit Campus"}`;
+      document.getElementById("qrPassCode").innerText = getUserFriendCode(currentUser.uid);
+      document.getElementById("qrPassStatus").innerText = `Status: ${me.status || "Ready"} ${me.verified ? "• Verified ✓" : ""}`;
+      renderQrIntoElement("modalQrVisual", getUserQrPayload(currentUser.uid), 124);
+      document.getElementById("qrPassModal").classList.remove("hidden");
+    };
+
+    window.closeQrPassModal = function() {
+      document.getElementById("qrPassModal").classList.add("hidden");
+    };
+
+    window.calcFareEstimate = function() {
+      const sel = document.getElementById("fareLocality");
+      const opt = sel.options[sel.selectedIndex];
+      const km = Number(opt?.dataset?.km || 5);
+      const mins = Number(opt?.dataset?.min || 18);
+      const days = Number(document.getElementById("farePlan").value || 22);
+      const disc = Number(document.getElementById("fareDiscount").value || 0.8);
+      const baseDaily = Math.max(120, km * 45);
+      const total = Math.round(baseDaily * days * disc);
+      document.getElementById("fareTitle").innerText = `${sel.value}, Gilgit • Route Summary`;
+      document.getElementById("fareMeta").innerText = `Approx ${km} km • ~${mins} mins drive • ${days} day(s)`;
+      document.getElementById("farePrice").innerText = `PKR ${total.toLocaleString()}`;
+    };
+
+    window.updateChecklistProgress = function() {
+      const items = Array.from(document.querySelectorAll(".chk-item"));
+      const done = items.filter((c) => c.checked).length;
+      document.getElementById("checklistStatus").innerText = `${done} / ${items.length} items ready`;
+    };
+
+    window.insertQuickChat = function(inputId, text) {
+      const el = document.getElementById(inputId);
+      if (el) {
+        el.value = text;
+        el.focus();
+      }
+    };
+
+    window.submitFeeReceipt = async function() {
+      if (!currentUser) return;
+      const amount = Number(document.getElementById("feeAmountInput").value || 0);
+      const method = document.getElementById("feeMethodInput").value.trim() || "Mobile Wallet";
+      const txId = document.getElementById("feeTxIdInput").value.trim();
+      if (!txId) return alert("Enter Transaction / Receipt ID.");
+      const me = live.students[currentUser.uid] || {};
+      const fRef = push(ref(db, `${RTDB_ROOT}/feeReceipts/${currentUser.uid}`));
+      await set(fRef, {
+        id: fRef.key,
+        studentName: me.name || currentUser.displayName || "Student",
+        locality: me.locality || "Jutial",
+        amount: amount || 3000,
+        method, txId, status: "Pending Verification", time: nowLabel(), createdAt: Date.now()
+      });
+      document.getElementById("feeAmountInput").value = "";
+      document.getElementById("feeMethodInput").value = "";
+      document.getElementById("feeTxIdInput").value = "";
+      alert("Payment receipt logged.");
+    };
+
+    window.postLostFoundItem = async function() {
+      if (!currentUser) return;
+      const type = document.getElementById("lfType").value;
+      const item = document.getElementById("lfItem").value.trim();
+      const place = document.getElementById("lfPlace").value.trim() || "Gilgit Route";
+      if (!item) return alert("Enter item description.");
+      const me = live.students[currentUser.uid] || {};
+      const lRef = push(ref(db, `${RTDB_ROOT}/lostFound`));
+      await set(lRef, {
+        id: lRef.key, type, item, place,
+        by: me.name || currentUser.displayName || "Student", time: nowLabel(), createdAt: Date.now()
+      });
+      document.getElementById("lfItem").value = "";
+      document.getElementById("lfPlace").value = "";
+    };
+
+    function renderVanStrip() {
+      const loc = document.getElementById("calcLocality")?.value || live.students[currentUser?.uid]?.locality || "Jutial";
+      const matchedRoute = Object.values(live.routes || {}).find(
+        (r) => r && (r.name || "").toLowerCase().includes(loc.toLowerCase())
+      );
+      if (matchedRoute) {
+        const booked = Object.values(live.students || {}).filter((s) => s && s.locality === loc).length;
+        document.getElementById("vanRouteInfo").innerText = `${matchedRoute.name} • ${matchedRoute.driver} • Seats: ${booked}/${matchedRoute.seats || 16}`;
+        document.getElementById("vanRouteStatus").innerText = matchedRoute.status || "On Route • Clear Road";
+      } else {
+        document.getElementById("vanRouteInfo").innerText = `${loc} Route • Driver: Waqar Ahmad (0313-5550192) • Seats Available`;
+        document.getElementById("vanRouteStatus").innerText = "On Route • Clear Road";
+      }
+    }
+
+    window.renderBuddies = function() {
+      if (!currentUser) return;
+      const box = document.getElementById("buddiesBox");
+      const areaFilter = document.getElementById("buddyAreaFilter")?.value || "ALL";
+      const list = Object.values(live.students).filter(
+        (s) => s && s.uid !== currentUser.uid && (areaFilter === "ALL" || s.locality === areaFilter)
+      );
+      if (!list.length) {
+        box.innerHTML = `<p class="text-slate-400 col-span-full">No route buddies in this Gilgit locality yet.</p>`;
+        return;
+      }
+      box.innerHTML = list
+        .map(
+          (s) => `
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+              <img src="${s.photoData || DEFAULT_AVATAR}" alt="${s.name}" class="w-10 h-10 rounded-full object-cover border border-slate-200 shrink-0">
+              <div>
+                <p class="font-bold text-slate-900">${s.name} ${s.verified ? '<span class="text-teal-700 text-[10px]">✓</span>' : ""}</p>
+                <p class="text-[11px] text-slate-600"><i class="fa-solid fa-location-dot text-blue-600 mr-1"></i>${s.locality || "Gilgit"} • ${s.institute || "Gilgit Campus"}</p>
+                <span class="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-800 border border-blue-200">${s.status || "Ready"}</span>
+              </div>
+            </div>
+            <button type="button" onclick="selectDM('${s.uid}'); openTab('friends');" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-xl font-bold text-[11px] flex items-center gap-1 shrink-0">
+              <i class="fa-solid fa-comment"></i><span>Chat</span>
+            </button>
+          </div>`
+        )
+        .join("");
+    };
+
+    async function ensureSeedAndMigrate() {
+      try {
+        const rootSnap = await get(ref(db, RTDB_ROOT));
+        if (!rootSnap.exists()) {
+          const legacySnap = await get(ref(db, LEGACY_CLEAN_NODE));
+          const initialStudents = {};
+          const initialGroups = {
+            g1: { id: "g1", name: "Jutial & Konodass Students", area: "Jutial • Konodass", time: "07:55 AM", createdBy: "System" },
+            g2: { id: "g2", name: "Danyore & Kashrote Students", area: "Danyore • Kashrote", time: "07:50 AM", createdBy: "System" }
+          };
+
+          if (legacySnap.exists()) {
+            const d = legacySnap.val();
+            if (Array.isArray(d.students)) {
+              d.students.forEach((s) => {
+                if (s && s.id) {
+                  initialStudents[s.id] = {
+                    uid: s.id,
+                    name: s.name || "Gilgit Student",
+                    email: s.email || "",
+                    locality: s.locality || "Jutial",
+                    institute: s.institute || "Gilgit Campus",
+                    rollNo: s.rollNo || "Pending",
+                    verified: Boolean(s.verified),
+                    feePaid: false,
+                    photoData: DEFAULT_AVATAR,
+                    status: "Ready",
+                    start: "08:30",
+                    end: "14:15",
+                    travel: 20,
+                    buffer: 15
+                  };
+                }
+              });
+            }
+            if (Array.isArray(d.groups)) {
+              d.groups.forEach((g) => {
+                if (g && g.id) {
+                  initialGroups[g.id] = {
+                    id: g.id, name: g.name, area: g.area || "Gilgit", time: g.time || "07:55 AM", createdBy: "System"
+                  };
+                }
+              });
+            }
+          }
+
+          await set(ref(db, RTDB_ROOT), {
+            broadcast: "", students: initialStudents, groups: initialGroups
+          });
+        }
+      } catch (_) {}
+    }
+
+    ensureSeedAndMigrate();
+
+    function attachRootListeners() {
+      detachListeners(unsubRoot);
+      unsubRoot.push(
+        onValue(ref(db, `${RTDB_ROOT}/broadcastMeta`), (snap) => {
+          live.broadcastMeta = snap.val() || null;
+          if (currentUser) renderAll();
+        })
+      );
+      unsubRoot.push(
+        onValue(ref(db, `${RTDB_ROOT}/broadcast`), (snap) => {
+          const txt = snap.val() || "";
+          if (txt && !live.broadcastMeta) {
+            live.broadcastMeta = { text: txt, category: "Gilgit Notice", targetArea: "ALL" };
+          } else if (!txt && live.broadcastMeta && !live.broadcastMeta.category) {
+            live.broadcastMeta = null;
+          }
+          if (currentUser) renderAll();
+        })
+      );
+      unsubRoot.push(
+        onValue(ref(db, `${RTDB_ROOT}/students`), (snap) => {
+          live.students = snap.val() || {};
+          if (currentUser) renderAll();
+        })
+      );
+      unsubRoot.push(
+        onValue(ref(db, `${RTDB_ROOT}/verifications`), (snap) => {
+          live.verifications = snap.val() || {};
+          if (currentUser) renderAll();
+        })
+      );
+      unsubRoot.push(
+        onValue(ref(db, `${RTDB_ROOT}/admissions`), (snap) => {
+          live.admissions = snap.val() || {};
+          if (currentUser) renderAll();
+        })
+      );
+      unsubRoot.push(
+        onValue(ref(db, `${RTDB_ROOT}/lostFound`), (snap) => {
+          live.lostFound = snap.val() || {};
+          if (currentUser) renderLostFound();
+        })
+      );
+      unsubRoot.push(
+        onValue(ref(db, `${RTDB_ROOT}/routes`), (snap) => {
+          live.routes = snap.val() || {};
+          if (currentUser) {
+            renderVanStrip();
+            renderAll();
+          }
+        })
+      );
+      unsubRoot.push(
+        onValue(ref(db, `${RTDB_ROOT}/checkins`), (snap) => {
+          live.checkins = snap.val() || {};
+          if (currentUser) renderAll();
+        })
+      );
+      unsubRoot.push(
+        onValue(ref(db, `${RTDB_ROOT}/groups`), (snap) => {
+          live.groups = snap.val() || {};
+          if (!live.activeGroup) {
+            const gKeys = Object.keys(live.groups);
+            if (gKeys.length) live.activeGroup = gKeys[0];
+          }
+          if (currentUser) {
+            renderGroups();
+            attachGroupListener();
+          }
+        })
+      );
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      detachListeners(unsubUser);
+      if (unsubDM) { unsubDM(); unsubDM = null; }
+      if (unsubGroupMsg) { unsubGroupMsg(); unsubGroupMsg = null; }
+      stopQrCameraScanner();
+
+      currentUser = user;
+      if (!user) {
+        syncedUidForInputs = null;
+        detachListeners(unsubRoot);
+        document.getElementById("sysView").classList.add("hidden");
+        document.getElementById("reqView").classList.add("hidden");
+        document.getElementById("bottomDock").classList.add("hidden");
+        document.getElementById("authView").classList.remove("hidden");
+        return;
+      }
+
+      attachRootListeners();
+
+      const emailLower = (user.email || "").toLowerCase();
+      const opUser = emailLower === OPERATOR_EMAIL;
+
+      unsubUser.push(
+        onValue(ref(db, `${RTDB_ROOT}/friends/${user.uid}`), (snap) => {
+          live.friends = snap.val() || {};
+          if (currentUser) {
+            renderFriendsList();
+            renderAll();
+          }
+        })
+      );
+
+      unsubUser.push(
+        onValue(ref(db, `${RTDB_ROOT}/invites/${user.uid}`), (snap) => {
+          live.invites = snap.val() || {};
+          if (currentUser) renderInvites();
+        })
+      );
+
+      unsubUser.push(
+        onValue(ref(db, `${RTDB_ROOT}/feeReceipts/${user.uid}`), (snap) => {
+          live.feeReceipts = snap.val() || {};
+          if (currentUser) renderFeeHistory();
+        })
+      );
+
+      unsubUser.push(
+        onValue(ref(db, `${RTDB_ROOT}/guardianLogs/${user.uid}`), (snap) => {
+          live.guardianLogs = snap.val() || {};
+          if (currentUser) renderGuardianLogs();
+        })
+      );
+
+      if (!opUser) {
+        const stuRef = ref(db, `${RTDB_ROOT}/students/${user.uid}`);
+        const snap = await get(stuRef);
+        const existing = snap.exists() ? snap.val() : {};
+        const fallbackName =
+          pendingSignupProfile?.name ||
+          user.displayName ||
+          existing.name ||
+          emailLower.split("@")[0];
+
+        const mergedProfile = {
+          uid: user.uid,
+          name: fallbackName,
+          email: user.email || existing.email || "",
+          phone: pendingSignupProfile?.phone || existing.phone || "",
+          gender: pendingSignupProfile?.gender || existing.gender || "",
+          locality: pendingSignupProfile?.locality || existing.locality || "Jutial",
+          institute: pendingSignupProfile?.institute || existing.institute || "Gilgit Campus",
+          rollNo: pendingSignupProfile?.rollNo || existing.rollNo || "Pending",
+          stop: pendingSignupProfile?.stop || existing.stop || "",
+          guardian: pendingSignupProfile?.guardian || existing.guardian || "",
+          shift: pendingSignupProfile?.shift || existing.shift || "Morning",
+          start: pendingSignupProfile?.start || existing.start || "08:30",
+          end: pendingSignupProfile?.end || existing.end || "14:15",
+          travel: pendingSignupProfile?.travel || existing.travel || 20,
+          buffer: existing.buffer ?? 15,
+          notes: pendingSignupProfile?.notes || existing.notes || "",
+          photoData: uploadedSignupPhotoData || existing.photoData || DEFAULT_AVATAR,
+          status: existing.status || "Ready",
+          verified: Boolean(existing.verified),
+          feePaid: Boolean(existing.feePaid),
+          updatedAt: Date.now()
+        };
+
+        await update(stuRef, mergedProfile);
+        pendingSignupProfile = null;
+        uploadedSignupPhotoData = "";
+      }
+
+      if (opUser) {
+        openSystemView("admin");
+      } else if (openReqAfterAuth) {
+        openReqAfterAuth = false;
+        showRequirementsView();
+      } else {
+        openSystemView("timings");
+      }
+    });
+
+    window.toggleAuthMode = function(mode) {
+      clearAuthAlert();
+      const loginMode = mode === "login";
+      document.getElementById("boxLogin").classList.toggle("hidden", !loginMode);
+      document.getElementById("boxSignup").classList.toggle("hidden", loginMode);
+      document.getElementById("btnShowLogin").className = loginMode
+        ? "bg-white text-slate-900 py-2.5 px-3 rounded-xl shadow-xs flex items-center justify-center gap-2"
+        : "text-slate-600 hover:text-slate-900 py-2.5 px-3 rounded-xl flex items-center justify-center gap-2";
+      document.getElementById("btnShowSignup").className = !loginMode
+        ? "bg-white text-slate-900 py-2.5 px-3 rounded-xl shadow-xs flex items-center justify-center gap-2"
+        : "text-slate-600 hover:text-slate-900 py-2.5 px-3 rounded-xl flex items-center justify-center gap-2";
+    };
+
+    window.handleStandardLogin = async function() {
+      clearAuthAlert();
+      const email = document.getElementById("loginEmailInput").value.trim();
+      const pass = document.getElementById("loginPassInput").value;
+      if (!email || !pass) {
+        showAuthAlert("Please enter both email and password.");
+        return;
+      }
+      const btn = document.getElementById("btnLoginSubmit");
+      btn.disabled = true;
+      btn.innerText = "Signing in...";
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (err) {
+        showAuthAlert(err.message || "Login failed. Check your email and password.");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Sign In";
+      }
+    };
+
+    window.handleSignupSubmit = async function() {
+      clearAuthAlert();
+      const name = document.getElementById("suName").value.trim();
+      const email = document.getElementById("suEmail").value.trim();
+      const phone = document.getElementById("suPhone").value.trim();
+      const pass = document.getElementById("suPass").value;
+      const pass2 = document.getElementById("suPass2").value;
+      const gender = document.getElementById("suGender").value;
+      const locality = document.getElementById("suLocality").value;
+      const institute = document.getElementById("suInstitute").value.trim();
+      const rollNo = document.getElementById("suClassRoll").value.trim();
+      const stop = document.getElementById("suStop").value.trim();
+      const guardian = document.getElementById("suGuardian").value.trim();
+      const shift = document.getElementById("suShift").value.trim();
+      const start = document.getElementById("suStart").value || "08:30";
+      const end = document.getElementById("suEnd").value || "14:15";
+      const travel = Math.max(5, Number(document.getElementById("suTravel").value) || 20);
+      const notes = document.getElementById("suNotes").value.trim();
+
+      if (!name || !email || !pass || !institute) {
+        showAuthAlert("Fill Full Name, Email, Password, and School/College/University.");
+        return;
+      }
+      if (pass.length < 6 || pass !== pass2) {
+        showAuthAlert("Password must be at least 6 characters and match Confirm Password.");
+        return;
+      }
+
+      const btn = document.getElementById("btnSignupSubmit");
+      btn.disabled = true;
+      btn.innerText = "Creating Account...";
+
+      pendingSignupProfile = {
+        name, phone, gender, locality, institute, rollNo, stop, guardian, shift, start, end, travel, notes
+      };
+      openReqAfterAuth = true;
+
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, email, pass);
+        await updateProfile(cred.user, { displayName: name });
+      } catch (err) {
+        pendingSignupProfile = null;
+        openReqAfterAuth = false;
+        showAuthAlert(err.message || "Could not create account.");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Register & Continue to Requirements";
+      }
+    };
+
+    window.loginWithGoogle = async function() {
+      clearAuthAlert();
+      openReqAfterAuth = true;
+      try {
+        await signInWithPopup(auth, googleProvider);
+      } catch (err) {
+        openReqAfterAuth = false;
+        showAuthAlert(err.message || "Google Sign-In failed or popup was closed.");
+      }
+    };
+
+    window.resetUserPassword = async function() {
+      const email = document.getElementById("loginEmailInput").value.trim();
+      if (!email) {
+        showAuthAlert("Enter your email address in the Email box first, then click Forgot Password.");
+        return;
+      }
+      try {
+        await sendPasswordResetEmail(auth, email);
+        showAuthAlert("Password reset email sent to " + email + ". Check your inbox/spam.", false);
+      } catch (err) {
+        showAuthAlert(err.message || "Could not send password reset email.");
+      }
+    };
+
+    window.showRequirementsView = function() {
+      if (!currentUser) return;
+      document.getElementById("authView").classList.add("hidden");
+      document.getElementById("sysView").classList.add("hidden");
+      document.getElementById("bottomDock").classList.add("hidden");
+      document.getElementById("reqView").classList.remove("hidden");
+
+      const me = live.students[currentUser.uid] || {};
+      document.getElementById("reqHeading").innerText = `${me.name || currentUser.displayName || "Student"} — Gilgit Requirements Form`;
+      document.getElementById("rfLocality").value = me.locality || "Jutial";
+      document.getElementById("rfInstitute").value = me.institute || "";
+      document.getElementById("rfPhone").value = me.phone || "";
+      document.getElementById("rfStop").value = me.stop || "";
+      document.getElementById("rfStart").value = me.start || "08:30";
+      document.getElementById("rfTravel").value = me.travel || 20;
+      document.getElementById("rfNotes").value = me.notes || "";
+    };
+
+    window.saveRequirementsForm = async function() {
+      if (!currentUser) return;
+      const locality = document.getElementById("rfLocality").value;
+      const institute = document.getElementById("rfInstitute").value.trim() || "Gilgit Campus";
+      const phone = document.getElementById("rfPhone").value.trim();
+      const stop = document.getElementById("rfStop").value.trim();
+      const start = document.getElementById("rfStart").value || "08:30";
+      const travel = Math.max(5, Number(document.getElementById("rfTravel").value) || 20);
+      const notes = document.getElementById("rfNotes").value.trim();
+
+      if (!isOperator()) {
+        await update(ref(db, `${RTDB_ROOT}/students/${currentUser.uid}`), {
+          locality, institute, phone, stop, start, travel, notes, updatedAt: Date.now()
+        });
+      }
+      openSystemView("timings");
+    };
+
+    window.openSystemView = function(initialTab = "timings") {
+      if (!currentUser) return;
+      document.getElementById("authView").classList.add("hidden");
+      document.getElementById("reqView").classList.add("hidden");
+      document.getElementById("sysView").classList.remove("hidden");
+      document.getElementById("bottomDock").classList.remove("hidden");
+      renderAll();
+      openTab(initialTab);
+    };
+
+    window.logoutUser = async function() {
+      await signOut(auth);
+    };
+
+    const ALL_TABS = ["timings", "fare", "friends", "groups", "profile", "invite", "more", "passplan", "lostfound", "admissions", "verify", "buddies", "checklist", "emergency", "admin"];
+    const DOCK_TABS = ["timings", "fare", "friends", "groups", "more"];
+
+    window.openTab = function(name) {
+      if (name !== currentActiveTab) {
+        prevTab = currentActiveTab;
+        currentActiveTab = name;
+      }
+      isolatedSingleScreen = true;
+      syncIsolatedScreenState();
+
+      ALL_TABS.forEach((t) => {
+        const panel = document.getElementById(`tab-${t}`);
+        if (panel) {
+          const shouldShow = t === name;
+          panel.classList.toggle("hidden", !shouldShow);
+          if (shouldShow) triggerSideSlideAnimation(panel);
+        }
+      });
+
+      ["timings", "fare", "friends", "groups", "invite", "profile", "passplan", "emergency"].forEach((qi) => {
+        const qBtn = document.getElementById(`qicon-${qi}`);
+        if (qBtn) {
+          qBtn.className =
+            qi === name
+              ? "px-3 py-2 rounded-xl bg-blue-600 text-white flex items-center gap-1.5 shrink-0 transition shadow-xs"
+              : "px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center gap-1.5 shrink-0 transition";
+        }
+      });
+
+      DOCK_TABS.forEach((d) => {
+        const dockBtn = document.getElementById(`dock-${d}`);
+        if (dockBtn) {
+          dockBtn.className =
+            d === name
+              ? "relative dock-active py-1.5 rounded-xl flex flex-col items-center gap-0.5"
+              : "relative py-1.5 rounded-xl flex flex-col items-center gap-0.5";
+        }
+      });
+      if (name === "friends") {
+        live.lastSeenDMCount = Object.values(live.dms || {}).reduce((acc, r) => acc + Object.keys(r || {}).length, 0);
+        document.getElementById("badgeUnreadDM").classList.add("hidden");
+      }
+      if (name === "groups") {
+        live.lastSeenGrpCount = Object.values(live.groupMsgs || {}).reduce((acc, r) => acc + Object.keys(r || {}).length, 0);
+        document.getElementById("badgeUnreadGrp").classList.add("hidden");
+      }
+      if (name === "fare") calcFareEstimate();
+      if (name === "buddies") renderBuddies();
+      if (name === "invite") {
+        renderInvites();
+        if (currentUser) {
+          document.getElementById("myFriendCodeBadge").innerText = getUserFriendCode(currentUser.uid);
+          renderQrIntoElement("myUserQrBox", getUserQrPayload(currentUser.uid), 132);
+        }
+      }
+      if (name === "profile") populateProfileForm();
+      if (name === "lostfound") renderLostFound();
+      if (name === "passplan") renderFeeHistory();
+      if (name === "emergency") renderGuardianLogs();
+    };
+
+    window.goBackTab = function() {
+      if (["profile", "invite", "passplan", "lostfound", "admissions", "verify", "buddies", "checklist", "emergency", "admin"].includes(currentActiveTab)) {
+        openTab("more");
+      } else if (prevTab && prevTab !== currentActiveTab) {
+        openTab(prevTab);
+      } else {
+        openTab("timings");
+      }
+    };
+
+    function populateProfileForm() {
+      if (!currentUser) return;
+      const me = live.students[currentUser.uid] || {};
+      uploadedProfilePhotoData = "";
+      document.getElementById("pfPhotoPreview").src = me.photoData || DEFAULT_AVATAR;
+      document.getElementById("pfName").value = me.name || currentUser.displayName || "";
+      document.getElementById("pfLocality").value = me.locality || "Jutial";
+      document.getElementById("pfInstitute").value = me.institute || "";
+      document.getElementById("pfStop").value = me.stop || "";
+      document.getElementById("pfPhone").value = me.phone || "";
+      document.getElementById("pfGuardian").value = me.guardian || "";
+      document.getElementById("pfRollNo").value = me.rollNo || "";
+      document.getElementById("pfNotes").value = me.notes || "";
+    }
+
+    function to12h(totalMins) {
+      const m = ((totalMins % 1440) + 1440) % 1440;
+      const h24 = Math.floor(m / 60);
+      const min = m % 60;
+      const ap = h24 >= 12 ? "PM" : "AM";
+      const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+      return `${String(h12).padStart(2, "0")}:${String(min).padStart(2, "0")} ${ap}`;
+    }
+
+    window.recalcClock = function() {
+      const locality = document.getElementById("calcLocality").value;
+      const start = document.getElementById("calcStart").value || "08:30";
+      const end = document.getElementById("calcEnd").value || "14:15";
+      const travel = Math.max(5, Number(document.getElementById("calcTravel").value) || 20);
+      const buffer = examModeActive ? Math.max(25, Number(document.getElementById("calcBuffer").value) || 25) : Math.max(0, Number(document.getElementById("calcBuffer").value) || 15);
+
+      const [sh, sm] = start.split(":").map(Number);
+      const startMins = (sh || 8) * 60 + (sm || 30);
+      const leaveStr = to12h(startMins - (travel + buffer));
+      const classStr = to12h(startMins);
+
+      const [eh, em] = end.split(":").map(Number);
+      const endMins = (eh || 14) * 60 + (em || 15);
+      const pickupStr = to12h(endMins + 10);
+      const homeEtaStr = to12h(endMins + 10 + travel);
+
+      document.getElementById("clockBigTime").innerText = leaveStr;
+      document.getElementById("clockHeadline").innerText = `Leave ${locality}, Gilgit by ${leaveStr}`;
+      document.getElementById("clockSub").innerText = `Class at ${classStr} • ${travel}m travel + ${buffer}m buffer (${examModeActive ? "Exam" : "Regular"})`;
+
+      document.getElementById("returnHeadline").innerText = `Campus Pickup at ${pickupStr}`;
+      document.getElementById("returnSub").innerText = `Class off ${to12h(endMins)} • Return to ${locality}, Gilgit`;
+      document.getElementById("returnEtaTime").innerText = homeEtaStr;
+    };
+
+    window.saveClockSettings = async function() {
+      recalcClock();
+      if (!currentUser || isOperator()) return;
+      const locality = document.getElementById("calcLocality").value;
+      const start = document.getElementById("calcStart").value || "08:30";
+      const end = document.getElementById("calcEnd").value || "14:15";
+      const travel = Math.max(5, Number(document.getElementById("calcTravel").value) || 20);
+      const buffer = Math.max(0, Number(document.getElementById("calcBuffer").value) || 15);
+      await update(ref(db, `${RTDB_ROOT}/students/${currentUser.uid}`), {
+        locality, start, end, travel, buffer, updatedAt: Date.now()
+      });
+      alert("Gilgit timing & return schedule saved.");
+    };
+
+    window.updateStatus = async function(val) {
+      if (!currentUser) return;
+      document.getElementById("statusBadgeText").innerText = val;
+      if (!isOperator()) {
+        await update(ref(db, `${RTDB_ROOT}/students/${currentUser.uid}`), {
+          status: val, updatedAt: Date.now()
+        });
+      }
+    };
+
+    window.addAdmission = async function() {
+      const name = document.getElementById("admName").value.trim();
+      const area = document.getElementById("admArea").value;
+      const school = document.getElementById("admSchool").value.trim();
+      const phone = document.getElementById("admPhone").value.trim();
+      if (!name || !school) return alert("Enter student name and institute.");
+
+      const newRef = push(ref(db, `${RTDB_ROOT}/admissions`));
+      await set(newRef, {
+        id: newRef.key, name, area, school, phone,
+        submittedBy: currentUser.email, status: "Pending", createdAt: Date.now()
+      });
+      document.getElementById("admName").value = "";
+      document.getElementById("admSchool").value = "";
+      document.getElementById("admPhone").value = "";
+    };
+
+    window.submitVerification = async function() {
+      if (!currentUser) return;
+      const area = document.getElementById("verArea").value;
+      const school = document.getElementById("verSchool").value.trim();
+      const idNo = document.getElementById("verIdNo").value.trim();
+      if (!school || !idNo) return alert("Enter institute and student ID.");
+
+      const me = live.students[currentUser.uid] || {};
+      await set(ref(db, `${RTDB_ROOT}/verifications/${currentUser.uid}`), {
+        studentId: currentUser.uid,
+        studentName: me.name || currentUser.displayName || currentUser.email,
+        email: currentUser.email, area, school, idNo,
+        status: "Pending", createdAt: Date.now()
+      });
+    };
+
+    function renderFeeHistory() {
+      const box = document.getElementById("myFeeHistoryBox");
+      if (!box) return;
+      const list = Object.values(live.feeReceipts || {});
+      if (!list.length) {
+        box.innerHTML = `<p class="text-slate-400">No payment receipts submitted yet.</p>`;
+        return;
+      }
+      box.innerHTML = list
+        .map(
+          (r) =>
+            `<div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2"><div><p class="font-bold text-slate-900">PKR ${Number(r.amount || 0).toLocaleString()} • ${r.method}</p><p class="text-[11px] text-slate-600">TxID: ${r.txId} • ${r.time || ""}</p></div><span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-200">${r.status}</span></div>`
+        )
+        .join("");
+    }
+
+    function renderLostFound() {
+      const box = document.getElementById("lostFoundListBox");
+      if (!box) return;
+      const list = Object.values(live.lostFound || {}).reverse();
+      if (!list.length) {
+        box.innerHTML = `<p class="text-slate-400">No lost or found items posted yet.</p>`;
+        return;
+      }
+      box.innerHTML = list
+        .map(
+          (l) =>
+            `<div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2"><div><p class="font-bold text-slate-900">[${l.type}] ${l.item}</p><p class="text-[11px] text-slate-600">${l.place} • Posted by ${l.by} (${l.time || ""})</p></div></div>`
+        )
+        .join("");
+    }
+
+    function renderGuardianLogs() {
+      const box = document.getElementById("guardianPingLogBox");
+      if (!box) return;
+      const list = Object.values(live.guardianLogs || {}).reverse();
+      if (!list.length) {
+        box.innerHTML = `<p class="text-slate-400">No guardian status pings logged yet.</p>`;
+        return;
+      }
+      box.innerHTML = list
+        .slice(0, 6)
+        .map(
+          (g) =>
+            `<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex justify-between gap-2"><span>${g.message}</span><span class="text-[10px] text-slate-400 shrink-0">${g.time || ""}</span></div>`
+        )
+        .join("");
+    }
+
+    window.renderFriendsList = function() {
+      if (!currentUser) return;
+      const box = document.getElementById("friendsListBox");
+      const q = (document.getElementById("friendSearch")?.value || "").toLowerCase();
+      const allStudents = Object.values(live.students).filter((s) => s && s.uid !== currentUser.uid);
+      document.getElementById("onlineStudentsCount").innerText = `${allStudents.length} Students`;
+
+      box.innerHTML = "";
+      const filtered = allStudents.filter(
+        (s) =>
+          !q ||
+          (s.name || "").toLowerCase().includes(q) ||
+          (s.locality || "").toLowerCase().includes(q) ||
+          (s.institute || "").toLowerCase().includes(q) ||
+          (s.status || "").toLowerCase().includes(q)
+      );
+
+      if (!filtered.length) {
+        box.innerHTML = `<p class="text-slate-400">No matching Gilgit students found.</p>`;
+        return;
+      }
+
+      if (!live.activeFriend && filtered.length) {
+        live.activeFriend = filtered[0].uid;
+        attachDMListener();
+      }
+
+      filtered.forEach((s) => {
+        const added = Boolean(live.friends[s.uid]);
+        const row = document.createElement("div");
+        row.className = "p-3 bg-slate-50 border border-slate-200 rounded-2xl flex items-center justify-between gap-2";
+        row.innerHTML = `
+          <div class="flex items-center gap-3">
+            <img src="${s.photoData || DEFAULT_AVATAR}" alt="${s.name}" class="w-10 h-10 rounded-full object-cover border border-slate-200 shrink-0">
+            <div>
+              <p class="font-bold text-slate-900">
+                ${s.name}
+                ${s.verified ? '<span class="text-teal-700 text-[10px] ml-1">✓ Verified</span>' : ""}
+                <span class="ml-1.5 text-[10px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-800 border border-blue-200">${s.status || "Ready"}</span>
+              </p>
+              <p class="text-[11px] text-slate-600">${s.locality || "Gilgit"} • ${s.institute || "Gilgit Campus"}</p>
+            </div>
+          </div>
+          <div class="flex gap-1.5 shrink-0">
+            <button type="button" onclick="toggleFriend('${s.uid}')" class="px-2.5 py-1.5 rounded-xl font-bold text-[11px] ${added ? "bg-teal-50 text-teal-800 border border-teal-200" : "bg-blue-600 text-white"}">${added ? "Friend ✓" : "Add Friend"}</button>
+            <button type="button" onclick="selectDM('${s.uid}')" class="bg-slate-900 text-white px-2.5 py-1.5 rounded-xl font-bold text-[11px]">Chat</button>
+          </div>`;
+        box.appendChild(row);
+      });
+    };
+
+    window.toggleFriend = async function(uid) {
+      if (!currentUser) return;
+      const fRef = ref(db, `${RTDB_ROOT}/friends/${currentUser.uid}/${uid}`);
+      if (live.friends[uid]) {
+        await remove(fRef);
+      } else {
+        await set(fRef, true);
+      }
+      live.activeFriend = uid;
+      attachDMListener();
+    };
+
+    window.selectDM = async function(uid) {
+      if (!currentUser) return;
+      if (!live.friends[uid]) {
+        await set(ref(db, `${RTDB_ROOT}/friends/${currentUser.uid}/${uid}`), true);
+      }
+      live.activeFriend = uid;
+      attachDMListener();
+    };
+
+    function attachDMListener() {
+      if (unsubDM) { unsubDM(); unsubDM = null; }
+      if (!currentUser || !live.activeFriend) {
+        renderDM();
+        return;
+      }
+      const room = dmRoomId(currentUser.uid, live.activeFriend);
+      unsubDM = onValue(ref(db, `${RTDB_ROOT}/dms/${room}`), (snap) => {
+        live.dms[room] = snap.val() || {};
+        renderDM();
+        updateUnreadBadges();
+      });
+    }
+
+    function updateUnreadBadges() {
+      const totalDM = Object.values(live.dms || {}).reduce((acc, r) => acc + Object.keys(r || {}).length, 0);
+      const unreadDM = Math.max(0, totalDM - live.lastSeenDMCount);
+      const dmBadge = document.getElementById("badgeUnreadDM");
+      if (dmBadge && currentActiveTab !== "friends" && unreadDM > 0) {
+        dmBadge.innerText = String(unreadDM);
+        dmBadge.classList.remove("hidden");
+      }
+
+      const totalGrp = Object.values(live.groupMsgs || {}).reduce((acc, r) => acc + Object.keys(r || {}).length, 0);
+      const unreadGrp = Math.max(0, totalGrp - live.lastSeenGrpCount);
+      const grpBadge = document.getElementById("badgeUnreadGrp");
+      if (grpBadge && currentActiveTab !== "groups" && unreadGrp > 0) {
+        grpBadge.innerText = String(unreadGrp);
+        grpBadge.classList.remove("hidden");
+      }
+    }
+
+    function renderDM() {
+      const box = document.getElementById("dmBox");
+      const friend = live.students[live.activeFriend];
+      document.getElementById("dmAvatarImg").src = friend?.photoData || DEFAULT_AVATAR;
+      document.getElementById("dmHeader").innerHTML = friend
+        ? `<span>Direct Chat — ${friend.name} (${friend.locality || "Gilgit"})</span>`
+        : `<span>Direct Chat</span>`;
+      if (!currentUser || !friend) {
+        box.innerHTML = `<p class="text-slate-400">Select a Gilgit student above to start chatting.</p>`;
+        return;
+      }
+      const room = dmRoomId(currentUser.uid, friend.uid);
+      const msgs = Object.values(live.dms[room] || {});
+      box.innerHTML = msgs.length
+        ? msgs
+            .map(
+              (m) =>
+                `<div class="p-2 bg-white rounded-xl border border-slate-200 flex justify-between gap-2"><span><strong class="text-slate-900">${m.sender}:</strong> ${m.text}</span><span class="text-[10px] text-slate-400 shrink-0">${m.time || ""}</span></div>`
+            )
+            .join("")
+        : `<p class="text-slate-400">No messages yet. Say salam!</p>`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    window.sendDM = async function() {
+      const input = document.getElementById("dmText");
+      const text = input.value.trim();
+      if (!text || !currentUser || !live.activeFriend) return;
+      const room = dmRoomId(currentUser.uid, live.activeFriend);
+      const me = live.students[currentUser.uid] || {};
+      const senderName = isOperator() ? "Support Desk" : me.name || currentUser.displayName || currentUser.email;
+      const msgRef = push(ref(db, `${RTDB_ROOT}/dms/${room}`));
+      input.value = "";
+      live.lastSeenDMCount += 1;
+      await set(msgRef, {
+        sender: senderName, uid: currentUser.uid, text, time: nowLabel(), createdAt: Date.now()
+      });
+    };
+
+    window.createGroup = async function() {
+      if (!currentUser) return;
+      const name = document.getElementById("grpName").value.trim();
+      const area = document.getElementById("grpArea").value.trim() || "Gilgit";
+      const time = document.getElementById("grpTime").value.trim() || "07:55 AM";
+      if (!name) return alert("Enter group name.");
+      const gRef = push(ref(db, `${RTDB_ROOT}/groups`));
+      await set(gRef, {
+        id: gRef.key, name, area, time, locked: false, pinnedNotice: "",
+        createdBy: currentUser.email, createdAt: Date.now()
+      });
+      live.activeGroup = gRef.key;
+      document.getElementById("grpName").value = "";
+      document.getElementById("grpArea").value = "";
+      document.getElementById("grpTime").value = "";
+      attachGroupListener();
+    };
+
+    window.pinGroupAnnouncement = async function() {
+      if (!isOperator() || !live.activeGroup) return;
+      const txt = document.getElementById("grpChatText").value.trim() || prompt("Enter pinned announcement for this group:");
+      if (!txt) return;
+      await update(ref(db, `${RTDB_ROOT}/groups/${live.activeGroup}`), { pinnedNotice: txt });
+      document.getElementById("grpChatText").value = "";
+    };
+
+    window.toggleGroupLock = async function() {
+      if (!isOperator() || !live.activeGroup) return;
+      const g = live.groups[live.activeGroup];
+      if (!g) return;
+      await update(ref(db, `${RTDB_ROOT}/groups/${live.activeGroup}`), { locked: !g.locked });
+    };
+
+    window.deleteGroupMsg = async function(msgKey) {
+      if (!isOperator() || !live.activeGroup || !msgKey) return;
+      await remove(ref(db, `${RTDB_ROOT}/groupMsgs/${live.activeGroup}/${msgKey}`));
+    };
+
+    window.selectGroup = function(id) {
+      live.activeGroup = id;
+      renderGroups();
+      attachGroupListener();
+    };
+
+    function attachGroupListener() {
+      if (unsubGroupMsg) { unsubGroupMsg(); unsubGroupMsg = null; }
+      if (!live.activeGroup) return;
+      const gid = live.activeGroup;
+      unsubGroupMsg = onValue(ref(db, `${RTDB_ROOT}/groupMsgs/${gid}`), (snap) => {
+        live.groupMsgs[gid] = snap.val() || {};
+        renderGroupMessages();
+        updateUnreadBadges();
+      });
+    }
+
+    function renderGroups() {
+      const list = document.getElementById("groupsListBox");
+      const groupsArr = Object.values(live.groups);
+      list.innerHTML = "";
+      groupsArr.forEach((g) => {
+        const card = document.createElement("div");
+        card.onclick = () => selectGroup(g.id);
+        card.className = `p-3 rounded-2xl border cursor-pointer ${
+          g.id === live.activeGroup ? "bg-blue-50 border-blue-400" : "bg-slate-50 border-slate-200"
+        }`;
+        card.innerHTML = `<p class="font-bold text-slate-900"><i class="fa-solid fa-users mr-1.5 text-blue-600"></i>${g.name} ${g.locked ? '<span class="text-[10px] text-rose-700 ml-1">(Locked)</span>' : ""}</p><p class="text-[11px] text-slate-600 mt-0.5">${g.area} • ${g.time}</p>`;
+        list.appendChild(card);
+      });
+      renderGroupMessages();
+    }
+
+    function renderGroupMessages() {
+      const active = live.groups[live.activeGroup] || Object.values(live.groups)[0];
+      const opMode = isOperator();
+      document.getElementById("groupModControls").classList.toggle("hidden", !opMode || !active);
+      if (active && opMode) {
+        document.getElementById("btnLockGroup").innerText = active.locked ? "Unlock Group" : "Lock Group";
+      }
+
+      const pinEl = document.getElementById("grpPinnedBanner");
+      if (active && active.pinnedNotice) {
+        pinEl.innerHTML = `<i class="fa-solid fa-thumbtack mr-1.5 text-indigo-700"></i><strong>Pinned:</strong> ${active.pinnedNotice}`;
+        pinEl.classList.remove("hidden");
+      } else {
+        pinEl.classList.add("hidden");
+      }
+
+      document.getElementById("grpChatTitle").innerHTML = active
+        ? `<i class="fa-solid fa-comments text-indigo-600"></i><span>Group Chat — ${active.name}</span>`
+        : `<i class="fa-solid fa-comments text-indigo-600"></i><span>Group Chat Room</span>`;
+      const box = document.getElementById("grpChatBox");
+      const entries = active ? Object.entries(live.groupMsgs[active.id] || {}) : [];
+      box.innerHTML = entries.length
+        ? entries
+            .map(
+              ([key, m]) =>
+                `<div class="p-2 bg-white rounded-xl border border-slate-200 flex justify-between items-center gap-2"><span><strong class="text-slate-900">${m.sender}:</strong> ${m.text}</span><div class="flex items-center gap-2 shrink-0"><span class="text-[10px] text-slate-400">${m.time || ""}</span>${opMode ? `<button type="button" onclick="deleteGroupMsg('${key}')" class="text-[10px] font-bold text-rose-600 hover:underline">Del</button>` : ""}</div></div>`
+            )
+            .join("")
+        : `<p class="text-slate-400">No group posts yet.</p>`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    window.sendGroupMsg = async function() {
+      const input = document.getElementById("grpChatText");
+      const text = input.value.trim();
+      const active = live.groups[live.activeGroup] || Object.values(live.groups)[0];
+      if (!text || !active || !currentUser) return;
+      if (active.locked && !isOperator()) {
+        alert("This group is currently locked by the operator.");
+        return;
+      }
+      const me = live.students[currentUser.uid] || {};
+      const senderName = isOperator() ? "Support Desk" : me.name || currentUser.displayName || currentUser.email;
+      const msgRef = push(ref(db, `${RTDB_ROOT}/groupMsgs/${active.id}`));
+      input.value = "";
+      live.lastSeenGrpCount += 1;
+      await set(msgRef, {
+        sender: senderName, uid: currentUser.uid, text, time: nowLabel(), createdAt: Date.now()
+      });
+    };
+
+    window.sendBroadcast = async function() {
+      if (!isOperator()) return alert("Unauthorized action.");
+      const msg = document.getElementById("broadcastInput").value.trim();
+      const category = document.getElementById("broadcastCategory").value;
+      const targetArea = document.getElementById("broadcastTargetArea").value;
+      if (!msg) return;
+      const payload = { text: msg, category, targetArea, updatedAt: Date.now() };
+      await set(ref(db, `${RTDB_ROOT}/broadcastMeta`), payload);
+      await set(ref(db, `${RTDB_ROOT}/broadcast`), msg);
+      document.getElementById("broadcastInput").value = "";
+    };
+
+    window.clearBroadcast = async function() {
+      if (!isOperator()) return;
+      await set(ref(db, `${RTDB_ROOT}/broadcast`), "");
+      await set(ref(db, `${RTDB_ROOT}/broadcastMeta`), null);
+      live.broadcastMeta = null;
+      document.getElementById("broadcastBar").classList.add("hidden");
+    };
+
+    window.recordQrCheckin = async function() {
+      if (!isOperator()) return;
+      const raw = document.getElementById("checkinCodeInput").value.trim();
+      const tripType = document.getElementById("checkinTripType").value;
+      if (!raw) return alert("Enter student pass code or name.");
+      const upper = raw.toUpperCase();
+      const found = Object.values(live.students || {}).find((s) => {
+        if (!s) return false;
+        return (
+          getUserFriendCode(s.uid).toUpperCase() === upper ||
+          (s.name || "").toUpperCase().includes(upper)
+        );
+      });
+      const label = found ? `${found.name} (${found.locality || "Gilgit"})` : raw;
+      const cRef = push(ref(db, `${RTDB_ROOT}/checkins`));
+      await set(cRef, {
+        id: cRef.key, label, tripType, time: nowLabel(), createdAt: Date.now()
+      });
+      document.getElementById("checkinCodeInput").value = "";
+    };
+
+    window.saveRouteCapacity = async function() {
+      if (!isOperator()) return;
+      const name = document.getElementById("rtNameInput").value.trim();
+      const driver = document.getElementById("rtDriverInput").value.trim() || "Gilgit Driver";
+      const seats = Math.max(4, Number(document.getElementById("rtSeatsInput").value) || 16);
+      const status = document.getElementById("rtStatusInput").value;
+      if (!name) return alert("Enter route name.");
+      const rRef = push(ref(db, `${RTDB_ROOT}/routes`));
+      await set(rRef, {
+        id: rRef.key, name, driver, seats, status, createdAt: Date.now()
+      });
+      document.getElementById("rtNameInput").value = "";
+      document.getElementById("rtDriverInput").value = "";
+    };
+
+    window.toggleStuFeePaid = async function(uid) {
+      if (!isOperator() || !live.students[uid]) return;
+      await update(ref(db, `${RTDB_ROOT}/students/${uid}`), {
+        feePaid: !live.students[uid].feePaid
+      });
+    };
+
+    window.exportStudentsCSV = function() {
+      if (!isOperator()) return;
+      const rows = [["Name", "Locality", "Institute", "Phone", "Status", "Verified", "FeePaid"]];
+      Object.values(live.students || {}).forEach((s) => {
+        if (!s) return;
+        rows.push([
+          s.name || "", s.locality || "", s.institute || "", s.phone || "",
+          s.status || "", s.verified ? "Yes" : "No", s.feePaid ? "Paid" : "Due"
+        ]);
+      });
+      const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "securedrop-gilgit-students.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    window.exportBackupJSON = function() {
+      if (!isOperator()) return;
+      const blob = new Blob([JSON.stringify(live, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "securedrop-gilgit-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    window.approveVer = async function(uid) {
+      if (!isOperator()) return;
+      if (live.students[uid]) {
+        await update(ref(db, `${RTDB_ROOT}/students/${uid}`), { verified: true });
+      }
+      if (live.verifications[uid]) {
+        await update(ref(db, `${RTDB_ROOT}/verifications/${uid}`), { status: "Verified" });
+      }
+    };
+
+    window.approveAdm = async function(id) {
+      if (!isOperator()) return;
+      const a = live.admissions[id];
+      if (a) {
+        await update(ref(db, `${RTDB_ROOT}/admissions/${id}`), { status: "Approved" });
+        const stuRef = push(ref(db, `${RTDB_ROOT}/students`));
+        await set(stuRef, {
+          uid: stuRef.key, name: a.name, email: a.submittedBy || "gilgit@student.pk",
+          phone: a.phone || "", locality: a.area, institute: a.school,
+          rollNo: "Enrolled", photoData: DEFAULT_AVATAR, status: "Ready", verified: true, feePaid: false
+        });
+      }
+    };
+
+    window.toggleStuVerify = async function(uid) {
+      if (!isOperator() || !live.students[uid]) return;
+      await update(ref(db, `${RTDB_ROOT}/students/${uid}`), {
+        verified: !live.students[uid].verified
+      });
+    };
+
+    window.deleteStu = async function(uid) {
+      if (!isOperator()) return;
+      if (!confirm("Remove this student record?")) return;
+      await remove(ref(db, `${RTDB_ROOT}/students/${uid}`));
+    };
+
+    function renderAll() {
+      if (!currentUser) return;
+      const opMode = isOperator();
+      const me = live.students[currentUser.uid] || {};
+      const displayName = me.name || currentUser.displayName || "Student";
+      const locality = me.locality || "Jutial";
+      const photoSrc = me.photoData || DEFAULT_AVATAR;
+      const friendCount = Object.keys(live.friends || {}).length;
+
+      document.getElementById("headerUserPhoto").src = photoSrc;
+      document.getElementById("headerUserName").innerText = displayName;
+      document.getElementById("roleTag").innerHTML = opMode
+        ? '<i class="fa-solid fa-shield-halved mr-1"></i>Operator'
+        : '<i class="fa-solid fa-graduation-cap mr-1"></i>Student';
+      document.getElementById("userSubtitle").innerText = `${locality}, Gilgit • ${me.institute || "Gilgit Campus"}`;
+      document.getElementById("statusBadgeText").innerText = me.status || "Ready";
+
+      document.getElementById("dashProfilePhoto").src = photoSrc;
+      document.getElementById("dashProfileName").innerText = displayName;
+      document.getElementById("dashProfileBadge").innerText = opMode || me.verified ? "Verified ✓" : "Student";
+      document.getElementById("dashFeePill").innerText = me.feePaid ? "Pass: Paid ✓" : "Pass: Active";
+      document.getElementById("dashProfileMeta").innerText = `${locality}, Gilgit • ${me.institute || "Gilgit Campus"}`;
+      document.getElementById("dashProfileStats").innerText = `Friends: ${friendCount} • Stop: ${me.stop || "Gilgit Route"}`;
+
+      document.getElementById("passHolderName").innerText = displayName;
+      document.getElementById("passHolderLocality").innerText = `${locality}, Gilgit • ${me.institute || "Gilgit Campus"}`;
+      document.getElementById("passFeeStatusText").innerText = me.feePaid ? "Paid & Active ✓" : "Due / Pending";
+      document.getElementById("passVerifyText").innerText = opMode || me.verified ? "Verified Student ✓" : "Standard Student";
+      document.getElementById("guardianDisplayPhone").innerText = me.guardian || "Not Set";
+
+      const bMeta = live.broadcastMeta;
+      const areaMatches = !bMeta?.targetArea || bMeta.targetArea === "ALL" || bMeta.targetArea === locality || opMode;
+      if (bMeta && bMeta.text && areaMatches) {
+        document.getElementById("broadcastBar").classList.remove("hidden");
+        document.getElementById("broadcastCategoryTag").innerText = bMeta.category || "Gilgit Notice";
+        document.getElementById("broadcastMessage").innerText = bMeta.text;
+      } else {
+        document.getElementById("broadcastBar").classList.add("hidden");
+      }
+
+      if (syncedUidForInputs !== currentUser.uid) {
+        syncedUidForInputs = currentUser.uid;
+        document.getElementById("calcLocality").value = locality;
+        document.getElementById("calcStart").value = me.start || "08:30";
+        document.getElementById("calcEnd").value = me.end || "14:15";
+        document.getElementById("calcTravel").value = me.travel || 20;
+        document.getElementById("calcBuffer").value = me.buffer ?? 15;
+        document.getElementById("fareLocality").value = locality;
+      }
+      recalcClock();
+      calcFareEstimate();
+      renderVanStrip();
+
+      const admArr = Object.values(live.admissions);
+      document.getElementById("admissionsOutput").innerHTML =
+        admArr
+          .map(
+            (a) =>
+              `<div class="p-2.5 bg-slate-50 border border-slate-200 rounded-xl flex justify-between"><span><strong>${a.name}</strong> • ${a.area}, Gilgit • ${a.school}</span><span class="font-bold text-blue-700">${a.status}</span></div>`
+          )
+          .join("") || `<p class="text-slate-400">No admissions yet.</p>`;
+
+      const mineVer = live.verifications[currentUser.uid];
+      document.getElementById("myVerificationStatus").innerText =
+        opMode || me.verified
+          ? "Verified Gilgit Student ✓"
+          : mineVer
+          ? `${mineVer.area} • ${mineVer.school} (${mineVer.idNo}) — ${mineVer.status}`
+          : "No verification request yet.";
+
+      renderFriendsList();
+      renderDM();
+      renderGroups();
+      renderBuddies();
+      renderInvites();
+      renderFeeHistory();
+      renderLostFound();
+      renderGuardianLogs();
+
+      document.getElementById("adminLockedNotice").classList.toggle("hidden", opMode);
+      document.getElementById("adminControlsWrapper").classList.toggle("hidden", !opMode);
+
+      if (opMode) {
+        const stuArr = Object.values(live.students);
+        const verArr = Object.values(live.verifications);
+        const chkArr = Object.values(live.checkins).reverse();
+        const rtArr = Object.values(live.routes);
+        const stuFilter = (document.getElementById("adminStuSearch")?.value || "").toLowerCase();
+
+        document.getElementById("kTotal").innerText = String(stuArr.length);
+        document.getElementById("kVerified").innerText = String(stuArr.filter((s) => s.verified).length);
+        document.getElementById("kPaid").innerText = String(stuArr.filter((s) => s.feePaid).length);
+        document.getElementById("kCheckins").innerText = String(chkArr.length);
+
+        document.getElementById("adminCheckinList").innerHTML =
+          chkArr
+            .slice(0, 6)
+            .map(
+              (c) =>
+                `<div class="p-2 bg-white border border-slate-200 rounded-xl flex justify-between text-[11px]"><span><strong>${c.label}</strong> • ${c.tripType}</span><span class="text-slate-500">${c.time || ""}</span></div>`
+            )
+            .join("") || `<p class="text-slate-400">No check-ins logged yet.</p>`;
+
+        document.getElementById("adminRoutesList").innerHTML =
+          rtArr
+            .map(
+              (r) =>
+                `<div class="p-2 bg-white border border-slate-200 rounded-xl flex justify-between text-[11px]"><span><strong>${r.name}</strong> • ${r.driver} • Seats: ${r.seats}</span><span class="font-bold text-teal-700">${r.status}</span></div>`
+            )
+            .join("") || `<p class="text-slate-400">No custom routes added yet.</p>`;
+
+        document.getElementById("adminVerList").innerHTML =
+          verArr
+            .map(
+              (v) =>
+                `<div class="p-2.5 bg-slate-50 border border-slate-200 rounded-xl flex justify-between items-center gap-2"><span><strong>${v.studentName}</strong> • ${v.area}, Gilgit • ${v.school} (${v.idNo}) — <strong>${v.status}</strong></span><button type="button" onclick="approveVer('${v.studentId}')" class="bg-teal-600 text-white px-2.5 py-1 rounded-lg font-bold">Verify</button></div>`
+            )
+            .join("") || `<p class="text-slate-400">No verification requests.</p>`;
+
+        document.getElementById("adminAdmList").innerHTML =
+          admArr
+            .map(
+              (a) =>
+                `<div class="p-2.5 bg-slate-50 border border-slate-200 rounded-xl flex justify-between items-center gap-2"><span><strong>${a.name}</strong> • ${a.area}, Gilgit • ${a.school} (${a.status})</span><button type="button" onclick="approveAdm('${a.id}')" class="bg-blue-600 text-white px-2.5 py-1 rounded-lg font-bold">Approve</button></div>`
+            )
+            .join("") || `<p class="text-slate-400">No admissions.</p>`;
+
+        const filteredStu = stuArr.filter(
+          (s) =>
+            !stuFilter ||
+            (s.name || "").toLowerCase().includes(stuFilter) ||
+            (s.locality || "").toLowerCase().includes(stuFilter)
+        );
+
+        document.getElementById("adminStuList").innerHTML = filteredStu
+          .map(
+            (s) =>
+              `<div class="p-2.5 bg-slate-50 border border-slate-200 rounded-xl flex flex-wrap justify-between items-center gap-2"><span><strong>${s.name}</strong> • ${s.locality}, Gilgit • ${s.institute} • <strong>${s.verified ? "Verified" : "Unverified"}</strong> • <span class="text-blue-700 font-bold">${s.feePaid ? "Fee Paid" : "Fee Due"}</span></span><div class="flex gap-1.5 shrink-0"><button type="button" onclick="toggleStuFeePaid('${s.uid}')" class="bg-blue-50 text-blue-800 border border-blue-200 px-2.5 py-1 rounded-lg font-bold">Toggle Fee</button><button type="button" onclick="toggleStuVerify('${s.uid}')" class="bg-teal-50 text-teal-800 border border-blue-200 px-2.5 py-1 rounded-lg font-bold">Toggle Verify</button><button type="button" onclick="deleteStu('${s.uid}')" class="bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-1 rounded-lg font-bold">Remove</button></div></div>`
+          )
+          .join("");
+      }
+    }
+  </script>
+</body>
+</html>
