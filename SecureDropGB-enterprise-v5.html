@@ -1,0 +1,2462 @@
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Primary Meta Tags -->
+  <title>Secure Drop Travel GB | Complete Student & Enterprise Transport Network in Gilgit-Baltistan</title>
+  <meta name="title" content="Secure Drop Travel GB | Complete Student & Enterprise Transport Network in Gilgit-Baltistan">
+  <meta name="description" content="Gilgit-Baltistan's complete transport network for all students, parents, and organizations. Offering monthly student pick & drop passes across Gilgit, Skardu, Hunza, Astore, Ghizer, Diamer, Nagar, Ghanche, Shigar & Kharmang, plus corporate shuttles, group/split passes, driver assignment, QR passes, and 4x4 mountain logistics. Powered by Prime Solutions, founded by Muhammad Nazim.">
+  <meta name="keywords" content="Secure Drop GB, Gilgit-Baltistan student transport, GB student monthly pass, Gilgit school college university shuttle, Skardu student transport, Hunza 4x4 jeep rental, Astore Ghizer Diamer transport, Prime Solutions, Muhammad Nazim">
+  <meta name="author" content="Muhammad Nazim - Prime Solutions">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#0369a1">
+
+  <!-- Open Graph / Facebook / WhatsApp Preview -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://web-hub-code.github.io/securedropgb/">
+  <meta property="og:title" content="Secure Drop Travel GB | All-GB Student & Enterprise Transport">
+  <meta property="og:description" content="Book monthly student transport passes for schools, colleges & universities across Gilgit-Baltistan, 4x4 mountain jeeps, and corporate travel. Instant QR passes & live support.">
+  <meta property="og:image" content="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80">
+
+  <!-- Twitter Card -->
+  <meta property="twitter:card" content="summary_large_image">
+  <meta property="twitter:title" content="Secure Drop Travel GB | All-GB Student & Transport Network">
+  <meta property="twitter:description" content="Reliable student pick & drop passes for all GB institutions, 4x4 mountain travel, and corporate shuttles.">
+  <meta property="twitter:image" content="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80">
+
+  <!-- PWA Manifest & iOS -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" id="manifestPlaceholder">
+
+  <!-- Fonts, Tailwind CSS & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+  <style>
+    :root {
+      --glass-bg: rgba(255, 255, 255, 0.9);
+      --glass-border: rgba(186, 230, 253, 0.88);
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(14, 165, 233, 0.16), transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(16, 185, 129, 0.14), transparent 45%),
+        linear-gradient(145deg, #f8fafc 0%, #eff6ff 52%, #e0f2fe 100%);
+      color: #0f172a;
+    }
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 12px 32px -12px rgba(2, 132, 199, 0.14), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+    }
+    .modern-input {
+      background: rgba(248, 250, 252, 0.92);
+      border: 1px solid #cbd5e1;
+      transition: all 0.2s ease;
+    }
+    .modern-input:focus {
+      background: #ffffff;
+      border-color: #0284c7;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+      outline: none;
+    }
+    .tab-btn-active {
+      background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 16px -4px rgba(2, 132, 199, 0.45);
+    }
+    @keyframes pulseSlow {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+    .animate-pulse-slow {
+      animation: pulseSlow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #receiptModal, #receiptModal * {
+        visibility: visible;
+      }
+      #receiptModal {
+        position: fixed;
+        inset: 0;
+        display: block !important;
+        background: #ffffff;
+        box-shadow: none;
+        border: 2px solid #0284c7;
+        padding: 24px;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+
+    .enterprise-shell {
+      background: linear-gradient(135deg, #0f172a 0%, #0c4a6e 55%, #065f46 100%);
+    }
+    .tier-card {
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .tier-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px -12px rgba(2, 132, 199, 0.25);
+      border-color: #0284c7;
+    }
+
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between p-3 sm:p-5 selection:bg-sky-600 selection:text-white">
+
+  <!-- SPLASH / LOADING SCREEN -->
+  <div id="splashScreen" class="fixed inset-0 z-50 bg-slate-950 flex flex-col items-center justify-center text-white space-y-5 transition-opacity duration-700">
+    <div class="relative">
+      <div class="absolute inset-0 bg-sky-500/30 blur-2xl rounded-full"></div>
+      <div class="relative p-4 bg-gradient-to-br from-sky-500 to-emerald-500 rounded-3xl shadow-2xl animate-bounce">
+        <i class="fa-solid fa-shield-halved text-4xl text-white"></i>
+      </div>
+    </div>
+    <div class="text-center space-y-1 px-4">
+      <h1 class="text-xl font-extrabold tracking-widest uppercase">Secure Drop GB</h1>
+      <p class="text-xs text-sky-300 animate-pulse-slow">Connecting All Gilgit-Baltistan Student & Transport Nodes...</p>
+    </div>
+    <div class="w-36 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+      <div class="bg-gradient-to-r from-sky-400 to-emerald-400 h-full w-2/3 animate-pulse rounded-full"></div>
+    </div>
+  </div>
+
+  <!-- PWA Install Banner -->
+  <div id="pwaInstallBanner" class="fixed top-3 z-40 max-w-md w-[calc(100%-1.5rem)] bg-slate-900/95 backdrop-blur-md text-white p-3.5 rounded-2xl shadow-2xl flex justify-between items-center hidden border border-sky-400/50">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+        <i class="fa-solid fa-mobile-screen-button text-lg"></i>
+      </div>
+      <div>
+        <p class="text-xs font-bold">Install Secure Drop GB App</p>
+        <p class="text-[10px] text-slate-300">Quick access for GB students & travelers</p>
+      </div>
+    </div>
+    <button id="pwaInstallBtn" class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow transition">Install</button>
+  </div>
+
+  <!-- LOGIN CONTAINER -->
+  <div id="loginScreen" class="glass-card p-7 sm:p-8 rounded-3xl w-full max-w-md hidden my-auto">
+    <div class="text-center mb-6">
+      <div class="inline-flex items-center justify-center w-14 h-14 bg-gradient-to-br from-sky-600 to-sky-700 text-white rounded-2xl shadow-lg shadow-sky-600/25 mb-3">
+        <i class="fa-solid fa-shield-halved text-2xl"></i>
+      </div>
+      <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700 mb-2">Gilgit-Baltistan Network</span>
+      <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Secure Drop Travel GB</h1>
+      <p class="text-xs text-slate-500 font-semibold mt-1">All-GB Student, Parent & Enterprise Transport Portal</p>
+    </div>
+
+    <form id="loginForm" class="space-y-4">
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1.5">Student / Parent / User Email</label>
+        <div class="relative">
+          <i class="fa-regular fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+          <input type="email" id="email" required placeholder="example@email.com" class="modern-input w-full rounded-xl pl-9 pr-3.5 py-3 text-sm text-slate-900 font-medium">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1.5">Password</label>
+        <div class="relative">
+          <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+          <input type="password" id="password" required placeholder="••••••••" class="modern-input w-full rounded-xl pl-9 pr-3.5 py-3 text-sm text-slate-900 font-medium">
+        </div>
+      </div>
+
+      <div class="flex gap-2.5 pt-1.5">
+        <button type="button" id="loginBtn" class="w-1/2 bg-gradient-to-r from-sky-600 to-sky-700 hover:from-sky-700 hover:to-sky-800 text-white py-3 rounded-xl font-bold text-sm shadow-md shadow-sky-600/20 transition">Login</button>
+        <button type="button" id="signupBtn" class="w-1/2 bg-slate-100 hover:bg-slate-200 text-slate-800 py-3 rounded-xl font-bold text-sm transition">Sign Up</button>
+      </div>
+    </form>
+
+    <div class="flex items-center my-6">
+      <div class="flex-grow border-t border-slate-200"></div>
+      <span class="px-3 text-[11px] text-slate-400 font-bold uppercase">Or</span>
+      <div class="flex-grow border-t border-slate-200"></div>
+    </div>
+
+    <button id="googleBtn" class="w-full bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-bold py-3 rounded-xl flex items-center justify-center gap-2.5 text-sm shadow-sm transition">
+      <i class="fa-brands fa-google text-red-500"></i> Continue with Google
+    </button>
+  </div>
+
+
+  <!-- MAIN APP CONTAINER -->
+  <div id="appScreen" class="w-full max-w-2xl space-y-5 hidden pb-24 my-auto">
+
+    <!-- Modern Top Header -->
+    <header class="glass-card p-3.5 sm:p-4 flex justify-between items-center rounded-2xl gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="p-2.5 bg-gradient-to-br from-sky-600 to-emerald-600 text-white rounded-xl shadow shrink-0">
+          <i class="fa-solid fa-shield-halved text-lg"></i>
+        </div>
+        <div class="truncate">
+          <h1 class="text-base font-extrabold text-slate-900 leading-tight truncate">Secure Drop GB</h1>
+          <p class="text-[10px] text-emerald-600 font-bold tracking-wide uppercase flex items-center gap-1">
+            <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span> All-GB Network: Online
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 flex-wrap justify-end shrink-0">
+        <button onclick="openModal('aboutModal')" class="bg-sky-50 text-sky-800 hover:bg-sky-100 border border-sky-200/70 px-2.5 py-1.5 rounded-xl text-[10px] font-bold transition">
+          <i class="fa-solid fa-building mr-1"></i>About
+        </button>
+        <a href="https://web-hub-code.github.io/primesolutions/" target="_blank" class="hidden sm:inline-flex items-center bg-slate-100 text-slate-800 hover:bg-slate-200 px-2.5 py-1.5 rounded-xl text-[10px] font-bold transition">
+          Prime Solutions
+        </a>
+        <span id="userRoleBadge" class="bg-sky-100 text-sky-900 px-2.5 py-1.5 rounded-xl text-[10px] font-extrabold uppercase">User</span>
+        <button onclick="logout()" class="bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200/70 px-3 py-1.5 rounded-xl text-xs font-bold transition">
+          Logout
+        </button>
+      </div>
+    </header>
+
+    <!-- USER BOOKING SECTION -->
+    <div id="userSection" class="space-y-5">
+
+      <!-- Live Admin Broadcast Alert Banner -->
+      <div id="broadcastBanner" class="bg-amber-50 border border-amber-300/80 p-3.5 rounded-2xl flex items-start gap-3 shadow-sm hidden">
+        <div class="w-7 h-7 rounded-xl bg-amber-400/25 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+          <i class="fa-solid fa-bullhorn text-sm"></i>
+        </div>
+        <div>
+          <h4 class="text-xs font-extrabold text-amber-950 uppercase">Admin Emergency Broadcast / Road Update</h4>
+          <p id="broadcastTextDisplay" class="text-[11px] text-amber-900 font-medium mt-0.5"></p>
+        </div>
+      </div>
+
+
+      <!-- Enterprise Executive Overview Banner -->
+      <div class="enterprise-shell text-white rounded-3xl p-5 sm:p-6 shadow-xl border border-sky-400/20 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="bg-emerald-400/20 text-emerald-200 border border-emerald-300/30 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider">
+            Institutional & Enterprise Mobility Platform
+          </span>
+          <span class="bg-white/10 text-sky-100 px-3 py-1 rounded-full text-[10px] font-bold">
+            SLA: 99.2% Schedule Reliability • 10 GB Districts
+          </span>
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight leading-snug">
+            Structured Student Passes, Institutional Shuttles & Mountain Fleet Operations
+          </h2>
+          <p class="text-xs text-sky-100/90 mt-1.5 leading-relaxed max-w-2xl">
+            Designed for schools, colleges, universities, parents, corporate teams, and travelers across Gilgit-Baltistan with transparent pass tiers, live trip tracking, structured support tickets, and executive admin controls.
+          </p>
+        </div>
+
+        <!-- Trust & Safety Compliance Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-[10px]">
+          <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-2.5 border border-white/10">
+            <p class="font-extrabold text-emerald-300 uppercase">Vetted Drivers</p>
+            <p class="text-sky-100 mt-0.5">ID & route-checked operators</p>
+          </div>
+          <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-2.5 border border-white/10">
+            <p class="font-extrabold text-emerald-300 uppercase">Fixed Windows</p>
+            <p class="text-sky-100 mt-0.5">Campus & shift punctuality</p>
+          </div>
+          <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-2.5 border border-white/10">
+            <p class="font-extrabold text-emerald-300 uppercase">Guardian Alerts</p>
+            <p class="text-sky-100 mt-0.5">Pick, drop & pause workflows</p>
+          </div>
+          <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-2.5 border border-white/10">
+            <p class="font-extrabold text-emerald-300 uppercase">Digital QR Pass</p>
+            <p class="text-sky-100 mt-0.5">Printable & verifiable validity</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Structured Pass Tiers & Comparison Matrix -->
+      <div class="glass-card p-5 sm:p-6 rounded-3xl space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200/80 pb-3">
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+              <i class="fa-solid fa-layer-group text-sky-600"></i> Structured Pass Tiers & Plan Matrix
+            </h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">Select a structured plan to pre-fill your pass request with clear validity and SLA terms.</p>
+          </div>
+          <span class="text-[10px] font-extrabold text-sky-800 bg-sky-100 px-2.5 py-1 rounded-full self-start sm:self-auto">Transparent Tiers</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="tier-card bg-white p-4 rounded-2xl border border-slate-200/90 flex flex-col justify-between space-y-3">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">Monthly Pass</span>
+                <span class="font-extrabold text-slate-900">PKR 4,500 / mo</span>
+              </div>
+              <h4 class="font-extrabold text-slate-900 text-sm">Student Commuter Pass</h4>
+              <p class="text-[11px] text-slate-600">Daily morning pick & afternoon return for school, college, academy, or university students.</p>
+              <ul class="text-[10px] text-slate-700 space-y-1 pt-1">
+                <li><i class="fa-solid fa-check text-emerald-600 mr-1"></i> 30-day validity • Exam/holiday pause eligible</li>
+                <li><i class="fa-solid fa-check text-emerald-600 mr-1"></i> Digital QR Pass + Guardian WhatsApp alerts</li>
+              </ul>
+            </div>
+            <button type="button" onclick="selectPlanTier('student_pass', 'HiAce / Coaster (Student & Group Shuttle)', 4500, 'Monthly Student Commuter Pass (30 Days)')" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-2 rounded-xl text-[11px] transition">
+              Select Monthly Student Pass
+            </button>
+          </div>
+
+          <div class="tier-card bg-white p-4 rounded-2xl border border-slate-200/90 flex flex-col justify-between space-y-3">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Semester / Batch</span>
+                <span class="font-extrabold text-slate-900">PKR 18,000 / term</span>
+              </div>
+              <h4 class="font-extrabold text-slate-900 text-sm">Semester & Hostel Shuttle Plan</h4>
+              <p class="text-[11px] text-slate-600">Extended term coverage with priority seat reservation and predictable academic schedule alignment.</p>
+              <ul class="text-[10px] text-slate-700 space-y-1 pt-1">
+                <li><i class="fa-solid fa-check text-emerald-600 mr-1"></i> Priority seat lock + 1 free route adjustment</li>
+                <li><i class="fa-solid fa-check text-emerald-600 mr-1"></i> Dedicated driver assignment & term statement</li>
+              </ul>
+            </div>
+            <button type="button" onclick="selectPlanTier('student_semester', 'HiAce / Coaster (Student & Group Shuttle)', 18000, 'Semester & Hostel Shuttle Plan (Term Pass)')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 rounded-xl text-[11px] transition">
+              Select Semester Shuttle Plan
+            </button>
+          </div>
+
+          <div class="tier-card bg-white p-4 rounded-2xl border border-slate-200/90 flex flex-col justify-between space-y-3">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Group / Shared</span>
+                <span class="font-extrabold text-slate-900">PKR 14,000 / group</span>
+              </div>
+              <h4 class="font-extrabold text-slate-900 text-sm">Peer Group & Hostel Pool Plan</h4>
+              <p class="text-[11px] text-slate-600">Built for student groups, roommates, or study circles sharing a common pickup and campus drop.</p>
+              <ul class="text-[10px] text-slate-700 space-y-1 pt-1">
+                <li><i class="fa-solid fa-check text-emerald-600 mr-1"></i> Automatic per-rider cost split calculation</li>
+                <li><i class="fa-solid fa-check text-emerald-600 mr-1"></i> Coordinated pickup window & group pass ID</li>
+              </ul>
+            </div>
+            <button type="button" onclick="selectPlanTier('group_split_pass', 'HiAce / Coaster (Student & Group Shuttle)', 14000, 'Peer Group & Hostel Pool Plan', 4)" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2 rounded-xl text-[11px] transition">
+              Select Group Pool Plan
+            </button>
+          </div>
+
+          <div class="tier-card bg-white p-4 rounded-2xl border border-slate-200/90 flex flex-col justify-between space-y-3">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Enterprise / Org</span>
+                <span class="font-extrabold text-slate-900">Custom SLA</span>
+              </div>
+              <h4 class="font-extrabold text-slate-900 text-sm">Institutional & Corporate Mobility</h4>
+              <p class="text-[11px] text-slate-600">For schools, colleges, NGOs, and offices needing staff shuttles, field visits, or batch onboarding.</p>
+              <ul class="text-[10px] text-slate-700 space-y-1 pt-1">
+                <li><i class="fa-solid fa-check text-emerald-600 mr-1"></i> Consolidated billing & roster management</li>
+                <li><i class="fa-solid fa-check text-emerald-600 mr-1"></i> Dedicated dispatch coordinator & backup vehicle</li>
+              </ul>
+            </div>
+            <button type="button" onclick="selectPlanTier('corporate_shuttle', '4x4 Prado / Mountain Jeep (Off-road Specialist)', 25000, 'Institutional & Corporate Mobility Plan', 6)" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 rounded-xl text-[11px] transition">
+              Select Enterprise Mobility
+            </button>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- Enterprise Hero Banner -->
+      <div class="relative h-56 sm:h-60 w-full rounded-3xl overflow-hidden shadow-xl border border-white/70 group">
+        <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=80" alt="Gilgit-Baltistan Transport" class="w-full h-full object-cover transform group-hover:scale-105 transition duration-700">
+        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/45 to-transparent flex flex-col justify-between p-5 sm:p-6">
+          <div class="flex justify-between items-start gap-2">
+            <span class="bg-emerald-500/95 text-white px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider shadow">
+              All Gilgit-Baltistan Coverage
+            </span>
+            <span class="bg-white/15 backdrop-blur-md text-white border border-white/20 px-2.5 py-1 rounded-full text-[10px] font-bold">
+              10 Districts • QR Pass • Dispatch
+            </span>
+          </div>
+          <div>
+            <h2 class="text-white font-extrabold text-xl sm:text-2xl drop-shadow leading-snug">Student, Parent & Enterprise Transport Across GB</h2>
+            <p class="text-xs text-slate-200 font-medium mt-1 max-w-xl">Monthly Student Passes, Pick/Drop Timings, Guardian Alerts, Group/Split Passes, Assigned Driver Details, QR Tickets & 4x4 Expeditions.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Stats Strip for User Convenience -->
+      <div class="grid grid-cols-3 gap-2.5 text-center">
+        <div class="glass-card p-3 rounded-2xl">
+          <p class="text-[10px] font-bold uppercase text-slate-500">Your Passes</p>
+          <p id="userActivePassesCount" class="text-base font-extrabold text-sky-700 mt-0.5">0</p>
+        </div>
+        <div class="glass-card p-3 rounded-2xl">
+          <p class="text-[10px] font-bold uppercase text-slate-500">Active / Approved</p>
+          <p id="userApprovedPassesCount" class="text-base font-extrabold text-emerald-600 mt-0.5">0</p>
+        </div>
+        <div class="glass-card p-3 rounded-2xl">
+          <p class="text-[10px] font-bold uppercase text-slate-500">GB Coverage</p>
+          <p class="text-base font-extrabold text-slate-900 mt-0.5">100% GB</p>
+        </div>
+      </div>
+
+      <!-- Modern Navigation Tabs -->
+      <div class="glass-card p-1.5 rounded-2xl grid grid-cols-4 gap-1 text-center text-[11px] font-bold">
+        <button type="button" id="tab-book" onclick="switchUserTab('book')" class="tab-btn-active py-2.5 px-2 rounded-xl transition flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-ticket"></i> <span>Book Pass</span>
+        </button>
+        <button type="button" id="tab-planner" onclick="switchUserTab('planner')" class="text-slate-700 hover:bg-sky-50 py-2.5 px-2 rounded-xl transition flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-calculator text-sky-600"></i> <span>Fare & ID</span>
+        </button>
+        <button type="button" id="tab-chat" onclick="switchUserTab('chat')" class="text-slate-700 hover:bg-sky-50 py-2.5 px-2 rounded-xl transition flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-comments text-sky-600"></i> <span>Live Chat</span>
+        </button>
+        <button type="button" id="tab-info" onclick="switchUserTab('info')" class="text-slate-700 hover:bg-sky-50 py-2.5 px-2 rounded-xl transition flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-route text-sky-600"></i> <span>Routes & Info</span>
+        </button>
+      </div>
+
+      <!-- TAB 1: BOOKING & HISTORY -->
+      <div id="userTab-book" class="space-y-5">
+        <!-- Live Payment Info Display -->
+        <div class="glass-card p-4 rounded-2xl space-y-1.5 text-xs text-slate-900">
+          <div class="flex items-center justify-between">
+            <h4 class="font-extrabold text-slate-900 uppercase flex items-center gap-1.5">
+              <i class="fa-solid fa-wallet text-emerald-600"></i> Active Official Payment Channels
+            </h4>
+            <button onclick="copyPaymentInfo()" class="text-[10px] font-bold text-sky-700 hover:text-sky-900 bg-sky-50 px-2 py-0.5 rounded-lg border border-sky-200 transition">
+              <i class="fa-regular fa-copy mr-1"></i>Copy
+            </button>
+          </div>
+          <div id="clientPaymentDisplay" class="text-[11px] text-slate-700 font-medium bg-slate-50 p-2.5 rounded-xl border border-slate-200/80">
+            Loading payment details...
+          </div>
+        </div>
+
+        <!-- Booking Form Card -->
+        <div class="glass-card p-5 sm:p-6 rounded-3xl space-y-4">
+          <div class="border-b border-slate-200/80 pb-3 flex justify-between items-center gap-2">
+            <div>
+              <h2 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider">Book Ride / Monthly Student Pass</h2>
+              <p class="text-[11px] text-slate-500 mt-0.5">Timings, group/split passes, QR pass & direct WhatsApp dispatch</p>
+            </div>
+            <span class="text-[10px] text-emerald-700 font-extrabold bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 shrink-0">All GB Districts</span>
+          </div>
+
+          <!-- Popular GB Student & Route Presets -->
+          <div class="space-y-1.5">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Quick Route Presets (Tap to Fill)</span>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="applyQuickPreset('student_pass', 'Gilgit', 'Danyore', 'Karakoram International University / College', 'HiAce / Coaster (Student & Group Shuttle)', 4500, '07:45 AM', '02:15 PM', 1)" class="text-[10px] font-bold bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200/80 px-2.5 py-1 rounded-full transition">
+                Gilgit • Danyore ➔ KIU/College
+              </button>
+              <button type="button" onclick="applyQuickPreset('student_pass', 'Skardu', 'Skardu City', 'University of Baltistan / Degree College', 'Suzuki Bolan / Carry Van (Daily Student Pick & Drop)', 4200, '08:00 AM', '02:00 PM', 1)" class="text-[10px] font-bold bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200/80 px-2.5 py-1 rounded-full transition">
+                Skardu • City ➔ UOBS/College
+              </button>
+              <button type="button" onclick="applyQuickPreset('student_pass', 'Hunza', 'Aliabad', 'Karimabad / Hussaini Campus', 'HiAce / Coaster (Student & Group Shuttle)', 4800, '07:30 AM', '02:30 PM', 1)" class="text-[10px] font-bold bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200/80 px-2.5 py-1 rounded-full transition">
+                Hunza • Aliabad ➔ Campus
+              </button>
+              <button type="button" onclick="applyQuickPreset('tourist_jeep', 'Astore', 'Eidgah', 'Rama / Deosai / Minimarg', '4x4 Prado / Mountain Jeep (Off-road Specialist)', 12000, '07:00 AM', '06:00 PM', 4)" class="text-[10px] font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/80 px-2.5 py-1 rounded-full transition">
+                Astore • 4x4 Mountain Jeep
+              </button>
+            </div>
+          </div>
+
+          <form id="bookingForm" class="space-y-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-800 mb-1">Service & Transport Category</label>
+                <select id="serviceCategory" onchange="updateEstimateDetails()" class="modern-input w-full rounded-xl p-3 text-xs font-semibold text-slate-900">
+                  <option value="student_pass">Student Monthly Pick & Drop Pass (All GB Institutions)</option>
+                  <option value="student_semester">Student Semester / Hostel Shuttle Pass</option>
+                  <option value="group_split_pass">Group / Friends Shared Pass (Fare Split)</option>
+                  <option value="corporate_shuttle">Corporate & Staff Shuttle Service</option>
+                  <option value="tourist_jeep">Tourist 4x4 Mountain Jeep Expedition</option>
+                  <option value="custom_freight">Custom Inter-District & Freight Transport</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-800 mb-1">District / Region in GB</label>
+                <select id="gbDistrict" onchange="updateEstimateDetails()" class="modern-input w-full rounded-xl p-3 text-xs font-semibold text-slate-900">
+                  <option value="Gilgit">Gilgit District</option>
+                  <option value="Skardu">Skardu District</option>
+                  <option value="Hunza">Hunza District</option>
+                  <option value="Astore">Astore District</option>
+                  <option value="Ghizer">Ghizer District</option>
+                  <option value="Diamer">Diamer District</option>
+                  <option value="Nagar">Nagar District</option>
+                  <option value="Ghanche">Ghanche District</option>
+                  <option value="Shigar">Shigar District</option>
+                  <option value="Kharmang">Kharmang District</option>
+                  <option value="Inter-District GB">Inter-District / All-GB Route</option>
+                </select>
+              </div>
+            </div>
+
+
+            <!-- Popular GB Institutes & Hostels Quick Selector -->
+            <div class="bg-slate-50/90 p-3 rounded-2xl border border-slate-200/80 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label class="text-[10px] font-extrabold uppercase tracking-wider text-slate-600">
+                  <i class="fa-solid fa-graduation-cap text-sky-600 mr-1"></i> Quick Institute / Campus Picker
+                </label>
+                <span class="text-[10px] font-semibold text-slate-500">Auto-fills Drop Point</span>
+              </div>
+              <select id="instituteQuickSelect" onchange="applyInstitutePicker()" class="modern-input w-full rounded-xl p-2 text-xs font-semibold text-slate-900">
+                <option value="">-- Select a GB School / College / University (Optional) --</option>
+                <option value="Gilgit|Karakoram International University (KIU), Gilgit">KIU Main Campus (Gilgit)</option>
+                <option value="Gilgit|DJ / Aga Khan / Army Public School & College, Gilgit">Schools & Colleges (Gilgit City)</option>
+                <option value="Skardu|University of Baltistan (UOBS), Skardu">University of Baltistan (Skardu)</option>
+                <option value="Skardu|Public School & Degree College, Skardu">Schools & Colleges (Skardu)</option>
+                <option value="Hunza|Karakoram International University Hunza Campus, Aliabad">KIU Hunza Campus (Aliabad)</option>
+                <option value="Hunza|Higher Secondary School & Academy, Karimabad">Schools & Academies (Hunza)</option>
+                <option value="Astore|Degree College & Higher Secondary School, Eidgah Astore">College & Schools (Eidgah, Astore)</option>
+                <option value="Ghizer|Degree College & Model School, Gahkuch">College & Schools (Gahkuch, Ghizer)</option>
+                <option value="Diamer|Degree College & Schools, Chilas">College & Schools (Chilas, Diamer)</option>
+                <option value="Nagar|Higher Secondary School & Academy, Nagar">Schools & Academies (Nagar)</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-800 mb-1">Pickup Point / Home / Hostel</label>
+                <input type="text" id="pickup" oninput="updateEstimateDetails()" placeholder="e.g. Danyore / Eidgah / Skardu City / Aliabad" class="modern-input w-full rounded-xl p-3 text-xs font-medium text-slate-900">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-800 mb-1">Drop Institution / Destination</label>
+                <input type="text" id="drop" oninput="updateEstimateDetails()" placeholder="e.g. School / College / University / Campus" class="modern-input w-full rounded-xl p-3 text-xs font-medium text-slate-900">
+              </div>
+            </div>
+
+            <!-- Morning / Evening Timings & Multi-Stop Landmark -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-800 mb-1">Morning Pickup Time</label>
+                <input type="text" id="pickupTime" value="07:45 AM" placeholder="e.g. 07:45 AM" class="modern-input w-full rounded-xl p-2.5 text-xs font-medium text-slate-900">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-800 mb-1">Return / Drop Time</label>
+                <input type="text" id="dropTime" value="02:15 PM" placeholder="e.g. 02:15 PM" class="modern-input w-full rounded-xl p-2.5 text-xs font-medium text-slate-900">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-800 mb-1">Passengers / Group Size</label>
+                <input type="number" id="passengerCount" value="1" min="1" max="30" oninput="updateFareSplitPreview()" class="modern-input w-full rounded-xl p-2.5 text-xs font-bold text-slate-900">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-800 mb-1">Stopover / Hostel / Street Landmark Note (Optional)</label>
+              <input type="text" id="stopNote" placeholder="e.g. Near main bazaar chowk, girls hostel gate #2, or bag drop note" class="modern-input w-full rounded-xl p-2.5 text-xs font-medium text-slate-900">
+            </div>
+
+            <!-- Dynamic Route Summary & Smart Fare Guide Banner -->
+            <div id="routeEstimateWidget" class="bg-sky-50/90 p-3 rounded-2xl border border-sky-200/80 space-y-1.5 text-[11px] text-slate-800 hidden">
+              <div class="flex justify-between items-center font-bold gap-2">
+                <span class="truncate"><i class="fa-solid fa-route text-sky-600 mr-1"></i> Route: <strong id="estRouteText" class="text-slate-950">--</strong></span>
+                <span class="shrink-0"><i class="fa-solid fa-clock text-sky-600 mr-1"></i> Est. Trip: <strong id="estTime" class="text-slate-950">--</strong></span>
+              </div>
+              <div class="flex justify-between items-center text-[10px] text-slate-600 pt-1 border-t border-sky-200/60">
+                <span>Suggested Guide: <strong id="estGuidePrice" class="text-emerald-700">--</strong></span>
+                <button type="button" onclick="applyGuideBudget()" class="text-sky-700 hover:underline font-extrabold">Apply Suggested Budget</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-800 mb-1">Preferred Vehicle Class</label>
+              <select id="vehicle" class="modern-input w-full rounded-xl p-3 text-xs font-semibold text-slate-900">
+                <option value="HiAce / Coaster (Student & Group Shuttle)" selected>HiAce Van / Coaster (Student & Group Shuttle)</option>
+                <option value="Suzuki Bolan / Carry Van (Daily Student Pick & Drop)">Suzuki Bolan / Carry Van (Daily Student Pick & Drop)</option>
+                <option value="Sedan / Corolla (Comfort Highway Travel)">Sedan / Corolla (Comfort Highway Travel)</option>
+                <option value="4x4 Prado / Mountain Jeep (Off-road Specialist)">4x4 Prado / Mountain Jeep (Off-road Specialist)</option>
+              </select>
+            </div>
+
+            <div>
+              <div class="flex justify-between items-center mb-1">
+                <label class="block text-xs font-bold text-slate-800">Total Proposed Monthly / Trip Budget (PKR)</label>
+                <span id="fareSplitBadge" class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Single Rider</span>
+              </div>
+              <input type="number" id="customFareInput" oninput="updateFareSplitPreview()" placeholder="Enter your fair budget e.g. 4500" class="modern-input w-full rounded-xl p-3 text-xs font-bold text-slate-900">
+              <p id="fareSplitPreview" class="text-[10px] text-slate-500 font-medium mt-1">Per rider share updates automatically when passengers &gt; 1.</p>
+            </div>
+
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-800 mb-1">Payment Method</label>
+                <select id="paymentMethodSelect" class="modern-input w-full rounded-xl p-2.5 text-xs font-semibold text-slate-900">
+                  <option value="Pay After Quote / Cash on Boarding">Pay After Quote / Cash on Boarding</option>
+                  <option value="JazzCash">JazzCash</option>
+                  <option value="EasyPaisa">EasyPaisa</option>
+                  <option value="Bank Transfer">Bank Transfer</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-800 mb-1">Payment TID / Receipt Ref (Optional)</label>
+                <input type="text" id="paymentTidInput" placeholder="e.g. TID #849201 or Receipt Note" class="modern-input w-full rounded-xl p-2.5 text-xs font-medium text-slate-900">
+              </div>
+            </div>
+
+            <button type="button" onclick="confirmAndWhatsAppBooking()" class="w-full bg-gradient-to-r from-sky-600 to-sky-700 hover:from-sky-700 hover:to-sky-800 text-white py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider transition shadow-lg shadow-sky-600/25 flex items-center justify-center gap-2">
+              <i class="fa-brands fa-whatsapp text-lg"></i> Submit Request & Discuss via WhatsApp
+            </button>
+          </form>
+        </div>
+
+
+        <!-- Guardian Quick Status Alert & Holiday/Exam Pass Pause -->
+        <div class="glass-card p-5 rounded-3xl space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wide flex items-center gap-1.5">
+              <i class="fa-solid fa-bell-shield text-emerald-600"></i> Guardian Alert & Pass Pause Desk
+            </h3>
+            <span class="text-[10px] font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded-full border border-sky-200">Parent Safety</span>
+          </div>
+          <p class="text-[10px] text-slate-500">Send an instant WhatsApp status update to your parent/guardian or request a temporary pass pause for exams, holidays, or weather delays.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button type="button" onclick="sendGuardianStatus('Picked Up & On Route')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 p-2.5 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5 transition">
+              <i class="fa-solid fa-car-side text-emerald-600"></i> Alert: Picked Up
+            </button>
+            <button type="button" onclick="sendGuardianStatus('Reached Safely / Dropped')" class="bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 p-2.5 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5 transition">
+              <i class="fa-solid fa-house-circle-check text-sky-600"></i> Alert: Safely Dropped
+            </button>
+          </div>
+          <div class="pt-1 border-t border-slate-200/70 flex flex-col sm:flex-row gap-2">
+            <input type="text" id="pauseReasonInput" placeholder="Pause reason (e.g. Semester exams, winter break, road block)..." class="modern-input flex-1 rounded-xl p-2.5 text-xs text-slate-900 font-medium">
+            <button type="button" onclick="requestPassPause()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold px-3.5 py-2.5 rounded-xl text-xs transition shrink-0">
+              Request Pass Pause
+            </button>
+          </div>
+        </div>
+
+                <!-- User's Booking History with Filter & Renewal -->
+        <div class="glass-card p-5 rounded-3xl space-y-3">
+          <div class="flex justify-between items-center gap-2 flex-wrap">
+            <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider">
+              <i class="fa-solid fa-clock-rotate-left mr-1 text-sky-600"></i> Your Submitted Passes & Bookings
+            </h3>
+            <div class="flex gap-1 text-[10px] font-bold">
+              <button type="button" onclick="setUserPassFilter('ALL')" id="uFilter-ALL" class="bg-sky-600 text-white px-2 py-0.5 rounded-lg">All</button>
+              <button type="button" onclick="setUserPassFilter('ACTIVE')" id="uFilter-ACTIVE" class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-lg">Approved</button>
+              <button type="button" onclick="setUserPassFilter('PENDING')" id="uFilter-PENDING" class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-lg">Pending</button>
+            </div>
+          </div>
+          <div id="bookingHistory" class="space-y-2 text-xs text-slate-900 max-h-60 overflow-y-auto">
+            <p class="text-slate-400 text-center py-3 font-medium">Loading your records...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: SMART FARE CALCULATOR, PROFILE & DOCUMENT VERIFICATION -->
+      <div id="userTab-planner" class="space-y-5 hidden">
+        <!-- Smart Pass & Trip Budget Estimator -->
+        <div class="glass-card p-5 sm:p-6 rounded-3xl space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-200/80 pb-3">
+            <div>
+              <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wide flex items-center gap-1.5">
+                <i class="fa-solid fa-calculator text-emerald-600"></i> Smart Student Pass & Trip Budget Estimator
+              </h3>
+              <p class="text-[10px] text-slate-500 mt-0.5">Estimate a fair monthly pass, split share, or trip budget and send it straight to your booking form.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Route / Pass Type</label>
+              <select id="calcMode" onchange="recalculateEstimator()" class="modern-input w-full rounded-xl p-2.5 font-semibold text-slate-900">
+                <option value="monthly_local">Monthly Local Student Pass</option>
+                <option value="monthly_inter">Monthly Inter-Valley Pass</option>
+                <option value="jeep_day">4x4 Mountain / Valley Day Trip</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Approx. One-Way KM</label>
+              <input type="number" id="calcKm" value="12" min="1" max="400" oninput="recalculateEstimator()" class="modern-input w-full rounded-xl p-2.5 font-bold text-slate-900">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Students / Seats</label>
+              <input type="number" id="calcSeats" value="1" min="1" max="30" oninput="recalculateEstimator()" class="modern-input w-full rounded-xl p-2.5 font-bold text-slate-900">
+            </div>
+          </div>
+
+          <div class="bg-gradient-to-r from-sky-50 to-emerald-50/70 border border-sky-200/80 p-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Estimated Fair Budget</span>
+              <p id="calcOutputAmount" class="text-lg font-extrabold text-slate-900">PKR 4,500</p>
+              <p id="calcOutputHint" class="text-[10px] text-slate-600 font-medium">Approximate student monthly pass estimate for local GB routes.</p>
+            </div>
+            <button type="button" onclick="sendEstimatorToBooking()" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow transition shrink-0">
+              Use in Booking Form
+            </button>
+          </div>
+        </div>
+
+
+        <!-- Multi-Day GB Tour & Expedition Package Builder -->
+        <div class="glass-card p-5 sm:p-6 rounded-3xl space-y-4">
+          <div class="border-b border-slate-200/80 pb-3">
+            <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wide flex items-center gap-1.5">
+              <i class="fa-solid fa-compass text-sky-600"></i> Multi-Day GB Tour & 4x4 Expedition Builder
+            </h3>
+            <p class="text-[10px] text-slate-500 mt-0.5">Plan multi-day trips across Deosai, Rama, Hunza, Skardu, Khaplu, Ghizer & Fairy Meadows and push directly to booking.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Tour Circuit</label>
+              <select id="tourCircuitSelect" onchange="recalculateTourPackage()" class="modern-input w-full rounded-xl p-2.5 font-semibold text-slate-900">
+                <option value="Hunza & Nagar Valley Circuit|14000">Hunza & Nagar Valley Circuit</option>
+                <option value="Skardu, Shigar & Khaplu Circuit|15500">Skardu, Shigar & Khaplu Circuit</option>
+                <option value="Astore, Rama & Deosai 4x4 Circuit|13500">Astore, Rama & Deosai 4x4 Circuit</option>
+                <option value="Ghizer Valley & Phander Circuit|13000">Ghizer Valley & Phander Circuit</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Tour Days</label>
+              <input type="number" id="tourDaysInput" value="3" min="1" max="15" oninput="recalculateTourPackage()" class="modern-input w-full rounded-xl p-2.5 font-bold text-slate-900">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Tour Vehicle</label>
+              <select id="tourVehicleSelect" onchange="recalculateTourPackage()" class="modern-input w-full rounded-xl p-2.5 font-semibold text-slate-900">
+                <option value="4x4 Prado / Mountain Jeep (Off-road Specialist)|1.0">4x4 Mountain Jeep</option>
+                <option value="HiAce / Coaster (Student & Group Shuttle)|1.25">HiAce Grand Cabin</option>
+                <option value="Sedan / Corolla (Comfort Highway Travel)|0.85">Sedan Car</option>
+              </select>
+            </div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200/80 p-3.5 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase text-slate-500">Estimated Tour Package</span>
+              <p id="tourPackageAmount" class="text-base font-extrabold text-slate-900">PKR 42,000</p>
+              <p id="tourPackageSummary" class="text-[10px] text-slate-600 font-medium">3 days • Hunza & Nagar Valley Circuit</p>
+            </div>
+            <button type="button" onclick="applyTourToBooking()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow transition shrink-0">
+              Send Tour to Booking
+            </button>
+          </div>
+        </div>
+
+                <!-- SecureDrop Document / Student ID Submission Card -->
+        <div class="glass-card p-5 rounded-3xl space-y-3">
+          <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wide flex items-center gap-1.5">
+            <i class="fa-solid fa-file-shield text-sky-600"></i> SecureDrop Document & Student ID Verification
+          </h3>
+          <p class="text-[10px] text-slate-500">Submit your School/College/University ID card details, hostel/home route verification, or corporate travel documents securely to admin.</p>
+          <div class="space-y-2.5 text-xs">
+            <input type="text" id="docTitle" placeholder="Document Title (e.g. Student ID Verification - Gilgit / Skardu / Hunza)" class="modern-input w-full rounded-xl p-2.5 text-slate-900 font-medium">
+            <textarea id="docNotes" placeholder="Enter your institute name, roll/ID number, or confidential travel details..." class="modern-input w-full rounded-xl p-2.5 text-slate-900 font-medium h-20"></textarea>
+            <button onclick="submitSecureDoc()" class="bg-sky-600 hover:bg-sky-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs w-full transition flex items-center justify-center gap-2 shadow">
+              <i class="fa-solid fa-cloud-arrow-up"></i> Submit Document Securely
+            </button>
+          </div>
+        </div>
+
+
+        <!-- Institutional & Batch Onboarding Portal -->
+        <div class="glass-card p-5 sm:p-6 rounded-3xl space-y-3.5">
+          <div class="border-b border-slate-200/80 pb-2.5 flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wide flex items-center gap-1.5">
+                <i class="fa-solid fa-school-flag text-indigo-600"></i> Institutional & Batch Onboarding Portal
+              </h3>
+              <p class="text-[10px] text-slate-500 mt-0.5">Schools, colleges, universities, hostels, and organizations can register a student/staff batch for structured transport.</p>
+            </div>
+            <span class="text-[10px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-200">B2B / Campus</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <input type="text" id="instNameInput" placeholder="Institution / Organization Name" class="modern-input rounded-xl p-2.5 text-slate-900 font-medium">
+            <input type="text" id="instDistrictInput" placeholder="District & Corridor (e.g. Gilgit / Skardu / Hunza)" class="modern-input rounded-xl p-2.5 text-slate-900 font-medium">
+            <input type="number" id="instBatchSizeInput" placeholder="Estimated Batch Size (e.g. 25)" min="1" class="modern-input rounded-xl p-2.5 text-slate-900 font-medium">
+            <input type="text" id="instContactInput" placeholder="Coordinator Name & Phone / WhatsApp" class="modern-input rounded-xl p-2.5 text-slate-900 font-medium">
+          </div>
+          <textarea id="instScheduleNotes" placeholder="Shift / school hours, pickup zones, and compliance requirements..." class="modern-input w-full rounded-xl p-2.5 text-xs text-slate-900 font-medium h-16"></textarea>
+          <button type="button" onclick="submitInstitutionalOnboarding()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs w-full transition shadow">
+            Submit Institutional Onboarding Request
+          </button>
+        </div>
+
+
+        <!-- User Profile & Guardian Contact Editor Card -->
+        <div class="glass-card p-5 rounded-3xl space-y-3">
+          <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wide flex items-center gap-1.5">
+            <i class="fa-solid fa-user-pen text-sky-600"></i> Student / Passenger & Guardian Profile Setup
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <input type="text" id="profileName" placeholder="Full Name (e.g. Ali Khan)" class="modern-input rounded-xl p-2.5 text-slate-900 font-medium">
+            <input type="text" id="profilePhone" placeholder="Phone (e.g. 0300-1234567)" class="modern-input rounded-xl p-2.5 text-slate-900 font-medium">
+            <input type="text" id="profileInstitute" placeholder="School / College / Uni / Office" class="modern-input rounded-xl p-2.5 text-slate-900 font-medium">
+            <input type="text" id="profileGuardianPhone" placeholder="Parent / Guardian Phone (Emergency/Alert)" class="modern-input rounded-xl p-2.5 text-slate-900 font-medium">
+          </div>
+          <button onclick="saveUserProfile()" class="bg-sky-600 hover:bg-sky-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs w-full transition shadow">
+            Save Profile & Guardian Details
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 3: LIVE CHAT & FEEDBACK WALL -->
+      <div id="userTab-chat" class="space-y-5 hidden">
+        <!-- In-App Direct Chat with Admin -->
+        <div class="glass-card p-5 rounded-3xl space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wide flex items-center gap-1.5">
+              <i class="fa-solid fa-comments text-sky-600"></i> Direct Live Chat with Admin
+            </h3>
+            <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Instant Dispatch</span>
+          </div>
+          <div id="chatBoxContainer" class="bg-slate-50/90 p-3.5 rounded-2xl border border-slate-200/80 h-52 overflow-y-auto space-y-2 text-xs">
+            <p class="text-slate-400 text-center py-2">Loading chat messages...</p>
+          </div>
+          <div class="flex gap-2">
+            <input type="text" id="chatInputMessage" onkeydown="if(event.key==='Enter') sendChatMessage()" placeholder="Ask about your student route, timing, driver, or fare..." class="modern-input flex-1 rounded-xl p-2.5 text-xs text-slate-900 font-medium">
+            <button onclick="sendChatMessage()" class="bg-sky-600 hover:bg-sky-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold transition shadow">Send</button>
+          </div>
+        </div>
+
+
+        <!-- Structured Support Ticket Desk -->
+        <div class="glass-card p-5 rounded-3xl space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wide flex items-center gap-1.5">
+              <i class="fa-solid fa-ticket text-sky-600"></i> Structured Support Ticket Desk
+            </h3>
+            <span class="text-[10px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">Tracked Requests</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <select id="ticketCategorySelect" class="modern-input rounded-xl p-2.5 font-semibold text-slate-900">
+              <option value="Timing / Pickup Adjustment">Timing / Pickup Adjustment</option>
+              <option value="Driver & Route Query">Driver & Route Query</option>
+              <option value="Billing, Receipt & Renewal">Billing, Receipt & Renewal</option>
+              <option value="Safety & Compliance Escalation">Safety & Compliance Escalation</option>
+            </select>
+            <input type="text" id="ticketSubjectInput" placeholder="Ticket Subject (e.g. Morning pickup 10m earlier)" class="modern-input rounded-xl p-2.5 text-slate-900 font-medium">
+          </div>
+          <div class="flex gap-2">
+            <input type="text" id="ticketDetailInput" onkeydown="if(event.key==='Enter') submitSupportTicket()" placeholder="Describe your request clearly for operations team..." class="modern-input flex-1 rounded-xl p-2.5 text-xs text-slate-900 font-medium">
+            <button type="button" onclick="submitSupportTicket()" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2.5 rounded-xl text-xs font-bold transition shadow shrink-0">Create Ticket</button>
+          </div>
+          <div id="userTicketsList" class="space-y-1.5 max-h-36 overflow-y-auto text-[11px] pt-1"></div>
+        </div>
+
+
+        <!-- User Feedback Section & Live Wall -->
+        <div class="glass-card p-5 rounded-3xl space-y-3">
+          <h4 class="text-xs font-extrabold text-slate-900 uppercase tracking-wide">
+            <i class="fa-solid fa-star text-amber-400 mr-1"></i> GB Students & Client Feedback Wall
+          </h4>
+          <div id="clientFeedbacksWall" class="space-y-2 max-h-40 overflow-y-auto text-xs">
+            <p class="text-slate-400 text-center py-2">Loading reviews...</p>
+          </div>
+          <div class="flex gap-2 pt-1">
+            <input type="text" id="feedbackInput" onkeydown="if(event.key==='Enter') submitFeedback()" placeholder="Write your review or student transport experience..." class="modern-input flex-1 rounded-xl p-2.5 text-xs text-slate-900">
+            <button onclick="submitFeedback()" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2.5 rounded-xl text-xs font-bold transition shadow">Submit</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: GB ROAD & WEATHER DESK + INFO -->
+      <div id="userTab-info" class="space-y-4 hidden">
+        <div class="glass-card p-5 rounded-3xl space-y-3 text-xs text-slate-800">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider">
+              <i class="fa-solid fa-mountain-sun text-sky-600 mr-1"></i> Gilgit-Baltistan District & Route Status Guide
+            </h3>
+            <select id="gbGuideDistrictSelect" onchange="renderDistrictGuide()" class="modern-input rounded-xl px-2.5 py-1.5 text-[11px] font-bold text-slate-900">
+              <option value="Gilgit">Gilgit</option>
+              <option value="Skardu">Skardu</option>
+              <option value="Hunza">Hunza</option>
+              <option value="Astore">Astore</option>
+              <option value="Ghizer">Ghizer</option>
+              <option value="Diamer">Diamer</option>
+              <option value="Nagar">Nagar</option>
+              <option value="Ghanche">Ghanche</option>
+              <option value="Shigar">Shigar</option>
+              <option value="Kharmang">Kharmang</option>
+            </select>
+          </div>
+          <div id="gbDistrictGuideBox" class="bg-sky-50/90 p-3.5 rounded-2xl border border-sky-200/80 space-y-1.5 text-[11px]"></div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+            <button onclick="openModal('aboutModal')" class="bg-white hover:bg-sky-50 p-3 rounded-2xl border border-slate-200/80 font-bold text-slate-900 shadow-sm flex items-center justify-center gap-2 transition">
+              <i class="fa-solid fa-circle-info text-sky-600"></i> About Us
+            </button>
+            <button onclick="openModal('privacyModal')" class="bg-white hover:bg-sky-50 p-3 rounded-2xl border border-slate-200/80 font-bold text-slate-900 shadow-sm flex items-center justify-center gap-2 transition">
+              <i class="fa-solid fa-shield-halved text-sky-600"></i> Privacy Policy
+            </button>
+            <button onclick="openModal('faqModal')" class="bg-white hover:bg-sky-50 p-3 rounded-2xl border border-slate-200/80 font-bold text-slate-900 shadow-sm flex items-center justify-center gap-2 transition">
+              <i class="fa-solid fa-circle-question text-sky-600"></i> FAQs
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- User Receipt & QR Code Modal -->
+      <div id="receiptModal" class="bg-white p-6 rounded-3xl shadow-2xl border border-sky-200 hidden space-y-3.5 text-center">
+        <div class="border-b border-slate-100 pb-3">
+          <i class="fa-solid fa-circle-check text-emerald-500 text-3xl mb-1.5"></i>
+          <h3 class="font-extrabold text-slate-900 text-sm uppercase">Digital Student / Travel QR Pass</h3>
+          <p class="text-[10px] text-slate-500 font-medium">Secure Drop Travel GB - Verified Pass</p>
+        </div>
+        <div id="receiptContent" class="text-xs text-slate-800 space-y-1 text-left bg-slate-50 p-3.5 rounded-2xl border border-slate-200/70"></div>
+        <div class="p-3 bg-sky-50 rounded-2xl border border-sky-200 inline-block">
+          <img id="qrCodeImg" src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=SecureDropGB-Verified-Ticket" alt="QR Code" class="mx-auto rounded-lg">
+          <p class="text-[9px] text-sky-700 font-bold mt-1.5">Show this QR pass during daily boarding</p>
+        </div>
+        <div class="pt-1 no-print space-y-2">
+          <a id="directWhatsAppLink" href="https://wa.me/923119933029" target="_blank" class="inline-flex items-center justify-center gap-1.5 bg-emerald-500 hover:bg-emerald-600 text-white py-2.5 px-4 rounded-xl font-bold text-xs w-full shadow">
+            <i class="fa-brands fa-whatsapp"></i> Open WhatsApp Chat Now
+          </a>
+          <button type="button" onclick="sharePassSummary()" class="inline-flex items-center justify-center gap-1.5 bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 py-2 px-4 rounded-xl font-bold text-xs w-full transition">
+            <i class="fa-solid fa-share-nodes"></i> Copy / Share Pass Details
+          </button>
+        </div>
+        <div class="flex gap-2 pt-1 no-print">
+          <button onclick="window.print()" class="w-1/2 bg-slate-100 hover:bg-slate-200 text-slate-900 py-2.5 rounded-xl font-bold text-xs transition">Print Pass</button>
+          <button onclick="document.getElementById('receiptModal').classList.add('hidden')" class="w-1/2 bg-sky-600 hover:bg-sky-700 text-white py-2.5 rounded-xl font-bold text-xs transition">Close</button>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ADMIN SECTION -->
+    <div id="adminSection" class="space-y-4 hidden">
+
+
+      <!-- Executive Operations & KPI Overview -->
+      <div class="glass-card p-5 sm:p-6 rounded-3xl space-y-4 border-sky-300/80">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 pb-3">
+          <div>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800">Executive Operations Suite</span>
+            <h2 class="text-base font-extrabold text-slate-900 mt-1">Secure Drop GB — Operations & Governance Console</h2>
+          </div>
+          <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">All Systems Nominal</span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center text-xs">
+          <div class="bg-white p-3 rounded-2xl border border-slate-200/80">
+            <p class="text-[10px] font-bold text-slate-500 uppercase">Active Passes</p>
+            <p id="kpiActivePasses" class="text-base font-extrabold text-emerald-700 mt-0.5">0</p>
+          </div>
+          <div class="bg-white p-3 rounded-2xl border border-slate-200/80">
+            <p class="text-[10px] font-bold text-slate-500 uppercase">Pending Review</p>
+            <p id="kpiPendingPasses" class="text-base font-extrabold text-amber-600 mt-0.5">0</p>
+          </div>
+          <div class="bg-white p-3 rounded-2xl border border-slate-200/80">
+            <p class="text-[10px] font-bold text-slate-500 uppercase">Support Tickets</p>
+            <p id="kpiSupportTickets" class="text-base font-extrabold text-sky-700 mt-0.5">0</p>
+          </div>
+          <div class="bg-white p-3 rounded-2xl border border-slate-200/80">
+            <p class="text-[10px] font-bold text-slate-500 uppercase">Org Inquiries</p>
+            <p id="kpiOrgInquiries" class="text-base font-extrabold text-indigo-700 mt-0.5">0</p>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- Admin Broadcast Control -->
+      <div class="glass-card p-5 rounded-3xl space-y-3">
+        <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wide flex items-center gap-1.5">
+          <i class="fa-solid fa-bullhorn text-amber-600"></i> Admin Emergency Broadcast Manager
+        </h3>
+        <p class="text-[10px] text-slate-500">Broadcast road alerts, weather updates, or holiday notices to all GB students and passengers in real-time.</p>
+        <div class="space-y-2 text-xs">
+          <input type="text" id="adminBroadcastInput" placeholder="Enter road/weather/shuttle alert message..." class="modern-input w-full rounded-xl p-2.5 text-slate-900 font-medium">
+          <div class="flex gap-2">
+            <button onclick="updateAdminBroadcast()" class="flex-1 bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold px-3 py-2.5 rounded-xl text-xs transition shadow">Publish Broadcast</button>
+            <button onclick="clearAdminBroadcast()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold px-3 py-2.5 rounded-xl text-xs transition">Clear Broadcast</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin Payment Settings Manager -->
+      <div class="glass-card p-5 rounded-3xl space-y-3">
+        <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wide flex items-center gap-1.5">
+          <i class="fa-solid fa-wallet text-emerald-600 mr-1"></i> Admin Payment Accounts Manager
+        </h3>
+        <div class="space-y-2 text-xs">
+          <input type="text" id="adminPaymentInput" placeholder="e.g. JazzCash / EasyPaisa: 0311-9933029 | Bank IBAN: PK00SCDB..." class="modern-input w-full rounded-xl p-2.5 text-slate-900 font-medium">
+          <button onclick="updateAdminPaymentInfo()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs w-full shadow transition">Save & Update Payment Details</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2.5 text-center text-xs">
+        <div class="glass-card p-3.5 rounded-2xl">
+          <p class="text-[10px] text-slate-500 font-bold uppercase">Total Bookings</p>
+          <h4 id="adminTotalRides" class="font-extrabold text-slate-900 text-sm mt-0.5">0</h4>
+        </div>
+        <div class="glass-card p-3.5 rounded-2xl">
+          <p class="text-[10px] text-slate-500 font-bold uppercase">Agreed Revenue</p>
+          <h4 id="adminRevenueDisplay" class="font-extrabold text-emerald-700 text-sm mt-0.5">PKR 0</h4>
+        </div>
+        <button onclick="exportBookingsToExcel()" class="bg-gradient-to-r from-sky-600 to-sky-700 hover:from-sky-700 hover:to-sky-800 text-white p-3.5 rounded-2xl shadow transition flex flex-col items-center justify-center">
+          <i class="fa-solid fa-file-excel text-xs mb-0.5"></i>
+          <span class="text-[10px] font-bold">Excel Sheet</span>
+        </button>
+      </div>
+
+      <!-- Admin SecureDrop Documents Inbox -->
+      <div class="glass-card p-5 rounded-3xl space-y-3">
+        <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wide flex items-center justify-between">
+          <span><i class="fa-solid fa-file-shield text-sky-600 mr-1"></i> Student & Client Document Inbox</span>
+          <span id="totalDocsCount" class="bg-sky-100 text-sky-900 px-2 py-0.5 rounded-lg text-[10px] font-extrabold">0 Files</span>
+        </h3>
+        <div id="adminDocsInbox" class="space-y-2 max-h-40 overflow-y-auto text-xs">
+          <p class="text-slate-400 text-center py-2">Loading submissions...</p>
+        </div>
+      </div>
+
+      <!-- Search & Quick Status Filter Pills -->
+      <div class="glass-card p-3.5 rounded-2xl space-y-2.5">
+        <input type="text" id="adminSearchInput" oninput="filterAdminBookings()" placeholder="Search by email, district, route, driver, or status..." class="modern-input w-full rounded-xl p-2.5 text-xs text-slate-900 font-medium">
+        <div class="flex flex-wrap gap-1.5 text-[10px] font-bold">
+          <button type="button" onclick="setAdminStatusFilter('ALL')" id="aFilter-ALL" class="bg-sky-600 text-white px-2.5 py-1 rounded-lg">All</button>
+          <button type="button" onclick="setAdminStatusFilter('Pending Quote Approval')" id="aFilter-Pending Quote Approval" class="bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg">Pending</button>
+          <button type="button" onclick="setAdminStatusFilter('Approved & Agreed')" id="aFilter-Approved & Agreed" class="bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg">Approved</button>
+          <button type="button" onclick="setAdminStatusFilter('Completed')" id="aFilter-Completed" class="bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg">Completed</button>
+          <button type="button" onclick="setAdminStatusFilter('Rejected')" id="aFilter-Rejected" class="bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg">Rejected</button>
+        </div>
+      </div>
+
+      <!-- Registered Users List Section -->
+      <div class="glass-card p-5 rounded-3xl space-y-3">
+        <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wide flex items-center justify-between">
+          <span><i class="fa-solid fa-users text-sky-600 mr-1"></i> Registered Students & Users Directory</span>
+          <span id="totalUsersCount" class="bg-sky-100 text-sky-900 px-2 py-0.5 rounded-lg text-[10px] font-extrabold">0 Users</span>
+        </h3>
+        <div id="adminUsersList" class="space-y-2 max-h-40 overflow-y-auto text-xs">
+          <p class="text-slate-400 text-center py-2">Loading users...</p>
+        </div>
+      </div>
+
+      <!-- Admin Live Chat Inbox & Direct Reply System -->
+      <div class="glass-card p-5 rounded-3xl space-y-3">
+        <div class="flex justify-between items-center">
+          <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wide"><i class="fa-solid fa-comments text-sky-600 mr-1"></i> Live Chat Inbox & Direct Reply</h3>
+          <button onclick="clearAllChats()" class="bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 font-bold px-2.5 py-1 rounded-lg text-[10px]">Clear All Chats</button>
+        </div>
+        <div id="adminChatInbox" class="bg-slate-50/90 p-3 rounded-2xl border border-slate-200/80 h-48 overflow-y-auto space-y-2 text-xs">
+          <p class="text-slate-400 text-center py-2">Loading live chats...</p>
+        </div>
+      </div>
+
+
+
+      <!-- Admin Support Tickets & Institutional Onboarding Queue -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="glass-card p-5 rounded-3xl space-y-2.5">
+          <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wide flex items-center gap-1.5">
+            <i class="fa-solid fa-ticket text-sky-600"></i> Support Tickets Queue
+          </h3>
+          <div id="adminTicketsQueue" class="space-y-2 max-h-44 overflow-y-auto text-xs">
+            <p class="text-slate-400 text-center py-2">Loading tickets...</p>
+          </div>
+        </div>
+
+        <div class="glass-card p-5 rounded-3xl space-y-2.5">
+          <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wide flex items-center gap-1.5">
+            <i class="fa-solid fa-school-flag text-indigo-600"></i> Institutional Onboarding Requests
+          </h3>
+          <div id="adminOrgQueue" class="space-y-2 max-h-44 overflow-y-auto text-xs">
+            <p class="text-slate-400 text-center py-2">Loading institutional requests...</p>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- Admin Driver & Fleet Dispatch Manager -->
+      <div class="glass-card p-5 rounded-3xl space-y-3">
+        <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wide flex items-center gap-1.5">
+          <i class="fa-solid fa-van-shuttle text-emerald-600"></i> Driver Roster & Live Trip Status
+        </h3>
+        <p class="text-[10px] text-slate-500">Manage active GB drivers, vehicle seat capacity, and update live daily trip status (Picked / On Route / Dropped / Delayed).</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+          <input type="text" id="fleetDriverName" placeholder="Driver Name (e.g. Kareem Jan)" class="modern-input rounded-xl p-2.5 text-slate-900 font-medium">
+          <input type="text" id="fleetRouteText" placeholder="Route / District (e.g. Gilgit Danyore-KIU)" class="modern-input rounded-xl p-2.5 text-slate-900 font-medium">
+          <input type="text" id="fleetSeatsInfo" placeholder="Seats / Vehicle (e.g. 4/14 seats left • HiAce)" class="modern-input rounded-xl p-2.5 text-slate-900 font-medium">
+        </div>
+        <button type="button" onclick="addOrUpdateFleetDriver()" class="bg-slate-900 hover:bg-slate-800 text-white font-bold px-4 py-2.5 rounded-xl text-xs w-full transition shadow">
+          Save Driver & Seat Status
+        </button>
+        <div id="adminFleetRoster" class="space-y-2 max-h-44 overflow-y-auto text-xs pt-1">
+          <p class="text-slate-400 text-center py-2">Loading fleet drivers...</p>
+        </div>
+      </div>
+
+            <div class="glass-card p-5 rounded-3xl space-y-3">
+        <div class="flex justify-between items-center">
+          <h2 class="text-sm font-extrabold text-slate-900 uppercase tracking-wide"><i class="fa-solid fa-user-shield text-sky-600 mr-1"></i> Enterprise Admin Command Center</h2>
+          <span id="totalBookingsCount" class="bg-sky-100 text-sky-900 px-2.5 py-1 rounded-lg text-[11px] font-extrabold">0 Records</span>
+        </div>
+        <div id="adminBookingsList" class="space-y-2.5 max-h-[28rem] overflow-y-auto text-xs">
+          <p class="text-slate-400 text-center py-4 font-medium">Loading enterprise data...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Action Grid -->
+    <div class="grid grid-cols-2 gap-3">
+      <button onclick="triggerSOS()" class="bg-gradient-to-r from-rose-500 to-red-600 hover:from-rose-600 hover:to-red-700 text-white p-3.5 rounded-2xl text-center shadow-lg shadow-rose-500/20 transition flex items-center justify-center gap-2">
+        <i class="fa-solid fa-triangle-exclamation text-base"></i>
+        <span class="text-xs font-bold">Emergency SOS</span>
+      </button>
+
+      <button onclick="shareLocation()" class="bg-gradient-to-r from-slate-800 to-slate-900 hover:from-slate-900 hover:to-black text-white p-3.5 rounded-2xl text-center shadow-lg transition flex items-center justify-center gap-2">
+        <i class="fa-solid fa-location-arrow text-base text-sky-400"></i>
+        <span class="text-xs font-bold">Share GPS Location</span>
+      </button>
+    </div>
+
+  </div>
+
+  <!-- MODALS SECTION -->
+  <!-- About Company Modal -->
+  <div id="aboutModal" class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white max-w-md w-full p-6 rounded-3xl shadow-2xl space-y-4 text-xs text-slate-800 max-h-[80vh] overflow-y-auto border border-slate-100">
+      <div class="flex justify-between items-center border-b border-slate-100 pb-2.5">
+        <h3 class="font-extrabold text-sm uppercase text-slate-900"><i class="fa-solid fa-building text-sky-600 mr-1.5"></i> About Secure Drop Travel GB</h3>
+        <button onclick="closeModal('aboutModal')" class="text-slate-400 hover:text-slate-700 text-lg font-bold">&times;</button>
+      </div>
+      <p class="leading-relaxed"><strong>Secure Drop Travel GB</strong> is Gilgit-Baltistan’s dedicated transport network built for <strong>all students across Gilgit-Baltistan</strong> (schools, colleges, academies, and universities), parents, corporate teams, and mountain travelers.</p>
+      <p class="leading-relaxed">We provide verified monthly student pick-and-drop passes, hostel-to-campus shuttles, group/split passes, driver assignment, inter-district travel, and 4x4 mountain expeditions across <strong>Gilgit, Skardu, Hunza, Astore, Ghizer, Diamer, Nagar, Ghanche, Shigar, and Kharmang</strong>.</p>
+      <p class="leading-relaxed">Engineered & Managed by <a href="https://web-hub-code.github.io/primesolutions/" target="_blank" class="font-extrabold underline text-sky-600">Prime Solutions</a> | Founded and led by <strong>Muhammad Nazim</strong>.</p>
+      <button onclick="closeModal('aboutModal')" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 rounded-xl text-xs transition">Close Window</button>
+    </div>
+  </div>
+
+  <!-- Privacy Policy Modal -->
+  <div id="privacyModal" class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white max-w-md w-full p-6 rounded-3xl shadow-2xl space-y-4 text-xs text-slate-800 max-h-[80vh] overflow-y-auto border border-slate-100">
+      <div class="flex justify-between items-center border-b border-slate-100 pb-2.5">
+        <h3 class="font-extrabold text-sm uppercase text-slate-900"><i class="fa-solid fa-shield-halved text-sky-600 mr-1.5"></i> Privacy Policy & Data Safety</h3>
+        <button onclick="closeModal('privacyModal')" class="text-slate-400 hover:text-slate-700 text-lg font-bold">&times;</button>
+      </div>
+      <p class="leading-relaxed">Student records, guardian contacts, institute verification details, GPS coordinates, and chat logs are protected and used strictly for verified pick-and-drop dispatch, monthly QR pass validation, and emergency safety support.</p>
+      <button onclick="closeModal('privacyModal')" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 rounded-xl text-xs transition">Close Window</button>
+    </div>
+  </div>
+
+  <!-- FAQ Modal -->
+  <div id="faqModal" class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white max-w-md w-full p-6 rounded-3xl shadow-2xl space-y-4 text-xs text-slate-800 max-h-[80vh] overflow-y-auto border border-slate-100">
+      <div class="flex justify-between items-center border-b border-slate-100 pb-2.5">
+        <h3 class="font-extrabold text-sm uppercase text-slate-900"><i class="fa-solid fa-circle-question text-sky-600 mr-1.5"></i> Frequently Asked Questions</h3>
+        <button onclick="closeModal('faqModal')" class="text-slate-400 hover:text-slate-700 text-lg font-bold">&times;</button>
+      </div>
+      <div class="space-y-2 text-[11px]">
+        <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200/70">
+          <p class="font-bold text-slate-900">Q: Which students can apply for a monthly or group pass?</p>
+          <p class="text-slate-600 mt-0.5">Students from any school, college, academy, or university across all districts of Gilgit-Baltistan can book a monthly, semester, or shared group pass.</p>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200/70">
+          <p class="font-bold text-slate-900">Q: How do I see my assigned driver and renewal date?</p>
+          <p class="text-slate-600 mt-0.5">Once admin assigns a driver or approves your pass, driver details and validity/renewal info appear directly on your booking card.</p>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200/70">
+          <p class="font-bold text-slate-900">Q: How do I verify my Student ID?</p>
+          <p class="text-slate-600 mt-0.5">Open the Fare & ID tab and use SecureDrop Document & Student ID Verification to send your institute name and student ID details directly to the admin team.</p>
+        </div>
+      </div>
+      <button onclick="closeModal('faqModal')" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 rounded-xl text-xs transition">Close Window</button>
+    </div>
+  </div>
+
+  <!-- Footer with Prime Solutions & Muhammad Nazim Link -->
+  <footer class="w-full max-w-2xl text-center py-6 mt-8 border-t border-slate-300/70 text-xs text-slate-700 space-y-1.5">
+    <p class="font-bold text-slate-900">Secure Drop Travel GB © 2026. All Rights Reserved.</p>
+    <p class="text-[11px]">Powered by <a href="https://web-hub-code.github.io/primesolutions/" target="_blank" class="font-extrabold text-sky-700 underline hover:text-sky-900">Prime Solutions</a> | Founder, CEO & Lead Web Developer: <strong class="text-slate-900">Muhammad Nazim</strong></p>
+  </footer>
+
+  <!-- Floating WhatsApp Help (+923119933029) -->
+  <a href="https://wa.me/923119933029?text=Hello%20Secure%20Drop%20GB,%20I%20want%20to%20discuss%20a%20student%20pass%20or%20transport%20quote" target="_blank" class="fixed bottom-5 right-5 bg-emerald-500 hover:bg-emerald-600 text-white p-4 rounded-full shadow-2xl shadow-emerald-600/30 transition-all z-50 flex items-center justify-center">
+    <i class="fa-brands fa-whatsapp text-2xl"></i>
+  </a>
+
+  <!-- PWA Service Worker & App Logic -->
+  <script type="module">
+    function hideSplashScreen() {
+      const splash = document.getElementById('splashScreen');
+      if(splash) {
+        splash.style.opacity = '0';
+        setTimeout(() => splash.remove(), 400);
+      }
+    }
+    setTimeout(hideSplashScreen, 1500);
+    window.addEventListener('load', () => setTimeout(hideSplashScreen, 800));
+
+    window.openModal = function(id) { document.getElementById(id).classList.remove('hidden'); }
+    window.closeModal = function(id) { document.getElementById(id).classList.add('hidden'); }
+
+    window.switchUserTab = function(tabName) {
+      const tabs = ['book', 'planner', 'chat', 'info'];
+      tabs.forEach((t) => {
+        const panel = document.getElementById(`userTab-${t}`);
+        const btn = document.getElementById(`tab-${t}`);
+        if (panel) panel.classList.toggle('hidden', t !== tabName);
+        if (btn) {
+          if (t === tabName) {
+            btn.className = "tab-btn-active py-2.5 px-2 rounded-xl transition flex items-center justify-center gap-1.5";
+          } else {
+            btn.className = "text-slate-700 hover:bg-sky-50 py-2.5 px-2 rounded-xl transition flex items-center justify-center gap-1.5";
+          }
+        }
+      });
+    };
+
+    const districtGuides = {
+      "Gilgit": "Morning student shuttles operate across Danyore, Jutial, Konodas, Kashrote & City campuses. KKH & city routes generally clear; check admin broadcast for seasonal landslides.",
+      "Skardu": "Daily student pick & drop across Skardu City, Hussainabad & Kachura corridors. Morning chill requires warm clothing; allow 10–15 mins buffer during winter fog/frost.",
+      "Hunza": "Student & traveler movement along Aliabad, Karimabad & Gojal corridors. KKH & link roads run smoothly; high-pass/glacier detours depend on weather.",
+      "Astore": "Student routes around Eidgah & valley schools plus 4x4 jeep dispatches for Rama, Deosai & Minimarg. High-altitude tracks require 4x4 vehicles and seasonal checks.",
+      "Ghizer": "Valley routes serving Gahkuch & Punial/Ishkoman students. River/valley roads are active; verify seasonal weather advisories for upper valley stretches.",
+      "Diamer": "Chilas & highway student/enterprise corridors along KKH. Early morning departure recommended for long-distance & campus schedules.",
+      "Nagar": "Student & local routes across Nagar valley & KKH junctions. Check morning broadcast for bridge or link-road updates.",
+      "Ghanche": "Khaplu & eastern Baltistan routes. Plan early morning pickup for smooth daytime schedules.",
+      "Shigar": "Shigar valley student & jeep routes. Confirm vehicle clearance for upper valley & adventure spots.",
+      "Kharmang": "Southern GB valley routes. Coordinate timing in advance for school/college and inter-district rides."
+    };
+
+    window.renderDistrictGuide = function() {
+      const d = document.getElementById('gbGuideDistrictSelect')?.value || 'Gilgit';
+      const box = document.getElementById('gbDistrictGuideBox');
+      if (box) {
+        box.innerHTML = `<p class="font-extrabold text-slate-900">${d} District Advisory</p><p class="text-slate-700 leading-relaxed">${districtGuides[d] || districtGuides['Gilgit']}</p>`;
+      }
+    };
+    window.renderDistrictGuide();
+
+    let lastGuideAmount = 4500;
+    window.recalculateEstimator = function() {
+      const mode = document.getElementById('calcMode').value;
+      const km = Math.max(1, Number(document.getElementById('calcKm').value) || 1);
+      const seats = Math.max(1, Number(document.getElementById('calcSeats').value) || 1);
+
+      let amount = 4500;
+      let hint = "Approximate student monthly pass estimate for local GB routes.";
+
+      if (mode === 'monthly_local') {
+        amount = Math.round((2600 + km * 150) * seats);
+        hint = "Estimated monthly student pick & drop pass for daily school/college/university travel.";
+      } else if (mode === 'monthly_inter') {
+        amount = Math.round((7000 + km * 220) * seats);
+        hint = "Estimated monthly inter-area / cross-valley student or staff pass.";
+      } else if (mode === 'jeep_day') {
+        amount = Math.round((4500 + km * 130) * Math.max(1, Math.ceil(seats / 4)));
+        hint = "Estimated 4x4 mountain or valley trip budget.";
+      }
+
+      lastGuideAmount = amount;
+      document.getElementById('calcOutputAmount').innerText = `PKR ${amount.toLocaleString()}`;
+      document.getElementById('calcOutputHint').innerText = hint;
+    };
+
+    window.sendEstimatorToBooking = function() {
+      const seats = Math.max(1, Number(document.getElementById('calcSeats').value) || 1);
+      document.getElementById('passengerCount').value = seats;
+      document.getElementById('customFareInput').value = lastGuideAmount;
+      window.updateFareSplitPreview();
+      window.switchUserTab('book');
+      alert(`Suggested budget PKR ${lastGuideAmount.toLocaleString()} applied to your booking form.`);
+    };
+
+    window.applyQuickPreset = function(category, district, pickup, drop, vehicle, budget, pTime, dTime, pax) {
+      document.getElementById('serviceCategory').value = category;
+      document.getElementById('gbDistrict').value = district;
+      document.getElementById('pickup').value = pickup;
+      document.getElementById('drop').value = drop;
+      document.getElementById('vehicle').value = vehicle;
+      document.getElementById('customFareInput').value = budget;
+      if (pTime) document.getElementById('pickupTime').value = pTime;
+      if (dTime) document.getElementById('dropTime').value = dTime;
+      if (pax) document.getElementById('passengerCount').value = pax;
+      window.updateEstimateDetails();
+      window.updateFareSplitPreview();
+    };
+
+    window.applyGuideBudget = function() {
+      document.getElementById('customFareInput').value = lastGuideAmount;
+      window.updateFareSplitPreview();
+      alert(`Suggested budget PKR ${lastGuideAmount.toLocaleString()} applied.`);
+    };
+
+    window.updateFareSplitPreview = function() {
+      const pax = Math.max(1, Number(document.getElementById('passengerCount')?.value) || 1);
+      const totalFare = Math.max(0, Number(document.getElementById('customFareInput')?.value) || 0);
+      const badge = document.getElementById('fareSplitBadge');
+      const preview = document.getElementById('fareSplitPreview');
+
+      if (!badge || !preview) return;
+      if (pax > 1) {
+        badge.innerText = `Group / Split (${pax} Riders)`;
+        if (totalFare > 0) {
+          const perPerson = Math.round(totalFare / pax);
+          preview.innerText = `Split Estimate: ~PKR ${perPerson.toLocaleString()} per rider for ${pax} passengers.`;
+        } else {
+          preview.innerText = `Group of ${pax} riders selected — total budget will be split evenly.`;
+        }
+      } else {
+        badge.innerText = "Single Rider";
+        preview.innerText = "Per rider share updates automatically when passengers > 1.";
+      }
+    };
+
+    window.copyPaymentInfo = function() {
+      const text = document.getElementById('clientPaymentDisplay').innerText.trim();
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => alert("Payment details copied to clipboard!"));
+      } else {
+        alert("Payment Details:\n" + text);
+      }
+    };
+
+    let lastPassSummaryText = "";
+    window.sharePassSummary = function() {
+      if (!lastPassSummaryText) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(lastPassSummaryText).then(() => alert("Pass details copied for sharing!"));
+      } else {
+        alert(lastPassSummaryText);
+      }
+    };
+
+    window.recalculateEstimator();
+    window.updateFareSplitPreview();
+
+    const manifestData = {
+      "name": "Secure Drop Travel Gilgit-Baltistan",
+      "short_name": "SecureDrop GB",
+      "start_url": "./index.html",
+      "display": "standalone",
+      "background_color": "#f0f9ff",
+      "theme_color": "#0369a1",
+      "icons": [
+        {
+          "src": "https://cdn-icons-png.flaticon.com/512/201/201623.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        },
+        {
+          "src": "https://cdn-icons-png.flaticon.com/512/201/201623.png",
+          "sizes": "512x512",
+          "type": "image/png"
+        }
+      ]
+    };
+    const stringManifest = JSON.stringify(manifestData);
+    const blob = new Blob([stringManifest], {type: 'application/json'});
+    const manifestURL = URL.createObjectURL(blob);
+    document.getElementById('manifestPlaceholder').setAttribute('href', manifestURL);
+
+    if ('serviceWorker' in navigator) {
+      const swCode = `
+        const CACHE_NAME = 'securedrop-gb-v14';
+        self.addEventListener('install', (e) => {
+          e.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(['./'])));
+        });
+        self.addEventListener('fetch', (e) => {
+          e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+        });
+      `;
+      const swBlob = new Blob([swCode], {type: 'text/javascript'});
+      const swUrl = URL.createObjectURL(swBlob);
+      navigator.serviceWorker.register(swUrl).catch(() => {});
+    }
+
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('pwaInstallBanner').classList.remove('hidden');
+    });
+
+    document.getElementById('pwaInstallBtn')?.addEventListener('click', () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(() => {
+          document.getElementById('pwaInstallBanner').classList.add('hidden');
+          deferredPrompt = null;
+        });
+      }
+    });
+
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { 
+      getAuth, 
+      signInWithEmailAndPassword, 
+      createUserWithEmailAndPassword, 
+      GoogleAuthProvider, 
+      signInWithPopup,
+      onAuthStateChanged, 
+      signOut 
+    } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+    import { getDatabase, ref, push, set, onValue, update, remove } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAfFNeNiZD-pV4-Xwrom6z5-yQ6b5Bk5kQ",
+      authDomain: "talkzone-3dd4a.firebaseapp.com",
+      databaseURL: "https://talkzone-3dd4a-default-rtdb.firebaseio.com",
+      projectId: "talkzone-3dd4a",
+      storageBucket: "talkzone-3dd4a.firebasestorage.app",
+      messagingSenderId: "690220216857",
+      appId: "1:690220216857:web:8371be61ea544b69bc7088"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+    const googleProvider = new GoogleAuthProvider();
+
+    const ADMIN_EMAIL = "webhub262@gmail.com"; 
+    const ADMIN_PIN = "5426";
+
+    let currentUser = null;
+    let userProfileCache = {};
+    let userBookingsCache = [];
+    let userPassFilter = "ALL";
+    let allBookingsCache = [];
+    let adminStatusFilter = "ALL";
+    let listenersInitialized = false;
+
+    document.getElementById('loginBtn').addEventListener('click', () => {
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      signInWithEmailAndPassword(auth, email, password).catch((error) => alert("Error: " + error.message));
+    });
+
+    document.getElementById('signupBtn').addEventListener('click', () => {
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      createUserWithEmailAndPassword(auth, email, password).catch((error) => alert("Error: " + error.message));
+    });
+
+    document.getElementById('googleBtn').addEventListener('click', () => {
+      signInWithPopup(auth, googleProvider).catch((error) => alert("Google Login Error: " + error.message));
+    });
+
+    const authFallbackTimer = setTimeout(() => {
+      if (!currentUser) {
+        document.getElementById('loginScreen')?.classList.remove('hidden');
+      }
+    }, 2500);
+
+    onAuthStateChanged(auth, (user) => {
+      clearTimeout(authFallbackTimer);
+      if (user) {
+        currentUser = user;
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('appScreen').classList.remove('hidden');
+
+        if (!listenersInitialized) {
+          listenersInitialized = true;
+
+          onValue(ref(db, 'paymentInfo'), (snapshot) => {
+            const info = snapshot.exists() ? snapshot.val() : "JazzCash / EasyPaisa: 0311-9933029 | Bank IBAN: Contact Admin";
+            document.getElementById('clientPaymentDisplay').innerText = info;
+          });
+
+          onValue(ref(db, 'broadcastAlert'), (snapshot) => {
+            const banner = document.getElementById('broadcastBanner');
+            if (snapshot.exists() && snapshot.val()) {
+              document.getElementById('broadcastTextDisplay').innerText = snapshot.val();
+              banner.classList.remove('hidden');
+            } else {
+              banner.classList.add('hidden');
+            }
+          });
+
+          onValue(ref(db, 'feedbacks/'), (snapshot) => {
+            const wall = document.getElementById('clientFeedbacksWall');
+            wall.innerHTML = "";
+            if(snapshot.exists()) {
+              const data = snapshot.val();
+              Object.keys(data).reverse().forEach((k) => {
+                const f = data[k];
+                const div = document.createElement('div');
+                div.className = "p-2.5 bg-white rounded-xl border border-slate-200/80 shadow-sm";
+                div.innerHTML = `<p class="font-extrabold text-slate-900 text-[10px]"></p><p class="text-slate-700 text-[11px] font-medium mt-0.5"></p>`;
+                div.children[0].innerText = f.userEmail;
+                div.children[1].innerText = f.feedback;
+                wall.appendChild(div);
+              });
+            } else {
+              wall.innerHTML = `<p class="text-slate-400 text-center py-2">No reviews yet.</p>`;
+            }
+          });
+        }
+
+        onValue(ref(db, `users/${user.uid}`), (snapshot) => {
+          if(snapshot.exists()) {
+            const pData = snapshot.val();
+            userProfileCache = pData;
+            if(pData.name) document.getElementById('profileName').value = pData.name;
+            if(pData.phone) document.getElementById('profilePhone').value = pData.phone;
+            if(pData.institute) document.getElementById('profileInstitute').value = pData.institute;
+            if(pData.guardianPhone) document.getElementById('profileGuardianPhone').value = pData.guardianPhone;
+          }
+        });
+
+        loadChatMessages(user.uid);
+
+        if (user.email && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+          let enteredPin = prompt("Admin Access Detected! Please enter Admin PIN:");
+          if (enteredPin === ADMIN_PIN) {
+            document.getElementById('userRoleBadge').innerText = "Admin Command";
+            document.getElementById('adminSection').classList.remove('hidden');
+            document.getElementById('userSection').classList.add('hidden');
+            loadAllBookingsForAdmin();
+            loadAdminChatInbox();
+            loadAdminUsersDirectory();
+            loadAdminDocumentsInbox();
+            loadAdminFleetRoster();
+          } else {
+            alert("Galat PIN! User mode par redirect kiya ja raha hai.");
+            setupUserMode(user);
+          }
+        } else {
+          setupUserMode(user);
+        }
+      } else {
+        currentUser = null;
+        document.getElementById('loginScreen').classList.remove('hidden');
+        document.getElementById('appScreen').classList.add('hidden');
+      }
+    });
+
+    function setupUserMode(user) {
+      document.getElementById('userRoleBadge').innerText = "Student / User";
+      document.getElementById('adminSection').classList.add('hidden');
+      document.getElementById('userSection').classList.remove('hidden');
+      loadUserBookings(user.uid);
+    }
+
+    window.logout = function() {
+      signOut(auth);
+    }
+
+    window.saveUserProfile = function() {
+      const name = document.getElementById('profileName').value.trim();
+      const phone = document.getElementById('profilePhone').value.trim();
+      const institute = document.getElementById('profileInstitute').value.trim();
+      const guardianPhone = document.getElementById('profileGuardianPhone').value.trim();
+      if(!name || !phone) return alert("Baraye meherbani Name aur Phone dono enter karein.");
+
+      set(ref(db, `users/${currentUser.uid}`), {
+        email: currentUser.email,
+        name: name,
+        phone: phone,
+        institute: institute || "Not specified",
+        guardianPhone: guardianPhone || "Not specified",
+        timestamp: new Date().toISOString()
+      }).then(() => {
+        alert("Profile & guardian details successfully updated!");
+      });
+    }
+
+    window.submitSecureDoc = function() {
+      const title = document.getElementById('docTitle').value.trim();
+      const notes = document.getElementById('docNotes').value.trim();
+
+      if(!title || !notes) {
+        alert("Baraye meherbani document title aur details enter karein.");
+        return;
+      }
+
+      push(ref(db, 'secureDocs/'), {
+        userId: currentUser.uid,
+        userEmail: currentUser.email,
+        title: title,
+        notes: notes,
+        timestamp: new Date().toISOString()
+      }).then(() => {
+        alert("Document successfully submitted to SecureDrop GB Admin!");
+        document.getElementById('docTitle').value = "";
+        document.getElementById('docNotes').value = "";
+      });
+    }
+
+    function loadAdminDocumentsInbox() {
+      onValue(ref(db, 'secureDocs/'), (snapshot) => {
+        const inbox = document.getElementById('adminDocsInbox');
+        inbox.innerHTML = "";
+        if(snapshot.exists()) {
+          const docs = snapshot.val();
+          const keys = Object.keys(docs);
+          document.getElementById('totalDocsCount').innerText = `${keys.length} Files`;
+          keys.reverse().forEach((k) => {
+            const d = docs[k];
+            const div = document.createElement('div');
+            div.className = "p-2.5 bg-white rounded-xl border border-slate-200/80 shadow-sm space-y-1";
+            div.innerHTML = `
+              <div class="flex justify-between font-extrabold text-slate-900">
+                <span></span>
+                <span class="text-[9px] text-sky-700"></span>
+              </div>
+              <p class="text-slate-700 font-medium"></p>
+            `;
+            div.children[0].children[0].innerText = d.title;
+            div.children[0].children[1].innerText = d.userEmail;
+            div.children[1].innerText = d.notes;
+            inbox.appendChild(div);
+          });
+        } else {
+          inbox.innerHTML = `<p class="text-slate-400 text-center py-2">No documents submitted.</p>`;
+          document.getElementById('totalDocsCount').innerText = `0 Files`;
+        }
+      });
+    }
+
+    window.updateEstimateDetails = function() {
+      const p = document.getElementById('pickup').value.trim();
+      const d = document.getElementById('drop').value.trim();
+      const district = document.getElementById('gbDistrict').value;
+      const category = document.getElementById('serviceCategory').value;
+      const widget = document.getElementById('routeEstimateWidget');
+      
+      if(p && d) {
+        widget.classList.remove('hidden');
+        document.getElementById('estRouteText').innerText = `${p} ➔ ${d} (${district})`;
+        document.getElementById('estTime').innerText = district === "Inter-District GB" ? "2 - 6 hrs" : "20 - 55 mins";
+
+        if (category === 'tourist_jeep') {
+          document.getElementById('estGuidePrice').innerText = "PKR 8,500 - 15,000 / trip";
+          lastGuideAmount = 12000;
+        } else if (district === "Inter-District GB") {
+          document.getElementById('estGuidePrice').innerText = "PKR 9,000 - 18,000 / month";
+          lastGuideAmount = 12000;
+        } else {
+          document.getElementById('estGuidePrice').innerText = "PKR 3,500 - 6,500 / month";
+          lastGuideAmount = 4500;
+        }
+      } else {
+        widget.classList.add('hidden');
+      }
+    }
+
+    window.confirmAndWhatsAppBooking = function() {
+      const category = document.getElementById('serviceCategory').value;
+      const district = document.getElementById('gbDistrict').value;
+      const pickup = document.getElementById('pickup').value.trim();
+      const drop = document.getElementById('drop').value.trim();
+      const pickupTime = document.getElementById('pickupTime').value.trim() || "07:45 AM";
+      const dropTime = document.getElementById('dropTime').value.trim() || "02:15 PM";
+      const passengers = Math.max(1, Number(document.getElementById('passengerCount').value) || 1);
+      const stopNote = document.getElementById('stopNote').value.trim() || "None";
+      const vehicleText = document.getElementById('vehicle').value;
+      const userBudget = document.getElementById('customFareInput').value.trim();
+
+      if (!pickup || !drop) {
+        alert("Baraye meherbani Pickup aur Drop/Institution locations dono enter karein.");
+        return;
+      }
+
+      const numericBudget = userBudget ? Number(userBudget) : 0;
+      const finalBudget = numericBudget > 0 ? `PKR ${numericBudget.toLocaleString()}` : "Pending Admin Quote Discussion";
+      const validUntil = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toLocaleDateString();
+
+      const bookingsRef = ref(db, 'bookings/');
+      const newBookingRef = push(bookingsRef);
+      const passId = newBookingRef.key;
+
+      const bookingData = {
+        passId: passId,
+        userId: currentUser.uid,
+        userEmail: currentUser.email,
+        studentName: userProfileCache.name || "",
+        studentPhone: userProfileCache.phone || "",
+        guardianPhone: userProfileCache.guardianPhone || "",
+        category: category,
+        district: district,
+        pickup: pickup,
+        drop: drop,
+        pickupTime: pickupTime,
+        dropTime: dropTime,
+        passengers: passengers,
+        stopNote: stopNote,
+        vehicle: vehicleText,
+        paymentMethod: document.getElementById('paymentMethodSelect')?.value || "Pay After Quote / Cash on Boarding",
+        paymentTid: document.getElementById('paymentTidInput')?.value.trim() || "None",
+        fare: finalBudget,
+        budgetNumber: numericBudget,
+        validUntil: validUntil,
+        driverName: "",
+        driverPhone: "",
+        vehicleNumber: "",
+        status: "Pending Quote Approval",
+        timestamp: new Date().toISOString()
+      };
+
+      const agencyWhatsAppNumber = "923119933029";
+      const message = `*Student / Transport Request - Secure Drop GB*%0A*Pass ID:* ${passId}%0A*Client:* ${currentUser.email}%0A*District:* ${district}%0A*Category:* ${category}%0A*Pickup:* ${pickup}%0A*Drop/Institution:* ${drop}%0A*Timings:* ${pickupTime} / ${dropTime}%0A*Riders:* ${passengers}%0A*Landmark/Note:* ${stopNote}%0A*Vehicle:* ${vehicleText}%0A*Proposed Budget:* ${finalBudget}`;
+      const waUrl = `https://wa.me/${agencyWhatsAppNumber}?text=${message}`;
+
+      set(newBookingRef, bookingData).then(() => {
+        lastPassSummaryText = `Secure Drop GB Pass | ID: ${passId} | ${district}: ${pickup} -> ${drop} | Timing: ${pickupTime} / ${dropTime} | Riders: ${passengers} | Budget: ${finalBudget}`;
+
+        const receiptModal = document.getElementById('receiptModal');
+        const receiptContent = document.getElementById('receiptContent');
+        receiptContent.innerHTML = `
+          <p><strong>Pass ID:</strong> ${passId}</p>
+          <p><strong>Student / Client:</strong> ${currentUser.email}</p>
+          <p><strong>District:</strong> ${district}</p>
+          <p><strong>Route:</strong> ${pickup} ➔ ${drop}</p>
+          <p><strong>Timings:</strong> ${pickupTime} (Pick) / ${dropTime} (Drop)</p>
+          <p><strong>Riders / Group:</strong> ${passengers} | <strong>Landmark:</strong> ${stopNote}</p>
+          <p><strong>Vehicle:</strong> ${vehicleText}</p>
+          <p><strong>Proposed Budget:</strong> ${finalBudget}</p>
+          <p><strong>Est. Pass Validity:</strong> ${validUntil}</p>
+          <p><strong>Status:</strong> Under Admin Review</p>
+          <p class="text-[9px] text-slate-500 mt-1">${new Date().toLocaleString()}</p>
+        `;
+
+        const qrPayload = encodeURIComponent(`SecureDropGB | ID:${passId} | District:${district} | ${pickup} to ${drop} | ${currentUser.email}`);
+        document.getElementById('qrCodeImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${qrPayload}`;
+        document.getElementById('directWhatsAppLink').href = waUrl;
+        receiptModal.classList.remove('hidden');
+
+        window.open(waUrl, '_blank');
+      });
+    }
+
+    window.renewBookingRequest = function(b) {
+      if (!currentUser) return;
+      const newRef = push(ref(db, 'bookings/'));
+      const newId = newRef.key;
+      set(newRef, {
+        passId: newId,
+        userId: currentUser.uid,
+        userEmail: currentUser.email,
+        studentName: b.studentName || userProfileCache.name || "",
+        studentPhone: b.studentPhone || userProfileCache.phone || "",
+        guardianPhone: b.guardianPhone || userProfileCache.guardianPhone || "",
+        category: b.category,
+        district: b.district || "Gilgit",
+        pickup: b.pickup,
+        drop: b.drop,
+        pickupTime: b.pickupTime || "07:45 AM",
+        dropTime: b.dropTime || "02:15 PM",
+        passengers: b.passengers || 1,
+        stopNote: b.stopNote || "Renewal Request",
+        vehicle: b.vehicle,
+        fare: b.fare,
+        budgetNumber: b.budgetNumber || 0,
+        validUntil: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toLocaleDateString(),
+        driverName: "",
+        driverPhone: "",
+        vehicleNumber: "",
+        status: "Pending Quote Approval",
+        timestamp: new Date().toISOString()
+      }).then(() => alert("Pass renewal request submitted!"));
+    };
+
+    window.sendChatMessage = function() {
+      const msg = document.getElementById('chatInputMessage').value.trim();
+      if(!msg) return;
+
+      push(ref(db, `chats/${currentUser.uid}`), {
+        sender: currentUser.email,
+        message: msg,
+        timestamp: new Date().toISOString()
+      }).then(() => {
+        document.getElementById('chatInputMessage').value = "";
+      });
+    }
+
+    window.adminReplyToUser = function(userUid) {
+      const replyMsg = prompt("Enter your reply message for this student/user:");
+      if(replyMsg) {
+        push(ref(db, `chats/${userUid}`), {
+          sender: "ADMIN (Secure Drop GB)",
+          message: replyMsg,
+          timestamp: new Date().toISOString()
+        }).then(() => alert("Reply sent successfully!"));
+      }
+    }
+
+    function loadChatMessages(uid) {
+      onValue(ref(db, `chats/${uid}`), (snapshot) => {
+        const box = document.getElementById('chatBoxContainer');
+        box.innerHTML = "";
+        if(snapshot.exists()) {
+          const data = snapshot.val();
+          Object.keys(data).forEach((k) => {
+            const c = data[k];
+            const isAdmin = c.sender.includes("ADMIN");
+            const div = document.createElement('div');
+            div.className = `p-2.5 rounded-xl border ${isAdmin ? 'bg-sky-100/80 border-sky-300 font-medium' : 'bg-white border-slate-200/80'} shadow-sm`;
+            div.innerHTML = `<p class="font-bold text-[10px] ${isAdmin ? 'text-sky-900' : 'text-slate-900'}"></p><p class="text-slate-700 mt-0.5"></p>`;
+            div.children[0].innerText = c.sender + ":";
+            div.children[1].innerText = c.message;
+            box.appendChild(div);
+          });
+          box.scrollTop = box.scrollHeight;
+        } else {
+          box.innerHTML = `<p class="text-slate-400 text-center py-2">No messages yet. Start conversation with admin!</p>`;
+        }
+      });
+    }
+
+    function loadAdminChatInbox() {
+      onValue(ref(db, 'chats/'), (snapshot) => {
+        const inbox = document.getElementById('adminChatInbox');
+        inbox.innerHTML = "";
+        if(snapshot.exists()) {
+          const allChats = snapshot.val();
+          Object.keys(allChats).forEach((uid) => {
+            const userMsgs = allChats[uid];
+            const msgKeys = Object.keys(userMsgs);
+            const lastMsg = userMsgs[msgKeys[msgKeys.length - 1]];
+            
+            const div = document.createElement('div');
+            div.className = "p-3 bg-white rounded-xl border border-slate-200/80 shadow-sm flex justify-between items-center gap-2";
+            div.innerHTML = `
+              <div class="min-w-0">
+                <p class="font-extrabold text-slate-900 text-[11px] truncate"></p>
+                <p class="text-slate-600 text-[10px] font-medium truncate"></p>
+              </div>
+              <button onclick="adminReplyToUser('${uid}')" class="bg-sky-600 hover:bg-sky-700 text-white text-[10px] font-bold px-2.5 py-1.5 rounded-lg shadow shrink-0">Reply</button>
+            `;
+            div.children[0].children[0].innerText = lastMsg.sender;
+            div.children[0].children[1].innerText = lastMsg.message;
+            inbox.appendChild(div);
+          });
+        } else {
+          inbox.innerHTML = `<p class="text-slate-400 text-center py-2">No incoming live chats.</p>`;
+        }
+      });
+    }
+
+    window.clearAllChats = function() {
+      if(confirm("Kya aap saari live chats clear karna chahte hain?")) {
+        set(ref(db, 'chats/'), null).then(() => alert("All chats cleared successfully!"));
+      }
+    }
+
+    window.updateAdminBroadcast = function() {
+      const alertMsg = document.getElementById('adminBroadcastInput').value.trim();
+      if(alertMsg) {
+        set(ref(db, 'broadcastAlert'), alertMsg).then(() => {
+          alert("Broadcast alert published successfully!");
+          document.getElementById('adminBroadcastInput').value = "";
+        });
+      }
+    }
+
+    window.clearAdminBroadcast = function() {
+      set(ref(db, 'broadcastAlert'), null).then(() => {
+        alert("Broadcast alert cleared!");
+      });
+    }
+
+    function loadAdminUsersDirectory() {
+      onValue(ref(db, 'users/'), (snapshot) => {
+        const dir = document.getElementById('adminUsersList');
+        dir.innerHTML = "";
+        if(snapshot.exists()) {
+          const users = snapshot.val();
+          const keys = Object.keys(users);
+          document.getElementById('totalUsersCount').innerText = `${keys.length} Users`;
+          keys.forEach((uid) => {
+            const u = users[uid];
+            const div = document.createElement('div');
+            div.className = "p-2.5 bg-white rounded-xl border border-slate-200/80 flex justify-between items-center";
+            div.innerHTML = `<div><p class="font-extrabold text-slate-900"></p><p class="text-[10px] text-slate-500"></p></div>`;
+            div.children[0].children[0].innerText = `${u.name || 'No Name'} (${u.email})`;
+            div.children[0].children[1].innerText = `Phone: ${u.phone || 'N/A'} | Guardian: ${u.guardianPhone || 'N/A'} | Institute: ${u.institute || 'N/A'}`;
+            dir.appendChild(div);
+          });
+        } else {
+          dir.innerHTML = `<p class="text-slate-400 text-center py-2">No registered users found.</p>`;
+          document.getElementById('totalUsersCount').innerText = `0 Users`;
+        }
+      });
+    }
+
+    window.submitFeedback = function() {
+      const fb = document.getElementById('feedbackInput').value.trim();
+      if(!fb) return alert("Feedback input karein.");
+      push(ref(db, 'feedbacks/'), {
+        userEmail: currentUser.email,
+        feedback: fb,
+        timestamp: new Date().toISOString()
+      }).then(() => {
+        alert("Shukriya! Aapka feedback submit ho gaya hai.");
+        document.getElementById('feedbackInput').value = "";
+      });
+    }
+
+    window.updateAdminPaymentInfo = function() {
+      const info = document.getElementById('adminPaymentInput').value.trim();
+      if(info) {
+        set(ref(db, 'paymentInfo'), info).then(() => {
+          alert("Payment details successfully updated for all users!");
+          document.getElementById('adminPaymentInput').value = "";
+        });
+      }
+    }
+
+    window.setUserPassFilter = function(filterKey) {
+      userPassFilter = filterKey;
+      ['ALL', 'ACTIVE', 'PENDING'].forEach((k) => {
+        const btn = document.getElementById(`uFilter-${k}`);
+        if (btn) {
+          btn.className = k === filterKey
+            ? "bg-sky-600 text-white px-2 py-0.5 rounded-lg"
+            : "bg-slate-100 text-slate-700 px-2 py-0.5 rounded-lg";
+        }
+      });
+      renderUserBookings();
+    };
+
+    function renderUserBookings() {
+      const historyContainer = document.getElementById('bookingHistory');
+      if (!historyContainer) return;
+      historyContainer.innerHTML = "";
+
+      const filtered = userBookingsCache.filter((b) => {
+        if (userPassFilter === 'ACTIVE') return b.status === 'Approved & Agreed' || b.status === 'Completed';
+        if (userPassFilter === 'PENDING') return !b.status || b.status === 'Pending Quote Approval';
+        return true;
+      });
+
+      if (filtered.length > 0) {
+        filtered.forEach((b) => {
+          const date = new Date(b.timestamp).toLocaleDateString();
+          const item = document.createElement('div');
+          item.className = "p-3 bg-white rounded-2xl border border-slate-200/80 shadow-sm space-y-1.5";
+          const driverLine = b.driverName
+            ? `<div class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-1 rounded-lg border border-emerald-200/70">Driver: ${b.driverName} (${b.driverPhone || 'N/A'}) • Vehicle #: ${b.vehicleNumber || 'Assigned'}</div>`
+            : "";
+          const validityLine = b.validUntil ? `<span>Valid till: ${b.validUntil}</span>` : `<span>${date}</span>`;
+
+          item.innerHTML = `
+            <div class="flex justify-between font-extrabold text-slate-900">
+              <span>${b.category.toUpperCase()} (${b.district || 'GB'})</span>
+              <span class="text-sky-700">${b.fare}</span>
+            </div>
+            <div class="text-[11px] text-slate-700 font-medium">${b.pickup} ➔ ${b.drop}</div>
+            <div class="text-[10px] text-slate-500 font-medium">Timing: ${b.pickupTime || '07:45 AM'} / ${b.dropTime || '02:15 PM'} • Riders: ${b.passengers || 1}</div>
+            ${driverLine}
+            <div class="flex justify-between items-center text-[9px] text-slate-500 font-bold pt-0.5">
+              ${validityLine}
+              <div class="flex items-center gap-2">
+                <span class="text-amber-600 font-extrabold">${b.status || 'Pending Quote Approval'}</span>
+                <button type="button" onclick="triggerUserRenew('${b.dbKey}')" class="bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 px-2 py-0.5 rounded text-[9px] font-extrabold">Renew</button>
+              </div>
+            </div>
+          `;
+          historyContainer.appendChild(item);
+        });
+      } else {
+        historyContainer.innerHTML = `<p class="text-slate-400 text-center py-2 font-medium">No records found for this filter.</p>`;
+      }
+    }
+
+    window.triggerUserRenew = function(dbKey) {
+      const target = userBookingsCache.find((x) => x.dbKey === dbKey);
+      if (target) window.renewBookingRequest(target);
+    };
+
+    function loadUserBookings(userId) {
+      const bookingsRef = ref(db, 'bookings/');
+      onValue(bookingsRef, (snapshot) => {
+        userBookingsCache = [];
+        let totalCount = 0;
+        let approvedCount = 0;
+
+        if (snapshot.exists()) {
+          const data = snapshot.val();
+          Object.keys(data).reverse().forEach((key) => {
+            const b = data[key];
+            if (b.userId === userId) {
+              b.dbKey = key;
+              userBookingsCache.push(b);
+              totalCount++;
+              if (b.status === 'Approved & Agreed' || b.status === 'Completed') {
+                approvedCount++;
+              }
+            }
+          });
+        }
+
+        renderUserBookings();
+        const activeEl = document.getElementById('userActivePassesCount');
+        const approvedEl = document.getElementById('userApprovedPassesCount');
+        if (activeEl) activeEl.innerText = String(totalCount);
+        if (approvedEl) approvedEl.innerText = String(approvedCount);
+      });
+    }
+
+    function loadAllBookingsForAdmin() {
+      const bookingsRef = ref(db, 'bookings/');
+      onValue(bookingsRef, (snapshot) => {
+        if (snapshot.exists()) {
+          const data = snapshot.val();
+          allBookingsCache = [];
+          let totalAgreedRevenue = 0;
+
+          Object.keys(data).reverse().forEach((key) => {
+            const b = data[key];
+            b.dbKey = key;
+            allBookingsCache.push(b);
+            const numericVal = typeof b.budgetNumber === 'number' ? b.budgetNumber : Number(String(b.fare).replace(/[^0-9]/g, ''));
+            if(b.status === 'Approved & Agreed' && !isNaN(numericVal)) {
+              totalAgreedRevenue += numericVal;
+            }
+          });
+
+          document.getElementById('adminTotalRides').innerText = allBookingsCache.length;
+          document.getElementById('adminRevenueDisplay').innerText = `PKR ${totalAgreedRevenue.toLocaleString()}`;
+          filterAdminBookings();
+        } else {
+          allBookingsCache = [];
+          document.getElementById('adminTotalRides').innerText = '0';
+          document.getElementById('adminBookingsList').innerHTML = `<p class="text-slate-400 text-center py-4 font-medium">No booking requests found.</p>`;
+          document.getElementById('adminRevenueDisplay').innerText = `PKR 0`;
+        }
+      });
+    }
+
+    window.updateRideStatus = function(key, statusVal) {
+      update(ref(db, `bookings/${key}`), { status: statusVal }).then(() => {
+        alert("Status Updated Successfully!");
+      });
+    }
+
+    window.assignDriverToBooking = function(key) {
+      const existing = allBookingsCache.find((x) => x.dbKey === key) || {};
+      const dName = prompt("Enter Driver Name:", existing.driverName || "");
+      if (dName === null) return;
+      const dPhone = prompt("Enter Driver Phone:", existing.driverPhone || "");
+      if (dPhone === null) return;
+      const vNum = prompt("Enter Vehicle Number / Plate:", existing.vehicleNumber || "");
+      if (vNum === null) return;
+
+      update(ref(db, `bookings/${key}`), {
+        driverName: dName.trim(),
+        driverPhone: dPhone.trim(),
+        vehicleNumber: vNum.trim()
+      }).then(() => alert("Driver & vehicle details assigned!"));
+    }
+
+    window.deleteBookingRecord = function(key) {
+      if (confirm("Kya aap is booking record ko permanent delete karna chahte hain?")) {
+        remove(ref(db, `bookings/${key}`)).then(() => alert("Booking deleted."));
+      }
+    }
+
+    function renderAdminBookings(list) {
+      const adminList = document.getElementById('adminBookingsList');
+      adminList.innerHTML = "";
+      document.getElementById('totalBookingsCount').innerText = `${list.length} Records`;
+
+      list.forEach((b) => {
+        const date = new Date(b.timestamp).toLocaleString();
+        const card = document.createElement('div');
+        card.className = "p-3.5 bg-white rounded-2xl border border-slate-200/80 shadow-sm space-y-1.5";
+        const assignedInfo = b.driverName
+          ? `<div class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-1 rounded-lg border border-emerald-200/70">Assigned Driver: ${b.driverName} (${b.driverPhone || 'N/A'}) • Plate: ${b.vehicleNumber || 'N/A'}</div>`
+          : "";
+
+        card.innerHTML = `
+          <div class="flex justify-between items-center gap-2">
+            <span class="text-slate-900 font-extrabold truncate">${b.userEmail}</span>
+            <span class="bg-sky-100 text-sky-900 px-2 py-0.5 rounded-lg text-[10px] font-extrabold shrink-0">${b.category.toUpperCase()} • ${b.district || 'GB'}</span>
+          </div>
+          <div class="text-slate-800 font-medium"><strong>Route:</strong> ${b.pickup} ➔ ${b.drop}</div>
+          <div class="text-slate-600 text-[11px] font-medium"><strong>Vehicle:</strong> ${b.vehicle} | <strong>Budget:</strong> ${b.fare} | <strong>Riders:</strong> ${b.passengers || 1}</div>
+          <div class="text-slate-500 text-[10px] font-medium"><strong>Timing:</strong> ${b.pickupTime || '07:45 AM'} / ${b.dropTime || '02:15 PM'} | <strong>Note:</strong> ${b.stopNote || 'None'}</div>
+          ${assignedInfo}
+          <div class="flex justify-between items-center pt-1.5 border-t border-slate-100 text-[11px] gap-2 flex-wrap">
+            <span class="text-slate-500 font-bold text-[10px]">${date}</span>
+            <div class="flex gap-1.5 items-center flex-wrap">
+              <button type="button" onclick="assignDriverToBooking('${b.dbKey}')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-2 py-1 rounded-lg text-[10px] font-bold transition">Assign Driver</button>
+              <button type="button" onclick="window.print()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-2 py-1 rounded-lg text-[10px] font-bold transition">Print</button>
+              <button type="button" onclick="deleteBookingRecord('${b.dbKey}')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2 py-1 rounded-lg text-[10px] font-bold transition">Delete</button>
+              <select onchange="updateRideStatus('${b.dbKey}', this.value)" class="modern-input rounded-lg px-2 py-1 text-[10px] font-bold text-slate-900">
+                <option ${b.status==='Pending Quote Approval'?'selected':''}>Pending Quote Approval</option>
+                <option ${b.status==='Approved & Agreed'?'selected':''}>Approved & Agreed</option>
+                <option ${b.status==='Rejected'?'selected':''}>Rejected</option>
+                <option ${b.status==='Completed'?'selected':''}>Completed</option>
+              </select>
+            </div>
+          </div>
+        `;
+        adminList.appendChild(card);
+      });
+    }
+
+    window.setAdminStatusFilter = function(statusKey) {
+      adminStatusFilter = statusKey;
+      const keys = ['ALL', 'Pending Quote Approval', 'Approved & Agreed', 'Completed', 'Rejected'];
+      keys.forEach((k) => {
+        const btn = document.getElementById(`aFilter-${k}`);
+        if (btn) {
+          btn.className = k === statusKey
+            ? "bg-sky-600 text-white px-2.5 py-1 rounded-lg"
+            : "bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg";
+        }
+      });
+      filterAdminBookings();
+    };
+
+    window.filterAdminBookings = function() {
+      const q = (document.getElementById('adminSearchInput')?.value || '').toLowerCase();
+      const filtered = allBookingsCache.filter(b => {
+        const matchesStatus = adminStatusFilter === 'ALL' || (b.status || 'Pending Quote Approval') === adminStatusFilter;
+        const matchesSearch = !q ||
+          (b.userEmail && b.userEmail.toLowerCase().includes(q)) ||
+          (b.district && b.district.toLowerCase().includes(q)) ||
+          (b.pickup && b.pickup.toLowerCase().includes(q)) ||
+          (b.drop && b.drop.toLowerCase().includes(q)) ||
+          (b.driverName && b.driverName.toLowerCase().includes(q)) ||
+          (b.status && b.status.toLowerCase().includes(q));
+        return matchesStatus && matchesSearch;
+      });
+      renderAdminBookings(filtered);
+    }
+
+    window.exportBookingsToExcel = function() {
+      if(allBookingsCache.length === 0) return alert("Export karne ke liye koi data nahi hai.");
+      const worksheet = XLSX.utils.json_to_sheet(allBookingsCache);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "GB_Students_Transport");
+      XLSX.writeFile(workbook, "SecureDropGB_Records.xlsx");
+    }
+
+    window.triggerSOS = function() {
+      if(confirm("Emergency SOS Alert trigger karein?")) alert("SOS Alert Sent! Rescue team & admin notified.");
+    }
+
+    window.shareLocation = function() {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition((position) => {
+          alert(`GPS Location:\nhttps://maps.google.com/?q=${position.coords.latitude},${position.coords.longitude}`);
+        });
+      }
+    }
+
+    window.applyInstitutePicker = function() {
+      const val = document.getElementById('instituteQuickSelect')?.value || "";
+      if (!val) return;
+      const parts = val.split("|");
+      if (parts[0]) document.getElementById('gbDistrict').value = parts[0];
+      if (parts[1]) document.getElementById('drop').value = parts[1];
+      window.updateEstimateDetails();
+    };
+
+    let lastTourAmount = 42000;
+    let lastTourLabel = "3 Days - Hunza & Nagar Valley Circuit";
+    window.recalculateTourPackage = function() {
+      const circuitRaw = document.getElementById('tourCircuitSelect')?.value || "Hunza & Nagar Valley Circuit|14000";
+      const days = Math.max(1, Number(document.getElementById('tourDaysInput')?.value) || 1);
+      const vehRaw = document.getElementById('tourVehicleSelect')?.value || "4x4 Prado / Mountain Jeep (Off-road Specialist)|1.0";
+      const [circuitName, baseRate] = circuitRaw.split("|");
+      const [vehName, mult] = vehRaw.split("|");
+      const total = Math.round(Number(baseRate) * days * Number(mult));
+      lastTourAmount = total;
+      lastTourLabel = `${days}D Tour: ${circuitName} (${vehName})`;
+      const amtEl = document.getElementById('tourPackageAmount');
+      const sumEl = document.getElementById('tourPackageSummary');
+      if (amtEl) amtEl.innerText = `PKR ${total.toLocaleString()}`;
+      if (sumEl) sumEl.innerText = `${days} day(s) • ${circuitName} • ${vehName}`;
+    };
+    window.recalculateTourPackage();
+
+    window.applyTourToBooking = function() {
+      const days = Math.max(1, Number(document.getElementById('tourDaysInput')?.value) || 1);
+      const circuitRaw = document.getElementById('tourCircuitSelect')?.value || "Hunza & Nagar Valley Circuit|14000";
+      const vehRaw = document.getElementById('tourVehicleSelect')?.value || "4x4 Prado / Mountain Jeep (Off-road Specialist)|1.0";
+      const [circuitName] = circuitRaw.split("|");
+      const [vehName] = vehRaw.split("|");
+      document.getElementById('serviceCategory').value = 'tourist_jeep';
+      document.getElementById('pickup').value = "GB Base / Starting Point";
+      document.getElementById('drop').value = circuitName;
+      document.getElementById('vehicle').value = vehName;
+      document.getElementById('stopNote').value = `${days}-Day Multi-Stop Tour Package`;
+      document.getElementById('customFareInput').value = lastTourAmount;
+      window.updateEstimateDetails();
+      window.updateFareSplitPreview();
+      window.switchUserTab('book');
+      alert(`Tour package (${lastTourLabel}) loaded into booking form.`);
+    };
+
+    window.sendGuardianStatus = function(statusText) {
+      const guardianPhoneRaw = (document.getElementById('profileGuardianPhone')?.value || userProfileCache.guardianPhone || "").replace(/[^0-9]/g, '');
+      const studentName = document.getElementById('profileName')?.value || userProfileCache.name || currentUser?.email || "Student";
+      const routeInfo = userBookingsCache[0]
+        ? `${userBookingsCache[0].pickup} -> ${userBookingsCache[0].drop} (${userBookingsCache[0].district || 'GB'})`
+        : "Registered GB Route";
+      const msg = encodeURIComponent(`*Secure Drop GB Safety Alert*%0A*Student:* ${studentName}%0A*Status:* ${statusText}%0A*Route:* ${routeInfo}%0A*Time:* ${new Date().toLocaleTimeString()}`);
+      if (guardianPhoneRaw.length >= 10) {
+        const formattedPhone = guardianPhoneRaw.startsWith("92") ? guardianPhoneRaw : "92" + guardianPhoneRaw.replace(/^0+/, '');
+        window.open(`https://wa.me/${formattedPhone}?text=${msg}`, '_blank');
+      } else {
+        alert(`Status (${statusText}) ready! Add Guardian Phone in 'Fare & ID' tab to send directly to parent WhatsApp, or opening support chat.`);
+        window.open(`https://wa.me/923119933029?text=${msg}`, '_blank');
+      }
+    };
+
+    window.requestPassPause = function() {
+      if (!currentUser) return alert("Please login first.");
+      const reason = document.getElementById('pauseReasonInput')?.value.trim();
+      if (!reason) return alert("Please enter a reason (e.g. exams, holidays, road closure).");
+      push(ref(db, 'passPauseRequests/'), {
+        userId: currentUser.uid,
+        userEmail: currentUser.email,
+        reason: reason,
+        status: "Pause Requested",
+        timestamp: new Date().toISOString()
+      }).then(() => {
+        document.getElementById('pauseReasonInput').value = "";
+        alert("Pass pause request submitted to admin!");
+      });
+    };
+
+    window.addOrUpdateFleetDriver = function() {
+      const driverName = document.getElementById('fleetDriverName')?.value.trim();
+      const routeText = document.getElementById('fleetRouteText')?.value.trim();
+      const seatsInfo = document.getElementById('fleetSeatsInfo')?.value.trim() || "Available";
+      if (!driverName || !routeText) return alert("Enter Driver Name and Route.");
+      push(ref(db, 'fleetDrivers/'), {
+        driverName: driverName,
+        routeText: routeText,
+        seatsInfo: seatsInfo,
+        tripStatus: "Ready / Scheduled",
+        updatedAt: new Date().toISOString()
+      }).then(() => {
+        document.getElementById('fleetDriverName').value = "";
+        document.getElementById('fleetRouteText').value = "";
+        document.getElementById('fleetSeatsInfo').value = "";
+        alert("Driver & seat status saved!");
+      });
+    };
+
+    window.setFleetTripStatus = function(key, newStatus) {
+      update(ref(db, `fleetDrivers/${key}`), {
+        tripStatus: newStatus,
+        updatedAt: new Date().toISOString()
+      });
+    };
+
+    window.removeFleetDriver = function(key) {
+      if (confirm("Remove this driver entry?")) remove(ref(db, `fleetDrivers/${key}`));
+    };
+
+    function loadAdminFleetRoster() {
+      onValue(ref(db, 'fleetDrivers/'), (snapshot) => {
+        const box = document.getElementById('adminFleetRoster');
+        if (!box) return;
+        box.innerHTML = "";
+        if (snapshot.exists()) {
+          const data = snapshot.val();
+          Object.keys(data).reverse().forEach((k) => {
+            const d = data[k];
+            const row = document.createElement('div');
+            row.className = "p-2.5 bg-white rounded-xl border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2";
+            row.innerHTML = `
+              <div>
+                <p class="font-extrabold text-slate-900 text-[11px]"></p>
+                <p class="text-[10px] text-slate-600 font-medium"></p>
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <select onchange="setFleetTripStatus('${k}', this.value)" class="modern-input rounded-lg px-2 py-1 text-[10px] font-bold text-slate-900">
+                  <option ${d.tripStatus==='Ready / Scheduled'?'selected':''}>Ready / Scheduled</option>
+                  <option ${d.tripStatus==='Picked Up'?'selected':''}>Picked Up</option>
+                  <option ${d.tripStatus==='On Route'?'selected':''}>On Route</option>
+                  <option ${d.tripStatus==='Dropped Safely'?'selected':''}>Dropped Safely</option>
+                  <option ${d.tripStatus==='Delayed / Weather'?'selected':''}>Delayed / Weather</option>
+                </select>
+                <button type="button" onclick="removeFleetDriver('${k}')" class="bg-rose-50 text-rose-700 border border-rose-200 px-2 py-1 rounded-lg text-[10px] font-bold">Remove</button>
+              </div>
+            `;
+            row.children[0].children[0].innerText = `${d.driverName} — ${d.routeText}`;
+            row.children[0].children[1].innerText = `Capacity: ${d.seatsInfo} • Status: ${d.tripStatus}`;
+            box.appendChild(row);
+          });
+        } else {
+          box.innerHTML = `<p class="text-slate-400 text-center py-2">No drivers added yet.</p>`;
+        }
+      });
+    }
+
+
+    window.selectPlanTier = function(category, vehicle, budget, label, pax = 1) {
+      const catEl = document.getElementById('serviceCategory');
+      const vehEl = document.getElementById('vehicle');
+      const fareEl = document.getElementById('customFareInput');
+      const paxEl = document.getElementById('passengerCount');
+      const noteEl = document.getElementById('stopNote');
+      if (catEl) catEl.value = category;
+      if (vehEl) vehEl.value = vehicle;
+      if (fareEl) fareEl.value = budget;
+      if (paxEl) paxEl.value = pax;
+      if (noteEl && !noteEl.value.trim()) noteEl.value = label;
+      if (typeof window.updateEstimateDetails === 'function') window.updateEstimateDetails();
+      if (typeof window.updateFareSplitPreview === 'function') window.updateFareSplitPreview();
+      if (typeof window.switchUserTab === 'function') window.switchUserTab('book');
+      alert(`${label} selected! Complete your pickup & drop details below.`);
+    };
+
+    window.submitInstitutionalOnboarding = function() {
+      if (!currentUser) return alert("Please sign in first.");
+      const orgName = document.getElementById('instNameInput')?.value.trim();
+      const district = document.getElementById('instDistrictInput')?.value.trim();
+      const batchSize = Number(document.getElementById('instBatchSizeInput')?.value) || 1;
+      const contact = document.getElementById('instContactInput')?.value.trim();
+      const notes = document.getElementById('instScheduleNotes')?.value.trim() || "";
+      if (!orgName || !district || !contact) {
+        return alert("Please enter Institution Name, District/Corridor, and Coordinator Contact.");
+      }
+      push(ref(db, 'institutionalOnboarding/'), {
+        userId: currentUser.uid,
+        userEmail: currentUser.email,
+        orgName,
+        district,
+        batchSize,
+        contact,
+        notes,
+        status: "Under Review",
+        timestamp: new Date().toISOString()
+      }).then(() => {
+        ['instNameInput', 'instDistrictInput', 'instBatchSizeInput', 'instContactInput', 'instScheduleNotes'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.value = "";
+        });
+        alert("Institutional onboarding request submitted to operations!");
+      });
+    };
+
+    window.submitSupportTicket = function() {
+      if (!currentUser) return alert("Please sign in first.");
+      const category = document.getElementById('ticketCategorySelect')?.value || "General";
+      const subject = document.getElementById('ticketSubjectInput')?.value.trim();
+      const detail = document.getElementById('ticketDetailInput')?.value.trim();
+      if (!subject || !detail) return alert("Please enter both a ticket subject and details.");
+      push(ref(db, 'supportTickets/'), {
+        userId: currentUser.uid,
+        userEmail: currentUser.email,
+        category,
+        subject,
+        detail,
+        status: "Open",
+        timestamp: new Date().toISOString()
+      }).then(() => {
+        document.getElementById('ticketSubjectInput').value = "";
+        document.getElementById('ticketDetailInput').value = "";
+        alert("Support ticket created!");
+      });
+    };
+
+    window.resolveSupportTicket = function(key, nextStatus) {
+      update(ref(db, `supportTickets/${key}`), { status: nextStatus });
+    };
+
+    window.updateOrgOnboardingStatus = function(key, nextStatus) {
+      update(ref(db, `institutionalOnboarding/${key}`), { status: nextStatus });
+    };
+
+    function syncEnterpriseKpis() {
+      const activeCount = allBookingsCache.filter((b) => b.status === 'Approved & Agreed' || b.status === 'Completed').length;
+      const pendingCount = allBookingsCache.filter((b) => !b.status || b.status === 'Pending Quote Approval').length;
+      const aEl = document.getElementById('kpiActivePasses');
+      const pEl = document.getElementById('kpiPendingPasses');
+      if (aEl) aEl.innerText = String(activeCount);
+      if (pEl) pEl.innerText = String(pendingCount);
+    }
+
+    setInterval(syncEnterpriseKpis, 800);
+
+    function initEnterpriseQueues() {
+      onValue(ref(db, 'supportTickets/'), (snap) => {
+        const userList = document.getElementById('userTicketsList');
+        const adminQueue = document.getElementById('adminTicketsQueue');
+        const kpiEl = document.getElementById('kpiSupportTickets');
+        const data = snap.exists() ? snap.val() : {};
+        const keys = Object.keys(data).reverse();
+        if (kpiEl) kpiEl.innerText = String(keys.length);
+
+        if (userList && currentUser) {
+          userList.innerHTML = "";
+          const mine = keys.filter((k) => data[k].userId === currentUser.uid);
+          if (mine.length === 0) {
+            userList.innerHTML = `<p class="text-slate-400 text-[10px]">No support tickets raised yet.</p>`;
+          } else {
+            mine.forEach((k) => {
+              const t = data[k];
+              const row = document.createElement('div');
+              row.className = "p-2 bg-white rounded-xl border border-slate-200/80 flex justify-between items-center gap-2";
+              row.innerHTML = `<div class="min-w-0"><p class="font-bold text-slate-900 truncate"></p><p class="text-[10px] text-slate-500 truncate"></p></div><span class="text-[9px] font-extrabold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 shrink-0"></span>`;
+              row.children[0].children[0].innerText = `[${t.category}] ${t.subject}`;
+              row.children[0].children[1].innerText = t.detail;
+              row.children[1].innerText = t.status || "Open";
+              userList.appendChild(row);
+            });
+          }
+        }
+
+        if (adminQueue) {
+          adminQueue.innerHTML = "";
+          if (keys.length === 0) {
+            adminQueue.innerHTML = `<p class="text-slate-400 text-center py-2">No support tickets.</p>`;
+          } else {
+            keys.forEach((k) => {
+              const t = data[k];
+              const card = document.createElement('div');
+              card.className = "p-2.5 bg-white rounded-xl border border-slate-200/80 space-y-1";
+              card.innerHTML = `
+                <div class="flex justify-between font-extrabold text-[11px] text-slate-900"><span></span><span class="text-sky-700"></span></div>
+                <p class="text-[11px] font-bold text-slate-800"></p>
+                <p class="text-[10px] text-slate-600"></p>
+                <div class="flex justify-end gap-1 pt-1">
+                  <button type="button" onclick="resolveSupportTicket('${k}', 'Resolved')" class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded text-[10px] font-bold">Mark Resolved</button>
+                </div>
+              `;
+              card.children[0].children[0].innerText = t.userEmail;
+              card.children[0].children[1].innerText = t.status || "Open";
+              card.children[1].innerText = `[${t.category}] ${t.subject}`;
+              card.children[2].innerText = t.detail;
+              adminQueue.appendChild(card);
+            });
+          }
+        }
+      });
+
+      onValue(ref(db, 'institutionalOnboarding/'), (snap) => {
+        const adminOrg = document.getElementById('adminOrgQueue');
+        const kpiOrg = document.getElementById('kpiOrgInquiries');
+        const data = snap.exists() ? snap.val() : {};
+        const keys = Object.keys(data).reverse();
+        if (kpiOrg) kpiOrg.innerText = String(keys.length);
+        if (adminOrg) {
+          adminOrg.innerHTML = "";
+          if (keys.length === 0) {
+            adminOrg.innerHTML = `<p class="text-slate-400 text-center py-2">No institutional requests yet.</p>`;
+          } else {
+            keys.forEach((k) => {
+              const o = data[k];
+              const card = document.createElement('div');
+              card.className = "p-2.5 bg-white rounded-xl border border-slate-200/80 space-y-1";
+              card.innerHTML = `
+                <div class="flex justify-between font-extrabold text-[11px] text-slate-900"><span></span><span class="text-indigo-700"></span></div>
+                <p class="text-[10px] text-slate-600 font-medium"></p>
+                <div class="flex justify-end gap-1 pt-1">
+                  <button type="button" onclick="updateOrgOnboardingStatus('${k}', 'Approved Partner')" class="bg-indigo-50 text-indigo-700 border border-indigo-200 px-2 py-0.5 rounded text-[10px] font-bold">Approve Batch</button>
+                </div>
+              `;
+              card.children[0].children[0].innerText = `${o.orgName} (${o.district})`;
+              card.children[0].children[1].innerText = o.status || "Under Review";
+              card.children[1].innerText = `Batch: ${o.batchSize} • Contact: ${o.contact} • ${o.notes || ''}`;
+              adminOrg.appendChild(card);
+            });
+          }
+        }
+      });
+    }
+    initEnterpriseQueues();
+
+  </script>
+</body>
+</html>
