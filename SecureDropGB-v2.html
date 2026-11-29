@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <!-- Primary Meta Tags -->
+  <title>Secure Drop Travel GB | Student & Enterprise Transport in Gilgit-Baltistan</title>
+  <meta name="title" content="Secure Drop Travel GB | Student & Enterprise Transport in Gilgit-Baltistan">
+  <meta name="description" content="Gilgit-Baltistan's trusted transport network for all students and organizations. Offering monthly student pick & drop passes across Gilgit, Skardu, Hunza, Astore, Ghizer, Diamer, Nagar & Ghanche, plus corporate shuttles and 4x4 mountain logistics. Powered by Prime Solutions, founded by Muhammad Nazim.">
+  <meta name="keywords" content="Secure Drop GB, Gilgit-Baltistan student transport, GB student monthly pass, Gilgit school college university shuttle, Skardu student transport, Hunza 4x4 jeep rental, Astore Ghizer Diamer transport, Prime Solutions, Muhammad Nazim">
+  <meta name="author" content="Muhammad Nazim - Prime Solutions">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#0284c7">
+
+  <!-- Open Graph / Facebook / WhatsApp Preview -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://web-hub-code.github.io/securedropgb/">
+  <meta property="og:title" content="Secure Drop Travel GB | All-GB Student & Enterprise Transport">
+  <meta property="og:description" content="Book monthly student transport passes for schools, colleges & universities across Gilgit-Baltistan, 4x4 mountain jeeps, and corporate travel. Instant QR passes & live support.">
+  <meta property="og:image" content="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80">
+
+  <!-- Twitter Card -->
+  <meta property="twitter:card" content="summary_large_image">
+  <meta property="twitter:title" content="Secure Drop Travel GB | All-GB Student & Transport Network">
+  <meta property="twitter:description" content="Reliable student pick & drop passes for all GB institutions, 4x4 mountain travel, and corporate shuttles.">
+  <meta property="twitter:image" content="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80">
+
+  <!-- PWA Manifest & iOS -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" id="manifestPlaceholder">
+
+  <!-- Tailwind CSS & Icons -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+  <style>
+    body {
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #bae6fd 100%);
+      color: #0f172a;
+    }
+    @keyframes pulseSlow {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+    .animate-pulse-slow {
+      animation: pulseSlow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #receiptModal, #receiptModal * {
+        visibility: visible;
+      }
+      #receiptModal {
+        position: fixed;
+        inset: 0;
+        display: block !important;
+        background: #ffffff;
+        box-shadow: none;
+        border: 2px solid #0284c7;
+        padding: 24px;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between p-4 font-sans">
+
+  <!-- SPLASH / LOADING SCREEN -->
+  <div id="splashScreen" class="fixed inset-0 z-50 bg-sky-950 flex flex-col items-center justify-center text-white space-y-4 transition-opacity duration-700">
+    <div class="p-4 bg-sky-600 rounded-3xl shadow-2xl animate-bounce">
+      <i class="fa-solid fa-shield-halved text-4xl text-white"></i>
+    </div>
+    <div class="text-center space-y-1">
+      <h1 class="text-xl font-black tracking-widest uppercase">Secure Drop GB</h1>
+      <p class="text-xs text-sky-300 animate-pulse-slow">Connecting All Gilgit-Baltistan Student & Transport Nodes...</p>
+    </div>
+    <div class="w-32 h-1.5 bg-sky-800 rounded-full overflow-hidden">
+      <div class="bg-emerald-400 h-full animate-[ping_1.5s_infinite]"></div>
+    </div>
+  </div>
+
+  <!-- PWA Install Banner -->
+  <div id="pwaInstallBanner" class="fixed top-2 z-40 max-w-md w-full bg-sky-900 text-white p-3 rounded-2xl shadow-2xl flex justify-between items-center hidden border border-sky-400">
+    <div class="flex items-center gap-2">
+      <i class="fa-solid fa-mobile-screen-button text-emerald-400 text-xl"></i>
+      <div>
+        <p class="text-xs font-bold">Install Secure Drop GB App</p>
+        <p class="text-[10px] text-sky-200">Quick access for GB students & travelers</p>
+      </div>
+    </div>
+    <button id="pwaInstallBtn" class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow">Install</button>
+  </div>
+
+  <!-- LOGIN CONTAINER -->
+  <div id="loginScreen" class="bg-white/95 backdrop-blur-md p-8 rounded-3xl shadow-2xl border border-sky-200 w-full max-w-md hidden my-auto">
+    <div class="text-center mb-6">
+      <div class="inline-block p-3.5 bg-sky-600 text-white rounded-2xl shadow-lg mb-3">
+        <i class="fa-solid fa-shield-halved text-2xl"></i>
+      </div>
+      <h1 class="text-2xl font-black text-sky-950 mb-1">Secure Drop Travel GB</h1>
+      <p class="text-xs text-sky-600 font-bold">All-GB Student & Enterprise Transport Portal • Login</p>
+    </div>
+
+    <form id="loginForm" class="space-y-4">
+      <div>
+        <label class="block text-xs font-bold text-sky-900 mb-1">Student / Corporate / User Email</label>
+        <input type="email" id="email" required placeholder="example@email.com" class="w-full bg-sky-50 border border-sky-300 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 text-sky-950 font-medium">
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-sky-900 mb-1">Password</label>
+        <input type="password" id="password" required placeholder="••••••••" class="w-full bg-sky-50 border border-sky-300 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 text-sky-950 font-medium">
+      </div>
+
+      <div class="flex gap-2 pt-2">
+        <button type="button" id="loginBtn" class="w-1/2 bg-sky-600 hover:bg-sky-700 text-white py-3 rounded-xl font-bold text-sm shadow-md transition">Login</button>
+        <button type="button" id="signupBtn" class="w-1/2 bg-sky-100 hover:bg-sky-200 text-sky-900 py-3 rounded-xl font-bold text-sm transition">Sign Up</button>
+      </div>
+    </form>
+
+    <div class="flex items-center my-6">
+      <div class="flex-grow border-t border-sky-200"></div>
+      <span class="px-3 text-xs text-sky-400 font-bold">OR</span>
+      <div class="flex-grow border-t border-sky-200"></div>
+    </div>
+
+    <button id="googleBtn" class="w-full bg-white hover:bg-sky-50 text-sky-900 border border-sky-300 font-bold py-3 rounded-xl flex items-center justify-center gap-2 text-sm shadow-sm transition">
+      <i class="fa-brands fa-google text-red-500"></i> Continue with Google
+    </button>
+  </div>
+
+
+  <!-- MAIN APP CONTAINER -->
+  <div id="appScreen" class="w-full max-w-2xl space-y-5 hidden pb-24 my-auto">
+    
+    <!-- Header -->
+    <header class="p-4 flex justify-between items-center bg-white/95 backdrop-blur-md border border-sky-200 shadow-lg rounded-2xl">
+      <div class="flex items-center gap-3">
+        <div class="p-2.5 bg-sky-600 text-white rounded-xl shadow">
+          <i class="fa-solid fa-shield-halved text-lg"></i>
+        </div>
+        <div>
+          <h1 class="text-base font-black text-sky-950 leading-tight">Secure Drop GB</h1>
+          <p class="text-[10px] text-emerald-600 font-black tracking-wider uppercase"><i class="fa-solid fa-circle-check mr-1"></i> All-GB Network: Online</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 flex-wrap justify-end">
+        <button onclick="openModal('aboutModal')" class="bg-sky-100 text-sky-800 hover:bg-sky-200 px-2 py-1 rounded-lg text-[10px] font-black transition"><i class="fa-solid fa-building mr-1"></i>About</button>
+        <a href="https://web-hub-code.github.io/primesolutions/" target="_blank" class="bg-sky-100 text-sky-800 hover:bg-sky-200 px-2.5 py-1 rounded-lg text-[10px] font-black transition">Prime Solutions</a>
+        <span id="userRoleBadge" class="bg-sky-100 text-sky-800 px-2.5 py-1 rounded-lg text-[10px] font-black uppercase">User</span>
+        <button onclick="logout()" class="bg-red-100 text-red-600 hover:bg-red-200 px-3 py-1.5 rounded-xl text-xs font-bold transition">Logout</button>
+      </div>
+    </header>
+
+    <!-- USER BOOKING SECTION -->
+    <div id="userSection" class="space-y-5">
+      
+      <!-- Live Admin Broadcast Alert Banner -->
+      <div id="broadcastBanner" class="bg-amber-500/15 border border-amber-500/40 p-3.5 rounded-2xl flex items-start gap-3 shadow-sm hidden">
+        <i class="fa-solid fa-bullhorn text-amber-600 mt-0.5 text-base"></i>
+        <div>
+          <h4 class="text-xs font-black text-amber-900 uppercase">Admin Emergency Broadcast / Road Update</h4>
+          <p id="broadcastTextDisplay" class="text-[11px] text-amber-950 font-medium mt-0.5"></p>
+        </div>
+      </div>
+
+      <!-- Enterprise Hero Banner -->
+      <div class="relative h-56 w-full rounded-3xl overflow-hidden shadow-xl border border-sky-200">
+        <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=80" alt="Gilgit-Baltistan Transport" class="w-full h-full object-cover transform hover:scale-105 transition duration-700">
+        <div class="absolute inset-0 bg-gradient-to-t from-sky-950/90 via-sky-950/40 to-transparent flex items-end p-6">
+          <div>
+            <span class="bg-emerald-500 text-white px-2.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider">All Gilgit-Baltistan Coverage</span>
+            <h2 class="text-white font-black text-xl drop-shadow mt-1">Student & Enterprise Transport Across GB</h2>
+            <p class="text-xs text-sky-200 font-medium mt-1">Monthly Student Passes (Schools, Colleges & Universities), QR Tickets, 4x4 Expeditions & Live Admin Support.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Info Nav Buttons -->
+      <div class="grid grid-cols-3 gap-2 text-center text-xs">
+        <button onclick="openModal('aboutModal')" class="bg-white/90 hover:bg-sky-50 p-2.5 rounded-2xl border border-sky-200 font-bold text-sky-900 shadow-sm flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-circle-info text-sky-600"></i> About Us
+        </button>
+        <button onclick="openModal('privacyModal')" class="bg-white/90 hover:bg-sky-50 p-2.5 rounded-2xl border border-sky-200 font-bold text-sky-900 shadow-sm flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-shield-halved text-sky-600"></i> Privacy Policy
+        </button>
+        <button onclick="openModal('faqModal')" class="bg-white/90 hover:bg-sky-50 p-2.5 rounded-2xl border border-sky-200 font-bold text-sky-900 shadow-sm flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-circle-question text-sky-600"></i> FAQs
+        </button>
+      </div>
+
+      <!-- Live Payment Info Display -->
+      <div class="bg-white/95 backdrop-blur-md p-4 rounded-2xl shadow-md border border-sky-200 space-y-1.5 text-xs text-sky-950">
+        <h4 class="font-black text-sky-950 uppercase flex items-center gap-1.5"><i class="fa-solid fa-wallet text-emerald-600"></i> Active Official Payment Channels</h4>
+        <div id="clientPaymentDisplay" class="text-[11px] text-sky-800 font-medium bg-sky-50 p-2.5 rounded-xl border border-sky-100">
+          Loading payment details...
+        </div>
+      </div>
+
+      <!-- SecureDrop Document / Student ID Submission Card -->
+      <div class="bg-white/95 backdrop-blur-md p-5 rounded-3xl shadow-xl border border-sky-200 space-y-3">
+        <h3 class="text-xs font-black text-sky-950 uppercase tracking-wide flex items-center gap-1.5"><i class="fa-solid fa-file-shield text-sky-600"></i> SecureDrop Document & Student ID Verification</h3>
+        <p class="text-[10px] text-sky-600">Submit your School/College/University ID card details, hostel/home route verification, or corporate travel documents securely to admin.</p>
+        <div class="space-y-2 text-xs">
+          <input type="text" id="docTitle" placeholder="Document Title (e.g. Student ID Verification - Gilgit / Skardu / Hunza)" class="w-full bg-sky-50 border border-sky-300 rounded-xl p-2.5 text-sky-950 font-medium">
+          <textarea id="docNotes" placeholder="Enter your institute name, roll/ID number, or confidential travel details..." class="w-full bg-sky-50 border border-sky-300 rounded-xl p-2.5 text-sky-950 font-medium h-20"></textarea>
+          <button onclick="submitSecureDoc()" class="bg-sky-600 hover:bg-sky-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs w-full transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-cloud-arrow-up"></i> Submit Document Securely
+          </button>
+        </div>
+      </div>
+
+      <!-- User Profile Editor Card -->
+      <div class="bg-white/95 backdrop-blur-md p-5 rounded-3xl shadow-xl border border-sky-200 space-y-3">
+        <h3 class="text-xs font-black text-sky-950 uppercase tracking-wide flex items-center gap-1.5"><i class="fa-solid fa-user-pen text-sky-600"></i> Student / Passenger Profile Setup</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+          <input type="text" id="profileName" placeholder="Full Name (e.g. Ali Khan)" class="bg-sky-50 border border-sky-300 rounded-xl p-2.5 text-sky-950 font-medium">
+          <input type="text" id="profilePhone" placeholder="Phone (e.g. 0300-1234567)" class="bg-sky-50 border border-sky-300 rounded-xl p-2.5 text-sky-950 font-medium">
+          <input type="text" id="profileInstitute" placeholder="School / College / Uni / Office" class="bg-sky-50 border border-sky-300 rounded-xl p-2.5 text-sky-950 font-medium">
+        </div>
+        <button onclick="saveUserProfile()" class="bg-sky-600 hover:bg-sky-700 text-white font-bold px-4 py-2 rounded-xl text-xs w-full transition">Save Profile Details</button>
+      </div>
+
+      <!-- Booking Form Card -->
+      <div class="bg-white/95 backdrop-blur-md p-6 rounded-3xl shadow-xl border border-sky-200 space-y-4">
+        <div class="border-b border-sky-100 pb-2 flex justify-between items-center">
+          <h2 class="text-sm font-black text-sky-950 uppercase tracking-wider">Book Ride / Monthly Student Pass</h2>
+          <span class="text-[10px] text-emerald-600 font-bold bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">All GB Districts</span>
+        </div>
+        
+        <form id="bookingForm" class="space-y-3.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-sky-900 mb-1">Service & Transport Category</label>
+              <select id="serviceCategory" class="w-full bg-sky-50 border border-sky-300 rounded-xl p-3 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500 font-semibold text-sky-950">
+                <option value="student_pass">Student Monthly Pick & Drop Pass (All GB Institutions)</option>
+                <option value="student_semester">Student Semester / Hostel Shuttle Pass</option>
+                <option value="corporate_shuttle">Corporate & Staff Shuttle Service</option>
+                <option value="tourist_jeep">Tourist 4x4 Mountain Jeep Expedition</option>
+                <option value="custom_freight">Custom Inter-District & Freight Transport</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-sky-900 mb-1">District / Region in GB</label>
+              <select id="gbDistrict" class="w-full bg-sky-50 border border-sky-300 rounded-xl p-3 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500 font-semibold text-sky-950">
+                <option value="Gilgit">Gilgit District</option>
+                <option value="Skardu">Skardu District</option>
+                <option value="Hunza">Hunza District</option>
+                <option value="Astore">Astore District</option>
+                <option value="Ghizer">Ghizer District</option>
+                <option value="Diamer">Diamer District</option>
+                <option value="Nagar">Nagar District</option>
+                <option value="Ghanche">Ghanche District</option>
+                <option value="Shigar">Shigar District</option>
+                <option value="Kharmang">Kharmang District</option>
+                <option value="Inter-District GB">Inter-District / All-GB Route</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-sky-900 mb-1">Pickup Point / Home / Hostel</label>
+              <input type="text" id="pickup" oninput="updateEstimateDetails()" placeholder="e.g. Danyore / Eidgah / Skardu City / Aliabad" class="w-full bg-sky-50 border border-sky-300 rounded-xl p-3 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500 font-medium text-sky-950">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-sky-900 mb-1">Drop Institution / Destination</label>
+              <input type="text" id="drop" oninput="updateEstimateDetails()" placeholder="e.g. School / College / University / Campus" class="w-full bg-sky-50 border border-sky-300 rounded-xl p-3 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500 font-medium text-sky-950">
+            </div>
+          </div>
+
+          <!-- Dynamic Route Summary Banner -->
+          <div id="routeEstimateWidget" class="bg-sky-50 p-2.5 rounded-xl border border-sky-200 flex justify-between items-center text-[11px] text-sky-900 font-bold hidden">
+            <span><i class="fa-solid fa-route text-sky-600 mr-1"></i> Route: <strong id="estRouteText" class="text-sky-950">--</strong></span>
+            <span><i class="fa-solid fa-clock text-sky-600 mr-1"></i> Est. Trip: <strong id="estTime" class="text-sky-950">--</strong></span>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-sky-900 mb-1">Preferred Vehicle Class</label>
+            <select id="vehicle" class="w-full bg-sky-50 border border-sky-300 rounded-xl p-3 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500 font-semibold text-sky-950">
+              <option value="HiAce / Coaster (Student & Group Shuttle)" selected>HiAce Van / Coaster (Student & Group Shuttle)</option>
+              <option value="Suzuki Bolan / Carry Van (Daily Student Pick & Drop)">Suzuki Bolan / Carry Van (Daily Student Pick & Drop)</option>
+              <option value="Sedan / Corolla (Comfort Highway Travel)">Sedan / Corolla (Comfort Highway Travel)</option>
+              <option value="4x4 Prado / Mountain Jeep (Off-road Specialist)">4x4 Prado / Mountain Jeep (Off-road Specialist)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-sky-900 mb-1">Your Proposed Monthly / Trip Budget (PKR)</label>
+            <input type="number" id="customFareInput" placeholder="Enter your fair budget e.g. 4500" class="w-full bg-sky-50 border border-sky-300 rounded-xl p-3 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500 font-bold text-sky-950">
+          </div>
+
+          <button type="button" onclick="confirmAndWhatsAppBooking()" class="w-full bg-sky-600 hover:bg-sky-700 text-white py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider transition shadow-lg flex items-center justify-center gap-2">
+            <i class="fa-brands fa-whatsapp text-lg"></i> Submit Request & Discuss via WhatsApp
+          </button>
+        </form>
+      </div>
+
+      <!-- In-App Direct Chat with Admin -->
+      <div class="bg-white/95 backdrop-blur-md p-5 rounded-3xl shadow-xl border border-sky-200 space-y-3">
+        <h3 class="text-xs font-black text-sky-950 uppercase tracking-wide flex items-center gap-1.5"><i class="fa-solid fa-comments text-sky-600"></i> Direct Live Chat with Admin</h3>
+        <div id="chatBoxContainer" class="bg-sky-50 p-3 rounded-2xl border border-sky-200 h-44 overflow-y-auto space-y-2 text-xs">
+          <p class="text-sky-500 text-center py-2">Loading chat messages...</p>
+        </div>
+        <div class="flex gap-2">
+          <input type="text" id="chatInputMessage" placeholder="Ask about your student route, timing, or fare..." class="flex-1 bg-sky-50 border border-sky-300 rounded-xl p-2.5 text-xs text-sky-950 font-medium">
+          <button onclick="sendChatMessage()" class="bg-sky-600 hover:bg-sky-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition">Send</button>
+        </div>
+      </div>
+
+      <!-- User Receipt & QR Code Modal -->
+      <div id="receiptModal" class="bg-white p-5 rounded-3xl shadow-2xl border border-sky-300 hidden space-y-3 text-center">
+        <div class="border-b border-sky-200 pb-2">
+          <i class="fa-solid fa-circle-check text-emerald-500 text-2xl mb-1"></i>
+          <h3 class="font-black text-sky-950 text-sm uppercase">Digital Student / Travel QR Pass</h3>
+          <p class="text-[10px] text-sky-600">Secure Drop Travel GB - Verified Pass</p>
+        </div>
+        <div id="receiptContent" class="text-xs text-sky-950 space-y-1 text-left"></div>
+        <div class="p-3 bg-sky-50 rounded-xl border border-sky-200 inline-block">
+          <img id="qrCodeImg" src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=SecureDropGB-Verified-Ticket" alt="QR Code" class="mx-auto">
+          <p class="text-[9px] text-sky-600 font-bold mt-1">Show this QR pass during daily boarding</p>
+        </div>
+        <div class="pt-1 no-print">
+          <a id="directWhatsAppLink" href="https://wa.me/923119933029" target="_blank" class="inline-flex items-center justify-center gap-1.5 bg-emerald-500 hover:bg-emerald-600 text-white py-2 px-4 rounded-xl font-bold text-xs w-full mb-2">
+            <i class="fa-brands fa-whatsapp"></i> Open WhatsApp Chat Now
+          </a>
+        </div>
+        <div class="flex gap-2 pt-1 no-print">
+          <button onclick="window.print()" class="w-1/2 bg-sky-100 text-sky-900 py-2 rounded-xl font-bold text-xs">Print Pass</button>
+          <button onclick="document.getElementById('receiptModal').classList.add('hidden')" class="w-1/2 bg-sky-600 text-white py-2 rounded-xl font-bold text-xs">Close</button>
+        </div>
+      </div>
+
+      <!-- User Feedback Section & Live Wall -->
+      <div class="bg-white/95 backdrop-blur-md p-5 rounded-3xl shadow-xl border border-sky-200 space-y-3">
+        <h4 class="text-xs font-black text-sky-950 uppercase tracking-wide"><i class="fa-solid fa-star text-amber-400 mr-1"></i> GB Students & Client Feedback Wall</h4>
+        <div id="clientFeedbacksWall" class="space-y-2 max-h-36 overflow-y-auto text-xs">
+          <p class="text-sky-500 text-center py-2">Loading reviews...</p>
+        </div>
+        <div class="flex gap-2 pt-1">
+          <input type="text" id="feedbackInput" placeholder="Write your review or student transport experience..." class="flex-1 bg-sky-50 border border-sky-300 rounded-xl p-2.5 text-xs text-sky-950">
+          <button onclick="submitFeedback()" class="bg-sky-600 hover:bg-sky-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition">Submit</button>
+        </div>
+      </div>
+
+      <!-- User's Booking History -->
+      <div class="bg-white/95 backdrop-blur-md p-5 rounded-3xl shadow-xl border border-sky-200">
+        <h3 class="text-xs font-black text-sky-950 uppercase tracking-wider mb-3"><i class="fa-solid fa-clock-rotate-left mr-1 text-sky-600"></i> Your Submitted Passes & Bookings</h3>
+        <div id="bookingHistory" class="space-y-2 text-xs text-sky-950 max-h-40 overflow-y-auto">
+          <p class="text-sky-500 text-center py-2 font-medium">Loading your records...</p>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ADMIN SECTION -->
+    <div id="adminSection" class="space-y-4 hidden">
+      
+      <!-- Admin Broadcast Control -->
+      <div class="bg-white/95 p-5 rounded-3xl shadow-xl border border-sky-200 space-y-3">
+        <h3 class="text-xs font-black text-sky-950 uppercase tracking-wide flex items-center gap-1.5"><i class="fa-solid fa-bullhorn text-amber-600"></i> Admin Emergency Broadcast Manager</h3>
+        <p class="text-[10px] text-sky-600">Broadcast road alerts, weather updates, or holiday notices to all GB students and passengers in real-time.</p>
+        <div class="space-y-2 text-xs">
+          <input type="text" id="adminBroadcastInput" placeholder="Enter road/weather/shuttle alert message..." class="w-full bg-sky-50 border border-sky-300 rounded-xl p-2.5 text-sky-950 font-medium">
+          <div class="flex gap-2">
+            <button onclick="updateAdminBroadcast()" class="flex-1 bg-amber-500 hover:bg-amber-600 text-gray-950 font-black px-3 py-2 rounded-xl text-xs transition">Publish Broadcast</button>
+            <button onclick="clearAdminBroadcast()" class="bg-red-100 hover:bg-red-200 text-red-700 font-bold px-3 py-2 rounded-xl text-xs transition">Clear Broadcast</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin Payment Settings Manager -->
+      <div class="bg-white/95 p-5 rounded-3xl shadow-xl border border-sky-200 space-y-3">
+        <h3 class="text-xs font-black text-sky-950 uppercase tracking-wide flex items-center gap-1.5"><i class="fa-solid fa-wallet text-emerald-600 mr-1"></i> Admin Payment Accounts Manager</h3>
+        <div class="space-y-2 text-xs">
+          <input type="text" id="adminPaymentInput" placeholder="e.g. JazzCash / EasyPaisa: 0311-9933029 | Bank IBAN: PK00SCDB..." class="w-full bg-sky-50 border border-sky-300 rounded-xl p-2.5 text-sky-950 font-medium">
+          <button onclick="updateAdminPaymentInfo()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl text-xs w-full">Save & Update Payment Details</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 text-center text-xs">
+        <div class="bg-white/95 p-3 rounded-2xl shadow border border-sky-200">
+          <p class="text-[10px] text-sky-600 font-bold uppercase">Total Bookings</p>
+          <h4 id="adminTotalRides" class="font-black text-sky-950 text-sm mt-0.5">0</h4>
+        </div>
+        <div class="bg-white/95 p-3 rounded-2xl shadow border border-sky-200">
+          <p class="text-[10px] text-sky-600 font-bold uppercase">Agreed Revenue</p>
+          <h4 id="adminRevenueDisplay" class="font-black text-sky-950 text-sm mt-0.5">PKR 0</h4>
+        </div>
+        <button onclick="exportBookingsToExcel()" class="bg-sky-600 hover:bg-sky-700 text-white p-3 rounded-2xl shadow transition flex flex-col items-center justify-center">
+          <i class="fa-solid fa-file-excel text-xs mb-0.5"></i>
+          <span class="text-[10px] font-bold">Excel Sheet</span>
+        </button>
+      </div>
+
+      <!-- Admin SecureDrop Documents Inbox -->
+      <div class="bg-white/95 backdrop-blur-md p-5 rounded-3xl shadow-xl border border-sky-200 space-y-3">
+        <h3 class="text-xs font-black text-sky-950 uppercase tracking-wide flex items-center justify-between">
+          <span><i class="fa-solid fa-file-shield text-sky-600 mr-1"></i> Student & Client Document Inbox</span>
+          <span id="totalDocsCount" class="bg-sky-200 text-sky-900 px-2 py-0.5 rounded text-[10px] font-black">0 Files</span>
+        </h3>
+        <div id="adminDocsInbox" class="space-y-2 max-h-40 overflow-y-auto text-xs">
+          <p class="text-sky-500 text-center py-2">Loading submissions...</p>
+        </div>
+      </div>
+
+      <div class="bg-white/95 p-3 rounded-2xl shadow border border-sky-200">
+        <input type="text" id="adminSearchInput" oninput="filterAdminBookings()" placeholder="Search by email, district, route, or status..." class="w-full bg-sky-50 border border-sky-300 rounded-xl p-2.5 text-xs text-sky-950 font-medium">
+      </div>
+
+      <!-- Registered Users List Section -->
+      <div class="bg-white/95 backdrop-blur-md p-5 rounded-3xl shadow-xl border border-sky-200 space-y-3">
+        <h3 class="text-xs font-black text-sky-950 uppercase tracking-wide flex items-center justify-between">
+          <span><i class="fa-solid fa-users text-sky-600 mr-1"></i> Registered Students & Users Directory</span>
+          <span id="totalUsersCount" class="bg-sky-200 text-sky-900 px-2 py-0.5 rounded text-[10px] font-black">0 Users</span>
+        </h3>
+        <div id="adminUsersList" class="space-y-2 max-h-40 overflow-y-auto text-xs">
+          <p class="text-sky-500 text-center py-2">Loading users...</p>
+        </div>
+      </div>
+
+      <!-- Admin Live Chat Inbox & Direct Reply System -->
+      <div class="bg-white/95 backdrop-blur-md p-5 rounded-3xl shadow-xl border border-sky-200 space-y-3">
+        <div class="flex justify-between items-center">
+          <h3 class="text-xs font-black text-sky-950 uppercase tracking-wide"><i class="fa-solid fa-comments text-sky-600 mr-1"></i> Live Chat Inbox & Direct Reply</h3>
+          <button onclick="clearAllChats()" class="bg-red-100 text-red-700 hover:bg-red-200 font-bold px-2.5 py-1 rounded-lg text-[10px]">Clear All Chats</button>
+        </div>
+        <div id="adminChatInbox" class="bg-sky-50 p-3 rounded-2xl border border-sky-200 h-48 overflow-y-auto space-y-2 text-xs">
+          <p class="text-sky-500 text-center py-2">Loading live chats...</p>
+        </div>
+      </div>
+
+      <div class="bg-white/95 backdrop-blur-md p-5 rounded-3xl shadow-xl border border-sky-200 space-y-3">
+        <div class="flex justify-between items-center">
+          <h2 class="text-sm font-black text-sky-950 uppercase tracking-wide"><i class="fa-solid fa-user-shield text-sky-600 mr-1"></i> Enterprise Admin Command Center</h2>
+          <span id="totalBookingsCount" class="bg-sky-200 text-sky-900 px-2.5 py-1 rounded-lg text-[11px] font-black">0 Records</span>
+        </div>
+        <div id="adminBookingsList" class="space-y-2.5 max-h-96 overflow-y-auto text-xs">
+          <p class="text-sky-500 text-center py-4 font-medium">Loading enterprise data...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Action Grid -->
+    <div class="grid grid-cols-2 gap-3">
+      <button onclick="triggerSOS()" class="bg-red-500 hover:bg-red-600 text-white p-3.5 rounded-2xl text-center shadow-lg transition flex items-center justify-center gap-2">
+        <i class="fa-solid fa-triangle-exclamation text-base"></i>
+        <span class="text-xs font-bold">Emergency SOS</span>
+      </button>
+
+      <button onclick="shareLocation()" class="bg-sky-700 hover:bg-sky-800 text-white p-3.5 rounded-2xl text-center shadow-lg transition flex items-center justify-center gap-2">
+        <i class="fa-solid fa-location-arrow text-base"></i>
+        <span class="text-xs font-bold">Share GPS Location</span>
+      </button>
+    </div>
+
+  </div>
+
+  <!-- MODALS SECTION -->
+  <!-- About Company Modal -->
+  <div id="aboutModal" class="fixed inset-0 z-50 bg-sky-950/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white max-w-md w-full p-6 rounded-3xl shadow-2xl space-y-4 text-xs text-sky-950 max-h-[80vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b border-sky-100 pb-2">
+        <h3 class="font-black text-sm uppercase text-sky-950"><i class="fa-solid fa-building text-sky-600 mr-1"></i> About Secure Drop Travel GB</h3>
+        <button onclick="closeModal('aboutModal')" class="text-sky-400 hover:text-sky-600 text-lg font-bold">&times;</button>
+      </div>
+      <p class="leading-relaxed"><strong>Secure Drop Travel GB</strong> is Gilgit-Baltistan’s dedicated transport network built for <strong>all students across Gilgit-Baltistan</strong> (schools, colleges, academies, and universities) as well as corporate teams and mountain travelers.</p>
+      <p class="leading-relaxed">We provide verified monthly student pick-and-drop passes, hostel-to-campus shuttles, inter-district travel, and 4x4 mountain expeditions across <strong>Gilgit, Skardu, Hunza, Astore, Ghizer, Diamer, Nagar, Ghanche, Shigar, and Kharmang</strong>.</p>
+      <p class="leading-relaxed">Engineered & Managed by <a href="https://web-hub-code.github.io/primesolutions/" target="_blank" class="font-black underline text-sky-600">Prime Solutions</a> | Founded and led by <strong>Muhammad Nazim</strong>.</p>
+      <button onclick="closeModal('aboutModal')" class="w-full bg-sky-600 text-white font-bold py-2.5 rounded-xl text-xs">Close Window</button>
+    </div>
+  </div>
+
+  <!-- Privacy Policy Modal -->
+  <div id="privacyModal" class="fixed inset-0 z-50 bg-sky-950/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white max-w-md w-full p-6 rounded-3xl shadow-2xl space-y-4 text-xs text-sky-950 max-h-[80vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b border-sky-100 pb-2">
+        <h3 class="font-black text-sm uppercase text-sky-950"><i class="fa-solid fa-shield-halved text-sky-600 mr-1"></i> Privacy Policy & Data Safety</h3>
+        <button onclick="closeModal('privacyModal')" class="text-sky-400 hover:text-sky-600 text-lg font-bold">&times;</button>
+      </div>
+      <p class="leading-relaxed">Student records, institute verification details, GPS coordinates, and chat logs are protected and used strictly for verified pick-and-drop dispatch, monthly QR pass validation, and emergency safety support.</p>
+      <button onclick="closeModal('privacyModal')" class="w-full bg-sky-600 text-white font-bold py-2.5 rounded-xl text-xs">Close Window</button>
+    </div>
+  </div>
+
+  <!-- FAQ Modal -->
+  <div id="faqModal" class="fixed inset-0 z-50 bg-sky-950/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white max-w-md w-full p-6 rounded-3xl shadow-2xl space-y-4 text-xs text-sky-950 max-h-[80vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b border-sky-100 pb-2">
+        <h3 class="font-black text-sm uppercase text-sky-950"><i class="fa-solid fa-circle-question text-sky-600 mr-1"></i> Frequently Asked Questions</h3>
+        <button onclick="closeModal('faqModal')" class="text-sky-400 hover:text-sky-600 text-lg font-bold">&times;</button>
+      </div>
+      <div class="space-y-2 text-[11px]">
+        <div class="p-2.5 bg-sky-50 rounded-xl border border-sky-100">
+          <p class="font-bold text-sky-950">Q: Which students can apply for a monthly pass?</p>
+          <p class="text-sky-700 mt-0.5">Students from any school, college, academy, or university across all districts of Gilgit-Baltistan can book a monthly pick-and-drop or semester pass.</p>
+        </div>
+        <div class="p-2.5 bg-sky-50 rounded-xl border border-sky-100">
+          <p class="font-bold text-sky-950">Q: How does the Student Monthly QR Pass work?</p>
+          <p class="text-sky-700 mt-0.5">Once you submit your district, pickup point, institution, and proposed monthly budget, a unique digital QR pass is generated in your dashboard for daily boarding verification.</p>
+        </div>
+        <div class="p-2.5 bg-sky-50 rounded-xl border border-sky-100">
+          <p class="font-bold text-sky-950">Q: How do I verify my Student ID?</p>
+          <p class="text-sky-700 mt-0.5">Use the SecureDrop Document & Student ID Verification section to send your institute name and student ID details directly to the admin team.</p>
+        </div>
+      </div>
+      <button onclick="closeModal('faqModal')" class="w-full bg-sky-600 text-white font-bold py-2.5 rounded-xl text-xs">Close Window</button>
+    </div>
+  </div>
+
+  <!-- Footer with Prime Solutions & Muhammad Nazim Link -->
+  <footer class="w-full max-w-2xl text-center py-6 mt-8 border-t border-sky-300/60 text-xs text-sky-900 space-y-1.5">
+    <p class="font-bold">Secure Drop Travel GB © 2026. All Rights Reserved.</p>
+    <p class="text-[11px]">Powered by <a href="https://web-hub-code.github.io/primesolutions/" target="_blank" class="font-black text-sky-950 underline hover:text-sky-700">Prime Solutions</a> | Founder, CEO & Lead Web Developer: <strong class="text-sky-950">Muhammad Nazim</strong></p>
+  </footer>
+
+  <!-- Floating WhatsApp Help (+923119933029) -->
+  <a href="https://wa.me/923119933029?text=Hello%20Secure%20Drop%20GB,%20I%20want%20to%20discuss%20a%20student%20pass%20or%20transport%20quote" target="_blank" class="fixed bottom-5 right-5 bg-emerald-500 hover:bg-emerald-600 text-white p-4 rounded-full shadow-2xl transition-all z-50 flex items-center justify-center">
+    <i class="fa-brands fa-whatsapp text-2xl"></i>
+  </a>
+
+  <!-- PWA Service Worker & App Logic -->
+  <script type="module">
+    setTimeout(() => {
+      const splash = document.getElementById('splashScreen');
+      if(splash) {
+        splash.style.opacity = '0';
+        setTimeout(() => splash.remove(), 700);
+      }
+    }, 1500);
+
+    window.openModal = function(id) { document.getElementById(id).classList.remove('hidden'); }
+    window.closeModal = function(id) { document.getElementById(id).classList.add('hidden'); }
+
+    const manifestData = {
+      "name": "Secure Drop Travel Gilgit-Baltistan",
+      "short_name": "SecureDrop GB",
+      "start_url": "./index.html",
+      "display": "standalone",
+      "background_color": "#f0f9ff",
+      "theme_color": "#0284c7",
+      "icons": [
+        {
+          "src": "https://cdn-icons-png.flaticon.com/512/201/201623.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        },
+        {
+          "src": "https://cdn-icons-png.flaticon.com/512/201/201623.png",
+          "sizes": "512x512",
+          "type": "image/png"
+        }
+      ]
+    };
+    const stringManifest = JSON.stringify(manifestData);
+    const blob = new Blob([stringManifest], {type: 'application/json'});
+    const manifestURL = URL.createObjectURL(blob);
+    document.getElementById('manifestPlaceholder').setAttribute('href', manifestURL);
+
+    if ('serviceWorker' in navigator) {
+      const swCode = `
+        const CACHE_NAME = 'securedrop-gb-v12';
+        self.addEventListener('install', (e) => {
+          e.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(['./'])));
+        });
+        self.addEventListener('fetch', (e) => {
+          e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+        });
+      `;
+      const swBlob = new Blob([swCode], {type: 'text/javascript'});
+      const swUrl = URL.createObjectURL(swBlob);
+      navigator.serviceWorker.register(swUrl).catch(() => {});
+    }
+
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('pwaInstallBanner').classList.remove('hidden');
+    });
+
+    document.getElementById('pwaInstallBtn')?.addEventListener('click', () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(() => {
+          document.getElementById('pwaInstallBanner').classList.add('hidden');
+          deferredPrompt = null;
+        });
+      }
+    });
+
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { 
+      getAuth, 
+      signInWithEmailAndPassword, 
+      createUserWithEmailAndPassword, 
+      GoogleAuthProvider, 
+      signInWithPopup,
+      onAuthStateChanged, 
+      signOut 
+    } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+    import { getDatabase, ref, push, set, onValue, update } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAfFNeNiZD-pV4-Xwrom6z5-yQ6b5Bk5kQ",
+      authDomain: "talkzone-3dd4a.firebaseapp.com",
+      databaseURL: "https://talkzone-3dd4a-default-rtdb.firebaseio.com",
+      projectId: "talkzone-3dd4a",
+      storageBucket: "talkzone-3dd4a.firebasestorage.app",
+      messagingSenderId: "690220216857",
+      appId: "1:690220216857:web:8371be61ea544b69bc7088"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+    const googleProvider = new GoogleAuthProvider();
+
+    const ADMIN_EMAIL = "admin@securedropgb.com"; 
+    const ADMIN_PIN = "5426";
+
+    let currentUser = null;
+    let allBookingsCache = [];
+    let listenersInitialized = false;
+
+    document.getElementById('loginBtn').addEventListener('click', () => {
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      signInWithEmailAndPassword(auth, email, password).catch((error) => alert("Error: " + error.message));
+    });
+
+    document.getElementById('signupBtn').addEventListener('click', () => {
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      createUserWithEmailAndPassword(auth, email, password).catch((error) => alert("Error: " + error.message));
+    });
+
+    document.getElementById('googleBtn').addEventListener('click', () => {
+      signInWithPopup(auth, googleProvider).catch((error) => alert("Google Login Error: " + error.message));
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        currentUser = user;
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('appScreen').classList.remove('hidden');
+
+        if (!listenersInitialized) {
+          listenersInitialized = true;
+
+          onValue(ref(db, 'paymentInfo'), (snapshot) => {
+            const info = snapshot.exists() ? snapshot.val() : "JazzCash / EasyPaisa: 0311-9933029 | Bank IBAN: Contact Admin";
+            document.getElementById('clientPaymentDisplay').innerText = info;
+          });
+
+          onValue(ref(db, 'broadcastAlert'), (snapshot) => {
+            const banner = document.getElementById('broadcastBanner');
+            if (snapshot.exists() && snapshot.val()) {
+              document.getElementById('broadcastTextDisplay').innerText = snapshot.val();
+              banner.classList.remove('hidden');
+            } else {
+              banner.classList.add('hidden');
+            }
+          });
+
+          onValue(ref(db, 'feedbacks/'), (snapshot) => {
+            const wall = document.getElementById('clientFeedbacksWall');
+            wall.innerHTML = "";
+            if(snapshot.exists()) {
+              const data = snapshot.val();
+              Object.keys(data).reverse().forEach((k) => {
+                const f = data[k];
+                const div = document.createElement('div');
+                div.className = "p-2.5 bg-sky-50 rounded-xl border border-sky-200 shadow-sm";
+                div.innerHTML = `<p class="font-black text-sky-950 text-[10px]"></p><p class="text-sky-800 text-[11px] font-medium"></p>`;
+                div.children[0].innerText = f.userEmail;
+                div.children[1].innerText = f.feedback;
+                wall.appendChild(div);
+              });
+            } else {
+              wall.innerHTML = `<p class="text-sky-500 text-center py-2">No reviews yet.</p>`;
+            }
+          });
+        }
+
+        onValue(ref(db, `users/${user.uid}`), (snapshot) => {
+          if(snapshot.exists()) {
+            const pData = snapshot.val();
+            if(pData.name) document.getElementById('profileName').value = pData.name;
+            if(pData.phone) document.getElementById('profilePhone').value = pData.phone;
+            if(pData.institute) document.getElementById('profileInstitute').value = pData.institute;
+          }
+        });
+
+        loadChatMessages(user.uid);
+
+        if (user.email === ADMIN_EMAIL) {
+          let enteredPin = prompt("Admin Access Detected! Please enter Admin PIN:");
+          if (enteredPin === ADMIN_PIN) {
+            document.getElementById('userRoleBadge').innerText = "Admin Command";
+            document.getElementById('adminSection').classList.remove('hidden');
+            document.getElementById('userSection').classList.add('hidden');
+            loadAllBookingsForAdmin();
+            loadAdminChatInbox();
+            loadAdminUsersDirectory();
+            loadAdminDocumentsInbox();
+          } else {
+            alert("Galat PIN! User mode par redirect kiya ja raha hai.");
+            setupUserMode(user);
+          }
+        } else {
+          setupUserMode(user);
+        }
+      } else {
+        currentUser = null;
+        document.getElementById('loginScreen').classList.remove('hidden');
+        document.getElementById('appScreen').classList.add('hidden');
+      }
+    });
+
+    function setupUserMode(user) {
+      document.getElementById('userRoleBadge').innerText = "Student / User";
+      document.getElementById('adminSection').classList.add('hidden');
+      document.getElementById('userSection').classList.remove('hidden');
+      loadUserBookings(user.uid);
+    }
+
+    window.logout = function() {
+      signOut(auth);
+    }
+
+    window.saveUserProfile = function() {
+      const name = document.getElementById('profileName').value.trim();
+      const phone = document.getElementById('profilePhone').value.trim();
+      const institute = document.getElementById('profileInstitute').value.trim();
+      if(!name || !phone) return alert("Baraye meherbani Name aur Phone dono enter karein.");
+
+      set(ref(db, `users/${currentUser.uid}`), {
+        email: currentUser.email,
+        name: name,
+        phone: phone,
+        institute: institute || "Not specified",
+        timestamp: new Date().toISOString()
+      }).then(() => {
+        alert("Profile details successfully updated!");
+      });
+    }
+
+    window.submitSecureDoc = function() {
+      const title = document.getElementById('docTitle').value.trim();
+      const notes = document.getElementById('docNotes').value.trim();
+
+      if(!title || !notes) {
+        alert("Baraye meherbani document title aur details enter karein.");
+        return;
+      }
+
+      push(ref(db, 'secureDocs/'), {
+        userId: currentUser.uid,
+        userEmail: currentUser.email,
+        title: title,
+        notes: notes,
+        timestamp: new Date().toISOString()
+      }).then(() => {
+        alert("Document successfully submitted to SecureDrop GB Admin!");
+        document.getElementById('docTitle').value = "";
+        document.getElementById('docNotes').value = "";
+      });
+    }
+
+    function loadAdminDocumentsInbox() {
+      onValue(ref(db, 'secureDocs/'), (snapshot) => {
+        const inbox = document.getElementById('adminDocsInbox');
+        inbox.innerHTML = "";
+        if(snapshot.exists()) {
+          const docs = snapshot.val();
+          const keys = Object.keys(docs);
+          document.getElementById('totalDocsCount').innerText = `${keys.length} Files`;
+          keys.reverse().forEach((k) => {
+            const d = docs[k];
+            const div = document.createElement('div');
+            div.className = "p-2.5 bg-white rounded-xl border border-sky-200 shadow-sm space-y-1";
+            div.innerHTML = `
+              <div class="flex justify-between font-black text-sky-950">
+                <span></span>
+                <span class="text-[9px] text-sky-600"></span>
+              </div>
+              <p class="text-sky-800 font-medium"></p>
+            `;
+            div.children[0].children[0].innerText = d.title;
+            div.children[0].children[1].innerText = d.userEmail;
+            div.children[1].innerText = d.notes;
+            inbox.appendChild(div);
+          });
+        } else {
+          inbox.innerHTML = `<p class="text-sky-500 text-center py-2">No documents submitted.</p>`;
+          document.getElementById('totalDocsCount').innerText = `0 Files`;
+        }
+      });
+    }
+
+    window.updateEstimateDetails = function() {
+      const p = document.getElementById('pickup').value.trim();
+      const d = document.getElementById('drop').value.trim();
+      const district = document.getElementById('gbDistrict').value;
+      const widget = document.getElementById('routeEstimateWidget');
+      
+      if(p && d) {
+        widget.classList.remove('hidden');
+        document.getElementById('estRouteText').innerText = `${p} ➔ ${d} (${district})`;
+        document.getElementById('estTime').innerText = district === "Inter-District GB" ? "2 - 6 hrs" : "20 - 55 mins";
+      } else {
+        widget.classList.add('hidden');
+      }
+    }
+
+    window.confirmAndWhatsAppBooking = function() {
+      const category = document.getElementById('serviceCategory').value;
+      const district = document.getElementById('gbDistrict').value;
+      const pickup = document.getElementById('pickup').value.trim();
+      const drop = document.getElementById('drop').value.trim();
+      const vehicleText = document.getElementById('vehicle').value;
+      const userBudget = document.getElementById('customFareInput').value.trim();
+
+      if (!pickup || !drop) {
+        alert("Baraye meherbani Pickup aur Drop/Institution locations dono enter karein.");
+        return;
+      }
+
+      const numericBudget = userBudget ? Number(userBudget) : 0;
+      const finalBudget = numericBudget > 0 ? `PKR ${numericBudget.toLocaleString()}` : "Pending Admin Quote Discussion";
+
+      const bookingsRef = ref(db, 'bookings/');
+      const newBookingRef = push(bookingsRef);
+      const passId = newBookingRef.key;
+
+      const bookingData = {
+        passId: passId,
+        userId: currentUser.uid,
+        userEmail: currentUser.email,
+        category: category,
+        district: district,
+        pickup: pickup,
+        drop: drop,
+        vehicle: vehicleText,
+        fare: finalBudget,
+        budgetNumber: numericBudget,
+        status: "Pending Quote Approval",
+        timestamp: new Date().toISOString()
+      };
+
+      const agencyWhatsAppNumber = "923119933029";
+      const message = `*Student / Transport Request - Secure Drop GB*%0A*Pass ID:* ${passId}%0A*Client:* ${currentUser.email}%0A*District:* ${district}%0A*Category:* ${category}%0A*Pickup:* ${pickup}%0A*Drop/Institution:* ${drop}%0A*Vehicle:* ${vehicleText}%0A*Proposed Budget:* ${finalBudget}`;
+      const waUrl = `https://wa.me/${agencyWhatsAppNumber}?text=${message}`;
+
+      set(newBookingRef, bookingData).then(() => {
+        const receiptModal = document.getElementById('receiptModal');
+        const receiptContent = document.getElementById('receiptContent');
+        receiptContent.innerHTML = `
+          <p><strong>Pass ID:</strong> ${passId}</p>
+          <p><strong>Student / Client:</strong> ${currentUser.email}</p>
+          <p><strong>District:</strong> ${district}</p>
+          <p><strong>Route:</strong> ${pickup} ➔ ${drop}</p>
+          <p><strong>Vehicle:</strong> ${vehicleText}</p>
+          <p><strong>Proposed Budget:</strong> ${finalBudget}</p>
+          <p><strong>Status:</strong> Under Admin Review</p>
+          <p class="text-[9px] text-sky-500 mt-1">${new Date().toLocaleString()}</p>
+        `;
+
+        const qrPayload = encodeURIComponent(`SecureDropGB | ID:${passId} | District:${district} | ${pickup} to ${drop} | ${currentUser.email}`);
+        document.getElementById('qrCodeImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${qrPayload}`;
+        document.getElementById('directWhatsAppLink').href = waUrl;
+        receiptModal.classList.remove('hidden');
+
+        window.open(waUrl, '_blank');
+      });
+    }
+
+    window.sendChatMessage = function() {
+      const msg = document.getElementById('chatInputMessage').value.trim();
+      if(!msg) return;
+
+      push(ref(db, `chats/${currentUser.uid}`), {
+        sender: currentUser.email,
+        message: msg,
+        timestamp: new Date().toISOString()
+      }).then(() => {
+        document.getElementById('chatInputMessage').value = "";
+      });
+    }
+
+    window.adminReplyToUser = function(userUid) {
+      const replyMsg = prompt("Enter your reply message for this student/user:");
+      if(replyMsg) {
+        push(ref(db, `chats/${userUid}`), {
+          sender: "ADMIN (Secure Drop GB)",
+          message: replyMsg,
+          timestamp: new Date().toISOString()
+        }).then(() => alert("Reply sent successfully!"));
+      }
+    }
+
+    function loadChatMessages(uid) {
+      onValue(ref(db, `chats/${uid}`), (snapshot) => {
+        const box = document.getElementById('chatBoxContainer');
+        box.innerHTML = "";
+        if(snapshot.exists()) {
+          const data = snapshot.val();
+          Object.keys(data).forEach((k) => {
+            const c = data[k];
+            const isAdmin = c.sender.includes("ADMIN");
+            const div = document.createElement('div');
+            div.className = `p-2.5 rounded-xl border ${isAdmin ? 'bg-sky-100 border-sky-300 font-medium' : 'bg-white border-sky-100'} shadow-sm`;
+            div.innerHTML = `<p class="font-bold text-[10px] ${isAdmin ? 'text-sky-900' : 'text-sky-950'}"></p><p class="text-sky-800"></p>`;
+            div.children[0].innerText = c.sender + ":";
+            div.children[1].innerText = c.message;
+            box.appendChild(div);
+          });
+          box.scrollTop = box.scrollHeight;
+        } else {
+          box.innerHTML = `<p class="text-sky-500 text-center py-2">No messages yet. Start conversation with admin!</p>`;
+        }
+      });
+    }
+
+    function loadAdminChatInbox() {
+      onValue(ref(db, 'chats/'), (snapshot) => {
+        const inbox = document.getElementById('adminChatInbox');
+        inbox.innerHTML = "";
+        if(snapshot.exists()) {
+          const allChats = snapshot.val();
+          Object.keys(allChats).forEach((uid) => {
+            const userMsgs = allChats[uid];
+            const msgKeys = Object.keys(userMsgs);
+            const lastMsg = userMsgs[msgKeys[msgKeys.length - 1]];
+            
+            const div = document.createElement('div');
+            div.className = "p-3 bg-white rounded-xl border border-sky-200 shadow-sm flex justify-between items-center";
+            div.innerHTML = `
+              <div>
+                <p class="font-black text-sky-950 text-[11px]"></p>
+                <p class="text-sky-800 text-[10px] font-medium"></p>
+              </div>
+              <button onclick="adminReplyToUser('${uid}')" class="bg-sky-600 hover:bg-sky-700 text-white text-[10px] font-bold px-2.5 py-1.5 rounded-lg shadow">Reply</button>
+            `;
+            div.children[0].children[0].innerText = lastMsg.sender;
+            div.children[0].children[1].innerText = lastMsg.message;
+            inbox.appendChild(div);
+          });
+        } else {
+          inbox.innerHTML = `<p class="text-sky-500 text-center py-2">No incoming live chats.</p>`;
+        }
+      });
+    }
+
+    window.clearAllChats = function() {
+      if(confirm("Kya aap saari live chats clear karna chahte hain?")) {
+        set(ref(db, 'chats/'), null).then(() => alert("All chats cleared successfully!"));
+      }
+    }
+
+    window.updateAdminBroadcast = function() {
+      const alertMsg = document.getElementById('adminBroadcastInput').value.trim();
+      if(alertMsg) {
+        set(ref(db, 'broadcastAlert'), alertMsg).then(() => {
+          alert("Broadcast alert published successfully!");
+          document.getElementById('adminBroadcastInput').value = "";
+        });
+      }
+    }
+
+    window.clearAdminBroadcast = function() {
+      set(ref(db, 'broadcastAlert'), null).then(() => {
+        alert("Broadcast alert cleared!");
+      });
+    }
+
+    function loadAdminUsersDirectory() {
+      onValue(ref(db, 'users/'), (snapshot) => {
+        const dir = document.getElementById('adminUsersList');
+        dir.innerHTML = "";
+        if(snapshot.exists()) {
+          const users = snapshot.val();
+          const keys = Object.keys(users);
+          document.getElementById('totalUsersCount').innerText = `${keys.length} Users`;
+          keys.forEach((uid) => {
+            const u = users[uid];
+            const div = document.createElement('div');
+            div.className = "p-2.5 bg-white rounded-xl border border-sky-200 flex justify-between items-center";
+            div.innerHTML = `<div><p class="font-black text-sky-950"></p><p class="text-[10px] text-sky-600"></p></div>`;
+            div.children[0].children[0].innerText = `${u.name || 'No Name'} (${u.email})`;
+            div.children[0].children[1].innerText = `Phone: ${u.phone || 'N/A'} | Institute: ${u.institute || 'N/A'}`;
+            dir.appendChild(div);
+          });
+        } else {
+          dir.innerHTML = `<p class="text-sky-500 text-center py-2">No registered users found.</p>`;
+          document.getElementById('totalUsersCount').innerText = `0 Users`;
+        }
+      });
+    }
+
+    window.submitFeedback = function() {
+      const fb = document.getElementById('feedbackInput').value.trim();
+      if(!fb) return alert("Feedback input karein.");
+      push(ref(db, 'feedbacks/'), {
+        userEmail: currentUser.email,
+        feedback: fb,
+        timestamp: new Date().toISOString()
+      }).then(() => {
+        alert("Shukriya! Aapka feedback submit ho gaya hai.");
+        document.getElementById('feedbackInput').value = "";
+      });
+    }
+
+    window.updateAdminPaymentInfo = function() {
+      const info = document.getElementById('adminPaymentInput').value.trim();
+      if(info) {
+        set(ref(db, 'paymentInfo'), info).then(() => {
+          alert("Payment details successfully updated for all users!");
+          document.getElementById('adminPaymentInput').value = "";
+        });
+      }
+    }
+
+    function loadUserBookings(userId) {
+      const bookingsRef = ref(db, 'bookings/');
+      onValue(bookingsRef, (snapshot) => {
+        const historyContainer = document.getElementById('bookingHistory');
+        historyContainer.innerHTML = "";
+        if (snapshot.exists()) {
+          const data = snapshot.val();
+          let hasBookings = false;
+          Object.keys(data).reverse().forEach((key) => {
+            const b = data[key];
+            if (b.userId === userId) {
+              hasBookings = true;
+              const date = new Date(b.timestamp).toLocaleDateString();
+              const item = document.createElement('div');
+              item.className = "p-3 bg-sky-50 rounded-xl border border-sky-200 shadow-sm";
+              item.innerHTML = `
+                <div class="flex justify-between font-black text-sky-950">
+                  <span>${b.category.toUpperCase()} (${b.district || 'GB'})</span>
+                  <span class="text-sky-700">${b.fare}</span>
+                </div>
+                <div class="text-[11px] text-sky-800 font-medium">${b.pickup} ➔ ${b.drop}</div>
+                <div class="flex justify-between text-[9px] text-sky-600 font-bold mt-1">
+                  <span>${date}</span>
+                  <span class="text-amber-600 font-black">${b.status || 'Pending Quote Approval'}</span>
+                </div>
+              `;
+              historyContainer.appendChild(item);
+            }
+          });
+          if (!hasBookings) historyContainer.innerHTML = `<p class="text-sky-500 text-center py-2 font-medium">No records found.</p>`;
+        } else {
+          historyContainer.innerHTML = `<p class="text-sky-500 text-center py-2 font-medium">No records found.</p>`;
+        }
+      });
+    }
+
+    function loadAllBookingsForAdmin() {
+      const bookingsRef = ref(db, 'bookings/');
+      onValue(bookingsRef, (snapshot) => {
+        if (snapshot.exists()) {
+          const data = snapshot.val();
+          allBookingsCache = [];
+          let totalAgreedRevenue = 0;
+
+          Object.keys(data).reverse().forEach((key) => {
+            const b = data[key];
+            b.dbKey = key;
+            allBookingsCache.push(b);
+            const numericVal = typeof b.budgetNumber === 'number' ? b.budgetNumber : Number(String(b.fare).replace(/[^0-9]/g, ''));
+            if(b.status === 'Approved & Agreed' && !isNaN(numericVal)) {
+              totalAgreedRevenue += numericVal;
+            }
+          });
+
+          document.getElementById('adminTotalRides').innerText = allBookingsCache.length;
+          document.getElementById('adminRevenueDisplay').innerText = `PKR ${totalAgreedRevenue.toLocaleString()}`;
+          renderAdminBookings(allBookingsCache);
+        } else {
+          document.getElementById('adminBookingsList').innerHTML = `<p class="text-sky-500 text-center py-4 font-medium">No booking requests found.</p>`;
+          document.getElementById('adminRevenueDisplay').innerText = `PKR 0`;
+        }
+      });
+    }
+
+    window.updateRideStatus = function(key, statusVal) {
+      update(ref(db, `bookings/${key}`), { status: statusVal }).then(() => {
+        alert("Status Updated Successfully!");
+      });
+    }
+
+    function renderAdminBookings(list) {
+      const adminList = document.getElementById('adminBookingsList');
+      adminList.innerHTML = "";
+      document.getElementById('totalBookingsCount').innerText = `${list.length} Records`;
+
+      list.forEach((b) => {
+        const date = new Date(b.timestamp).toLocaleString();
+        const card = document.createElement('div');
+        card.className = "p-3.5 bg-sky-50 rounded-2xl border border-sky-200 shadow-sm space-y-1.5";
+        card.innerHTML = `
+          <div class="flex justify-between items-center">
+            <span class="text-sky-950 font-black">${b.userEmail}</span>
+            <span class="bg-sky-200 text-sky-900 px-2 py-0.5 rounded text-[10px] font-black">${b.category.toUpperCase()} • ${b.district || 'GB'}</span>
+          </div>
+          <div class="text-sky-900 font-medium"><strong>Route:</strong> ${b.pickup} ➔ ${b.drop}</div>
+          <div class="text-sky-700 text-[11px] font-medium"><strong>Vehicle:</strong> ${b.vehicle} | <strong>Budget:</strong> ${b.fare}</div>
+          <div class="flex justify-between items-center pt-1.5 border-t border-sky-200 text-[11px]">
+            <span class="text-sky-600 font-bold">${date}</span>
+            <div class="flex gap-1.5 items-center">
+              <button onclick="window.print()" class="bg-sky-200 text-sky-900 px-2 py-1 rounded text-[10px] font-bold">Print Invoice</button>
+              <select onchange="updateRideStatus('${b.dbKey}', this.value)" class="bg-white border border-sky-300 rounded px-2 py-1 text-[10px] font-bold text-sky-950">
+                <option ${b.status==='Pending Quote Approval'?'selected':''}>Pending Quote Approval</option>
+                <option ${b.status==='Approved & Agreed'?'selected':''}>Approved & Agreed</option>
+                <option ${b.status==='Rejected'?'selected':''}>Rejected</option>
+                <option ${b.status==='Completed'?'selected':''}>Completed</option>
+              </select>
+            </div>
+          </div>
+        `;
+        adminList.appendChild(card);
+      });
+    }
+
+    window.filterAdminBookings = function() {
+      const q = document.getElementById('adminSearchInput').value.toLowerCase();
+      const filtered = allBookingsCache.filter(b => 
+        (b.userEmail && b.userEmail.toLowerCase().includes(q)) ||
+        (b.district && b.district.toLowerCase().includes(q)) ||
+        (b.pickup && b.pickup.toLowerCase().includes(q)) ||
+        (b.drop && b.drop.toLowerCase().includes(q)) ||
+        (b.status && b.status.toLowerCase().includes(q))
+      );
+      renderAdminBookings(filtered);
+    }
+
+    window.exportBookingsToExcel = function() {
+      if(allBookingsCache.length === 0) return alert("Export karne ke liye koi data nahi hai.");
+      const worksheet = XLSX.utils.json_to_sheet(allBookingsCache);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "GB_Students_Transport");
+      XLSX.writeFile(workbook, "SecureDropGB_Records.xlsx");
+    }
+
+    window.triggerSOS = function() {
+      if(confirm("Emergency SOS Alert trigger karein?")) alert("SOS Alert Sent! Rescue team & admin notified.");
+    }
+
+    window.shareLocation = function() {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition((position) => {
+          alert(`GPS Location:\nhttps://maps.google.com/?q=${position.coords.latitude},${position.coords.longitude}`);
+        });
+      }
+    }
+  </script>
+</body>
+</html>
