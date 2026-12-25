@@ -56,7 +56,9 @@ function App(){
   const updateField=(e)=>setForm(p=>({...p,[e.target.name]:e.target.value}));
   const waMessage=useMemo(()=>`Assalam-o-Alaikum SecureDrop! I would like to enquire about a seat.\n\nName: ${form.fullName}\nPhone: ${form.phone}\nCategory: ${form.category}\nPickup: ${form.pickup}\nDrop-off: ${form.dropoff}\nShift: ${form.shift}\nSeats: ${form.seats}\nPayment choice: ${form.paymentMethod==='cash'?'Cash paid directly to driver':'Online transfer'}\nNotes: ${form.notes||'None'}`,[form]);
   async function submitBooking(e){
-    e.preventDefault(); setBusy(true); setNotice('');
+    e.preventDefault();
+    if(!user){ setNotice('Please sign in or create a customer account before booking so you can track your request.'); setAuthMode('login'); setShowLogin(true); return; }
+    setBusy(true); setNotice('');
     const booking={...form,...(user?{userId:user.uid,email:user.email||''}:{}),status:'pending',paymentStatus:form.paymentMethod==='cash'?'awaiting_cash':'awaiting_online',createdAt:Date.now()};
     try {
       const bookingRef=push(ref(database,'bookings'));
