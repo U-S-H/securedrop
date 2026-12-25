@@ -70,3 +70,11 @@
 .stepsGrid h3{font:700 17px Manrope;color:#173e33;margin:25px 0 9px}
 .stepsGrid p{font-size:11px;line-height:1.8;color:#7a857d;margin:0;max-width:280px}
 @media(max-width:650px){.journeySteps{padding:65px 0}.stepsHeading{display:block}.stepsHeading>p{margin-top:18px}.stepsGrid{grid-template-columns:1fr}.stepsGrid article{min-height:185px}.stepsGrid h3{margin-top:18px}}
+
+
+.customerPayInstructions{padding:15px;background:#f3f5ef;border:1px solid #e1e8dc;color:#294b3c;font-size:12px;line-height:1.7}
+.customerPayInstructions p{margin:3px 0}.customerPayInstructions small{color:#718078}
+.paymentReviewList article{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:17px 20px;border-bottom:1px solid #e9eee7;background:white}
+.paymentReviewInfo{display:grid;gap:5px;min-width:0}.paymentReviewInfo b{font:700 13px Manrope;color:#173e33}.paymentReviewInfo small{font-size:10px;color:#78847c}.paymentReviewInfo a{font-size:11px;color:#936f36;text-decoration:underline}
+.paymentReviewActions{display:flex;gap:8px;flex-wrap:wrap}.paymentReviewActions button{padding:9px 13px;font-size:10px}
+@media(max-width:650px){.paymentReviewList article{align-items:flex-start;flex-direction:column}.paymentReviewActions{width:100%}}
