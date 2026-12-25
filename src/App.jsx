@@ -31,6 +31,8 @@ function App(){
   const [form,setForm]=useState({fullName:'',phone:'',category:categories[0],pickup:areas[0],dropoff:'',shift:shifts[0],seats:'1',paymentMethod:'cash',notes:''});
   const [login,setLogin]=useState({email:'',password:''});
   const [showLogin,setShowLogin]=useState(false);
+  const [booting,setBooting]=useState(true);
+  useEffect(()=>{ const timer=window.setTimeout(()=>setBooting(false),1400); return ()=>window.clearTimeout(timer); },[]);
 
   useEffect(()=>onAuthStateChanged(auth,async current=>{
     setUser(current);
@@ -83,7 +85,9 @@ function App(){
     } catch(err) { setNotice(err.code==='auth/email-already-in-use'?'This email already has an account. Please sign in.':err.code==='auth/weak-password'?'Password must be at least 6 characters.':'Could not sign in or create account. Check details and Firebase Authentication settings.'); }
     finally { setBusy(false); }
   }
-  async function changeStatus(id,status){ await update(ref(database,`bookings/${id}`),{status,updatedAt:Date.now()}); }\n  async function changePaymentStatus(id,paymentStatus){ await update(ref(database,`bookings/${id}`),{paymentStatus,paymentUpdatedAt:Date.now()}); }\n  async function changeAdminCredentials({currentPassword,newEmail,newPassword}){
+  async function changeStatus(id,status){ await update(ref(database,`bookings/${id}`),{status,updatedAt:Date.now()}); }
+  async function changePaymentStatus(id,paymentStatus){ await update(ref(database,`bookings/${id}`),{paymentStatus,paymentUpdatedAt:Date.now()}); }
+  async function changeAdminCredentials({currentPassword,newEmail,newPassword}){
     if(!auth.currentUser?.email) throw new Error('Admin account email unavailable.');
     const credential=EmailAuthProvider.credential(auth.currentUser.email,currentPassword);
     await reauthenticateWithCredential(auth.currentUser,credential);
@@ -93,6 +97,7 @@ function App(){
   const scrollTo=(id)=>{setMenu(false);document.getElementById(id)?.scrollIntoView({behavior:'smooth'});};
 
   return <div>
+    {booting&&<div className="welcomeLoader" role="status" aria-label="Welcome to SecureDrop"><div className="loaderMark"><ShieldCheck size={34}/></div><div className="loaderWord">SECURE<span>DROP</span></div><p>SAFE RIDES. PEACE OF MIND.</p><div className="loaderTrack"><span/></div><small>WELCOME TO GILGIT</small></div>}
     <div className="topline"><div className="wrap topinner"><span><MapPin size={14}/> Main Gate KIU, Nomal Road, Gilgit</span><span><Phone size={14}/> +92 311 9933029</span></div></div>
     <header className="header"><div className="wrap nav">
       <a className="brand" href="#"><span className="brandmark"><ShieldCheck size={25}/></span><span>SECURE<span className="gold">DROP</span><small>SAFE RIDES. PEACE OF MIND.</small></span></a>
@@ -124,7 +129,8 @@ function App(){
         <label className="wide">Rider category<select name="category" value={form.category} onChange={updateField}>{categories.map(x=><option key={x}>{x}</option>)}</select></label>
         <label>Pickup area<select name="pickup" value={form.pickup} onChange={updateField}>{areas.map(x=><option key={x}>{x}</option>)}</select></label><label>Drop-off point<input name="dropoff" value={form.dropoff} onChange={updateField} placeholder="Where are you going?" required/></label>
         <label>Preferred shift<select name="shift" value={form.shift} onChange={updateField}>{shifts.map(x=><option key={x}>{x}</option>)}</select></label><label>Number of seats<select name="seats" value={form.seats} onChange={updateField}>{[1,2,3,4,5,6].map(x=><option key={x}>{x}</option>)}</select></label>
-        <label className="wide">Payment preference<select name="paymentMethod" value={form.paymentMethod} onChange={updateField}><option value="cash">Cash — pay directly to the driver</option><option value="online">Online transfer — share transaction proof</option></select></label>\n        <label className="wide">Additional instructions <textarea name="notes" value={form.notes} onChange={updateField} placeholder="Any timing or travel details we should know?"/></label></div>
+        <label className="wide">Payment preference<select name="paymentMethod" value={form.paymentMethod} onChange={updateField}><option value="cash">Cash — pay directly to the driver</option><option value="online">Online transfer — share transaction proof</option></select></label>
+        <label className="wide">Additional instructions <textarea name="notes" value={form.notes} onChange={updateField} placeholder="Any timing or travel details we should know?"/></label></div>
         <button className="primary submit" disabled={busy}>{busy?'Sending request…':'Submit booking request'} <ArrowRight size={18}/></button><p className="formDisclaimer">Submitting sends your enquiry to SecureDrop and opens WhatsApp for confirmation. Choose cash to pay the driver directly, or online transfer and share proof with our team. Booking and payment are confirmed by SecureDrop.</p>{notice&&<p className="notice" role="status">{notice}</p>}
       </form></div></section>
 
