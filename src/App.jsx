@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { EmailAuthProvider, onAuthStateChanged, createUserWithEmailAndPassword, reauthenticateWithCredential, signInWithEmailAndPassword, signOut, updatePassword, verifyBeforeUpdateEmail, updateProfile } from 'firebase/auth';
 import { equalTo, get, onValue, orderByChild, push, query, ref, set, update } from 'firebase/database';
+import { getDownloadURL, ref as storageRef, uploadBytes } from 'firebase/storage';
 import { ArrowRight, ShieldCheck, Clock3, MapPin, Users, Menu, X, Phone, Instagram, Facebook, CheckCircle2, CarFront, HeartHandshake, LifeBuoy, ChevronDown, LockKeyhole, LogOut, CalendarDays } from 'lucide-react';
-import { auth, database } from './firebase';
+import { auth, database, storage } from './firebase';
 import AdminWorkspace from './AdminWorkspace.jsx';
 
 const WHATSAPP = '923119933029';
@@ -28,11 +29,15 @@ function App(){
   const [authMode,setAuthMode]=useState('login');
   const [registerName,setRegisterName]=useState('');
   const [bookings,setBookings]=useState([]);
-  const [form,setForm]=useState({fullName:'',phone:'',category:categories[0],pickup:areas[0],dropoff:'',shift:shifts[0],seats:'1',paymentMethod:'cash',notes:''});
+  const [form,setForm]=useState({fullName:'',phone:'',category:categories[0],pickup:areas[0],dropoff:'',shift:shifts[0],seats:'1',paymentMethod:'cash',paymentAmount:'',transactionId:'',notes:''});
   const [login,setLogin]=useState({email:'',password:''});
   const [showLogin,setShowLogin]=useState(false);
   const [booting,setBooting]=useState(true);
+  const [paymentMethods,setPaymentMethods]=useState([]);
+  const [paymentProof,setPaymentProof]=useState(null);
   useEffect(()=>{ const timer=window.setTimeout(()=>setBooting(false),1400); return ()=>window.clearTimeout(timer); },[]);
+
+  useEffect(()=>onValue(ref(database,'paymentMethods'),snap=>setPaymentMethods(Object.entries(snap.val()||{}).map(([id,m])=>({id,...m})).filter(m=>m.active!==false))),[]);
 
   useEffect(()=>onAuthStateChanged(auth,async current=>{
     setUser(current);
@@ -61,13 +66,21 @@ function App(){
     e.preventDefault();
     if(!user){ setNotice('Please sign in or create a customer account before booking so you can track your request.'); setAuthMode('login'); setShowLogin(true); return; }
     setBusy(true); setNotice('');
-    const booking={...form,...(user?{userId:user.uid,email:user.email||''}:{}),status:'pending',paymentStatus:form.paymentMethod==='cash'?'awaiting_cash':'awaiting_online',createdAt:Date.now()};
+    if(form.paymentMethod!=='cash' && (!form.paymentAmount || Number(form.paymentAmount)<=0 || !form.transactionId.trim() || !paymentProof)){ setNotice('Online payment ke liye amount, transaction/reference ID aur proof file zaroori hain.'); setBusy(false); return; }
+    const booking={...form,...(user?{userId:user.uid,email:user.email||''}:{}),status:'pending',paymentStatus:form.paymentMethod==='cash'?'awaiting_cash':'proof_uploading',createdAt:Date.now()};
     try {
       const bookingRef=push(ref(database,'bookings'));
       await set(bookingRef,booking);
-      setNotice('Your request has been saved. WhatsApp will open so you can confirm the details with our team.');
+      if(form.paymentMethod!=='cash'){
+        const safeName=paymentProof.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+        const fileRef=storageRef(storage,`paymentProofs/${user.uid}/${bookingRef.key}/${Date.now()}_${safeName}`);
+        await uploadBytes(fileRef,paymentProof,{contentType:paymentProof.type});
+        const proofUrl=await getDownloadURL(fileRef);
+        await update(bookingRef,{paymentStatus:'under_review',paymentProofUrl:proofUrl,paymentProofPath:fileRef.fullPath,paymentAmount:Number(form.paymentAmount),transactionId:form.transactionId.trim(),paymentSubmittedAt:Date.now()});
+      }
+      setNotice('Your booking and payment details have been submitted. SecureDrop admin will review the payment proof.');
       window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(waMessage)}`,'_blank','noopener,noreferrer');
-      setForm({fullName:'',phone:'',category:categories[0],pickup:areas[0],dropoff:'',shift:shifts[0],seats:'1',paymentMethod:'cash',notes:''});
+      setForm({fullName:'',phone:'',category:categories[0],pickup:areas[0],dropoff:'',shift:shifts[0],seats:'1',paymentMethod:'cash',paymentAmount:'',transactionId:'',notes:''}); setPaymentProof(null);
     } catch(err) {
       setNotice('We could not save your request to the booking system. Please contact us on WhatsApp to book directly.');
       window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(waMessage)}`,'_blank','noopener,noreferrer');
@@ -131,7 +144,8 @@ function App(){
         <label className="wide">Rider category<select name="category" value={form.category} onChange={updateField}>{categories.map(x=><option key={x}>{x}</option>)}</select></label>
         <label>Pickup area<select name="pickup" value={form.pickup} onChange={updateField}>{areas.map(x=><option key={x}>{x}</option>)}</select></label><label>Drop-off point<input name="dropoff" value={form.dropoff} onChange={updateField} placeholder="Where are you going?" required/></label>
         <label>Preferred shift<select name="shift" value={form.shift} onChange={updateField}>{shifts.map(x=><option key={x}>{x}</option>)}</select></label><label>Number of seats<select name="seats" value={form.seats} onChange={updateField}>{[1,2,3,4,5,6].map(x=><option key={x}>{x}</option>)}</select></label>
-        <label className="wide">Payment preference<select name="paymentMethod" value={form.paymentMethod} onChange={updateField}><option value="cash">Cash — pay directly to the driver</option><option value="online">Online transfer — share transaction proof</option></select></label>
+        <label className="wide">Payment preference<select name="paymentMethod" value={form.paymentMethod} onChange={updateField}><option value="cash">Cash — pay directly to the driver</option>{paymentMethods.map(m=><option key={m.id} value={m.id}>{m.label||m.name||'Online transfer'}</option>)}{paymentMethods.length===0&&<option value="online">Online transfer — share transaction proof</option>}</select></label>
+        {form.paymentMethod!=='cash'&&<><div className="wide customerPayInstructions"><b>Transfer instructions</b>{paymentMethods.find(m=>m.id===form.paymentMethod)?.bankName&&<p>Bank: {paymentMethods.find(m=>m.id===form.paymentMethod).bankName}</p>}{paymentMethods.find(m=>m.id===form.paymentMethod)?.accountTitle&&<p>Account title: {paymentMethods.find(m=>m.id===form.paymentMethod).accountTitle}</p>}{paymentMethods.find(m=>m.id===form.paymentMethod)?.accountNumber&&<p>Account / IBAN: {paymentMethods.find(m=>m.id===form.paymentMethod).accountNumber}</p>}{paymentMethods.find(m=>m.id===form.paymentMethod)?.instructions&&<p>{paymentMethods.find(m=>m.id===form.paymentMethod).instructions}</p>}<small>Payment approval SecureDrop admin ki verification ke baad hogi.</small></div><label>Amount paid (PKR)<input type="number" min="1" step="1" name="paymentAmount" value={form.paymentAmount} onChange={updateField} required/></label><label>Transaction / reference ID<input name="transactionId" value={form.transactionId} onChange={updateField} required placeholder="Bank / wallet reference"/></label><label className="wide">Payment proof (image or PDF)<input type="file" accept="image/*,application/pdf" onChange={e=>setPaymentProof(e.target.files?.[0]||null)} required/><small>Max 5 MB. File Firebase Storage mein upload hogi; Base64 use nahi hota.</small></label></>}
         <label className="wide">Additional instructions <textarea name="notes" value={form.notes} onChange={updateField} placeholder="Any timing or travel details we should know?"/></label></div>
         <button className="primary submit" disabled={busy}>{busy?'Sending request…':'Submit booking request'} <ArrowRight size={18}/></button><p className="formDisclaimer">Submitting sends your enquiry to SecureDrop and opens WhatsApp for confirmation. Choose cash to pay the driver directly, or online transfer and share proof with our team. Booking and payment are confirmed by SecureDrop.</p>{notice&&<p className="notice" role="status">{notice}</p>}
       </form></div></section>
@@ -149,7 +163,7 @@ function App(){
 
     {showLogin&&<div className="modalBackdrop" onClick={()=>setShowLogin(false)}><form className="modal" onClick={e=>e.stopPropagation()} onSubmit={doLogin}><button type="button" className="modalClose" onClick={()=>setShowLogin(false)}><X/></button><div className="eyebrow dark">SECUREDROP TEAM</div><h3>{authMode==='register'?'Create customer account':'Sign in to SecureDrop'}</h3>{authMode==='register'&&<label>Full name<input value={registerName} onChange={e=>setRegisterName(e.target.value)} required/></label>}<label>Email<input type="email" value={login.email} onChange={e=>setLogin({...login,email:e.target.value})} required/></label><label>Password<input type="password" value={login.password} onChange={e=>setLogin({...login,password:e.target.value})} required/></label><button className="primary submit" disabled={busy}>{busy?'Please wait…':authMode==='register'?'Create account':'Sign in'} <ArrowRight size={17}/></button><small>Admin accounts open the admin dashboard. Customer accounts open the customer area. Admin access is granted separately.</small><button type="button" className="textlink" onClick={()=>setAuthMode(authMode==='register'?'login':'register')}>{authMode==='register'?'Already have an account? Sign in':'New to SecureDrop? Create an account'}</button></form></div>}
 
-    {customerOpen&&user&&!admin&&<div className="modalBackdrop customerBackdrop"><section className="modal customerDashboard"><button type="button" className="modalClose" onClick={()=>setCustomerOpen(false)}><X/></button><div className="eyebrow dark">CUSTOMER AREA</div><h3>Welcome{user.displayName?`, ${user.displayName}`:''}</h3><p>{user.email}</p><h4>Your bookings</h4>{customerBookings.length===0?<p className="empty">Your account-linked bookings will appear here. Sign in before booking to see your request here.</p>:customerBookings.map(b=><article className="customerBooking" key={b.id}><b>{b.pickup} → {b.dropoff}</b><small>{b.category} · {b.shift} · {b.seats} seat(s)</small><small>Booking: {b.status} · Payment: {b.paymentStatus||'pending'}</small><small>{b.paymentMethod==='online'?'Online transfer':'Cash to driver'}</small></article>)}<button className="secondary" onClick={()=>{setCustomerOpen(false);signOut(auth)}}>Sign out</button></section></div>}
+    {customerOpen&&user&&!admin&&<div className="modalBackdrop customerBackdrop"><section className="modal customerDashboard"><button type="button" className="modalClose" onClick={()=>setCustomerOpen(false)}><X/></button><div className="eyebrow dark">CUSTOMER AREA</div><h3>Welcome{user.displayName?`, ${user.displayName}`:''}</h3><p>{user.email}</p><h4>Your bookings</h4>{customerBookings.length===0?<p className="empty">Your account-linked bookings will appear here. Sign in before booking to see your request here.</p>:customerBookings.map(b=><article className="customerBooking" key={b.id}><b>{b.pickup} → {b.dropoff}</b><small>{b.category} · {b.shift} · {b.seats} seat(s)</small><small>Booking: {b.status} · Payment: {b.paymentStatus||'pending'}</small><small>{b.paymentMethod==='cash'?'Cash to driver':`Online payment · PKR ${b.paymentAmount||'—'} · ${b.paymentStatus||'pending'}`}</small><small>{b.transactionId?`Reference: ${b.transactionId}`:''}</small></article>)}<button className="secondary" onClick={()=>{setCustomerOpen(false);signOut(auth)}}>Sign out</button></section></div>}
     {adminOpen&&admin&&<AdminWorkspace bookings={bookings} changeStatus={changeStatus} changePaymentStatus={changePaymentStatus} currentUser={user} changeCredentials={changeAdminCredentials} onClose={()=>setAdminOpen(false)} onSignOut={()=>signOut(auth)}/>}
     {adminOpen&&user&&!admin&&<div className="adminDenied"><button onClick={()=>setAdminOpen(false)}><X/></button><h3>Admin permission required</h3><p>This account is signed in, but it is not listed as an active SecureDrop admin.</p></div>}
   </div>
