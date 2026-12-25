@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { EmailAuthProvider, onAuthStateChanged, createUserWithEmailAndPassword, reauthenticateWithCredential, signInWithEmailAndPassword, signOut, updateEmail, updatePassword, updateProfile } from 'firebase/auth';
+import { EmailAuthProvider, onAuthStateChanged, createUserWithEmailAndPassword, reauthenticateWithCredential, signInWithEmailAndPassword, signOut, updatePassword, verifyBeforeUpdateEmail, updateProfile } from 'firebase/auth';
 import { equalTo, get, onValue, orderByChild, push, query, ref, set, update } from 'firebase/database';
 import { ArrowRight, ShieldCheck, Clock3, MapPin, Users, Menu, X, Phone, Instagram, Facebook, CheckCircle2, CarFront, HeartHandshake, LifeBuoy, ChevronDown, LockKeyhole, LogOut, CalendarDays } from 'lucide-react';
 import { auth, database } from './firebase';
@@ -87,7 +87,7 @@ function App(){
     if(!auth.currentUser?.email) throw new Error('Admin account email unavailable.');
     const credential=EmailAuthProvider.credential(auth.currentUser.email,currentPassword);
     await reauthenticateWithCredential(auth.currentUser,credential);
-    if(newEmail && newEmail!==auth.currentUser.email) await updateEmail(auth.currentUser,newEmail);
+    if(newEmail && newEmail!==auth.currentUser.email) await verifyBeforeUpdateEmail(auth.currentUser,newEmail);
     if(newPassword) await updatePassword(auth.currentUser,newPassword);
   }
   const scrollTo=(id)=>{setMenu(false);document.getElementById(id)?.scrollIntoView({behavior:'smooth'});};
