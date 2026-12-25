@@ -1,0 +1,17 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /paymentProofs/{userId}/{bookingId}/{fileName} {
+      // Customers may upload only into their own UID folder.
+      allow create, update: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.size < 5 * 1024 * 1024
+        && (request.resource.contentType.matches('image/.*')
+          || request.resource.contentType == 'application/pdf');
+      // Customers can read their own uploads. Admin review uses the
+      // Firebase download URL saved on the admin-protected booking record.
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow delete: if false;
+    }
+  }
+}
