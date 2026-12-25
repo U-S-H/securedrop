@@ -3,6 +3,7 @@ import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebas
 import { get, onValue, push, ref, set, update } from 'firebase/database';
 import { ArrowRight, ShieldCheck, Clock3, MapPin, Users, Menu, X, Phone, Instagram, Facebook, CheckCircle2, CarFront, HeartHandshake, LifeBuoy, ChevronDown, LockKeyhole, LogOut, CalendarDays } from 'lucide-react';
 import { auth, database } from './firebase';
+import AdminWorkspace from './AdminWorkspace.jsx';
 
 const WHATSAPP = '923119933029';
 const areas = ['KIU Main Gate','Jutial','Konodas','Kashrote','Zulfiqarabad','Sakwar','Nomal Road','Danyore','Other Area'];
@@ -117,7 +118,7 @@ function App(){
 
     {showLogin&&<div className="modalBackdrop" onClick={()=>setShowLogin(false)}><form className="modal" onClick={e=>e.stopPropagation()} onSubmit={doLogin}><button type="button" className="modalClose" onClick={()=>setShowLogin(false)}><X/></button><div className="eyebrow dark">SECUREDROP TEAM</div><h3>Admin sign in</h3><label>Email<input type="email" value={login.email} onChange={e=>setLogin({...login,email:e.target.value})} required/></label><label>Password<input type="password" value={login.password} onChange={e=>setLogin({...login,password:e.target.value})} required/></label><button className="primary submit" disabled={busy}>Sign in <ArrowRight size={17}/></button><small>Admin access is restricted to accounts listed in the Firebase admins collection.</small></form></div>}
 
-    {adminOpen&&admin&&<div className="adminPanel"><div className="adminHead"><div><span className="eyebrow dark">SECUREDROP OPERATIONS</span><h2>Booking enquiries</h2></div><div><button className="secondary" onClick={()=>setAdminOpen(false)}>Close</button> <button className="secondary" onClick={()=>signOut(auth)}><LogOut size={15}/> Sign out</button></div></div><div className="adminStats"><div><b>{bookings.length}</b><small>Total enquiries</small></div><div><b>{bookings.filter(b=>b.status==='pending').length}</b><small>Pending</small></div><div><b>{bookings.filter(b=>b.status==='confirmed').length}</b><small>Confirmed</small></div></div><div className="tableWrap"><table><thead><tr><th>Passenger</th><th>Route</th><th>Shift</th><th>Seats</th><th>Status</th><th>Update</th></tr></thead><tbody>{bookings.map(b=><tr key={b.id}><td><b>{b.fullName}</b><small>{b.phone}</small><small>{b.category}</small></td><td>{b.pickup} → {b.dropoff}</td><td>{b.shift}</td><td>{b.seats}</td><td><span className={'status '+b.status}>{b.status}</span></td><td><select value={b.status||'pending'} onChange={e=>changeStatus(b.id,e.target.value)}><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="cancelled">Cancelled</option></select></td></tr>)}</tbody></table>{bookings.length===0&&<p className="empty">No booking enquiries yet.</p>}</div></div>}
+    {adminOpen&&admin&&<AdminWorkspace bookings={bookings} changeStatus={changeStatus} onClose={()=>setAdminOpen(false)} onSignOut={()=>signOut(auth)}/>}
     {adminOpen&&user&&!admin&&<div className="adminDenied"><button onClick={()=>setAdminOpen(false)}><X/></button><h3>Admin permission required</h3><p>This account is signed in, but it is not listed as an active SecureDrop admin.</p></div>}
   </div>
 }
