@@ -36,17 +36,33 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main id="startup-loader" role="status" aria-live="polite">
+        <div class="startup-mark" aria-hidden="true"><svg viewBox="0 0 48 48" width="30" height="30" fill="none"><path d="M24 4 40 10v12c0 10-6.8 17.4-16 22C14.8 39.4 8 32 8 22V10L24 4Z" stroke="currentColor" stroke-width="2.4"/><path d="m16 24 5 5 11-12" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="startup-name">Secure<span>Drop</span></div>
+        <p>SecureDrop tayyar ho raha hai...</p>
+        <div class="startup-progress" aria-hidden="true"><span></span></div>
+      </main>
+    </div>
     <noscript>
       <main style="padding:32px;font-family:Arial,sans-serif;color:#19382f">
         <h1>SecureDrop needs JavaScript</h1>
         <p>Please enable JavaScript in your browser to use booking, accounts, and payment features.</p>
       </main>
     </noscript>
+    <style>
+      #startup-loader{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:#f7f6f0;color:#173e33;font-family:Arial,sans-serif;text-align:center}
+      .startup-mark{width:62px;height:62px;display:grid;place-items:center;border:1px solid #c6a96b;border-radius:19px;background:#173e33;color:#e3c987;box-shadow:0 10px 30px #173e3318;animation:startupFloat 1.8s ease-in-out infinite}
+      .startup-name{margin-top:17px;font-size:25px;font-weight:800;letter-spacing:1px}.startup-name span{color:#b18b4b}
+      #startup-loader p{margin:8px 0 20px;color:#78847c;font-size:12px}
+      .startup-progress{width:116px;height:3px;overflow:hidden;border-radius:5px;background:#e4e6dd}.startup-progress span{display:block;width:42%;height:100%;border-radius:5px;background:#b18b4b;animation:startupMove 1.25s ease-in-out infinite}
+      @keyframes startupMove{0%{transform:translateX(-110%)}100%{transform:translateX(280%)}}@keyframes startupFloat{50%{transform:translateY(-4px)}}
+      @media(prefers-reduced-motion:reduce){.startup-mark,.startup-progress span{animation:none}}
+    </style>
     <script>
       window.setTimeout(() => {
         const root = document.getElementById('root');
-        if (root && root.childElementCount === 0) {
+        if (root && document.getElementById('startup-loader')) {
           root.innerHTML = '<main style="min-height:100vh;display:grid;place-content:center;padding:24px;font-family:Arial,sans-serif;color:#19382f"><h1>Website start nahi ho saki</h1><p>Internet connection check karein aur website dobara kholein.</p><button onclick="window.location.reload()" style="padding:12px 18px;background:#173e33;color:white;border:0;border-radius:8px">Dobara kholein</button></main>';
         }
       }, 10000);
