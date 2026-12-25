@@ -6,6 +6,7 @@ import { auth, database } from './firebase';
 import AdminWorkspace from './AdminWorkspace.jsx';
 
 const WHATSAPP = '923119933029';
+const ADMIN_EMAIL = 'webhub262@gmail.com';
 const areas = ['KIU Main Gate','Jutial','Konodas','Kashrote','Zulfiqarabad','Sakwar','Nomal Road','Danyore','Other Area'];
 const categories = ['KIU Student','Female Job Holder','School / College / Academy','Family / Custom Trip'];
 const shifts = ['Morning','Afternoon','Evening'];
@@ -59,15 +60,13 @@ function App(){
   const [registerName,setRegisterName]=useState('');
   const [bookings,setBookings]=useState([]);
   const [form,setForm]=useState({fullName:'',phone:'',category:categories[0],pickup:areas[0],dropoff:'',shift:shifts[0],seats:'1',paymentMethod:'cash',paymentAmount:'',transactionId:'',notes:''});
-  const [login,setLogin]=useState({email:'',password:''});
+  const [login,setLogin]=useState({email:ADMIN_EMAIL,password:''});
   const [showLogin,setShowLogin]=useState(false);
   const [paymentMethods,setPaymentMethods]=useState([]);
   const [paymentProof,setPaymentProof]=useState(null);
   const panelsRef=useRef({showLogin:false,customerOpen:false,adminOpen:false});
   panelsRef.current={showLogin,customerOpen,adminOpen};
 
-  // Keep the single-page app alive on mobile browser Back. If an overlay is open,
-  // Back closes the topmost overlay first; otherwise it stays on the current page.
   useEffect(()=>{
     const keepAppOpen=()=>window.history.pushState({securedropStay:true},'',window.location.href);
     keepAppOpen();
@@ -89,10 +88,17 @@ function App(){
     setUser(current);
     setAdmin(false);
     if(current){
-      try { const snap=await get(ref(database,`admins/${current.uid}`)); const allowed=snap.exists() && snap.val()?.active !== false; setAdmin(allowed); if(allowed) setAdminOpen(true); }
-      catch { setAdmin(false); }
+      try {
+        const snap=await get(ref(database,`admins/${current.uid}`));
+        const allowed=snap.exists() && snap.val()?.active !== false;
+        setAdmin(allowed);
+        if(allowed) setAdminOpen(true);
+      } catch {
+        setAdmin(false);
+      }
     }
   }),[]);
+
   useEffect(()=>{
     if(!admin) return;
     return onValue(ref(database,'bookings'),snap=>{
@@ -100,6 +106,7 @@ function App(){
       setBookings(Object.entries(val).map(([id,b])=>({id,...b})).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)));
     });
   },[admin]);
+
   useEffect(()=>{
     if(!user || admin) { setCustomerBookings([]); return; }
     const ownBookings=query(ref(database,'bookings'),orderByChild('userId'),equalTo(user.uid));
@@ -108,6 +115,7 @@ function App(){
 
   const updateField=(e)=>setForm(p=>({...p,[e.target.name]:e.target.value}));
   const waMessage=useMemo(()=>`Assalam-o-Alaikum SecureDrop! I would like to enquire about a seat.\n\nName: ${form.fullName}\nPhone: ${form.phone}\nCategory: ${form.category}\nPickup: ${form.pickup}\nDrop-off: ${form.dropoff}\nShift: ${form.shift}\nSeats: ${form.seats}\nPayment choice: ${form.paymentMethod==='cash'?'Cash paid directly to driver':'Online transfer'}\nNotes: ${form.notes||'None'}`,[form]);
+
   async function submitBooking(e){
     e.preventDefault();
     if(!user){ setNotice('Please sign in or create a customer account before booking so you can track your request.'); setAuthMode('login'); setShowLogin(true); return; }
@@ -139,6 +147,7 @@ function App(){
       window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(waMessage)}`,'_blank','noopener,noreferrer');
     } finally { setBusy(false); }
   }
+
   async function doLogin(e){
     e.preventDefault(); setBusy(true); setNotice('');
     try {
@@ -148,17 +157,24 @@ function App(){
         setBusy(false);
         return;
       }
-      if(authMode==='register'){ const credential=await createUserWithEmailAndPassword(auth,login.email,login.password); if(registerName.trim()) await updateProfile(credential.user,{displayName:registerName.trim()}); }
-      else { await signInWithEmailAndPassword(auth,login.email,login.password); }
-      const signed=auth.currentUser; const adminSnap=await get(ref(database,'admins/'+signed.uid));
-      const isAdmin=adminSnap.exists() && adminSnap.val()?.active!==false; setShowLogin(false);
+      if(authMode==='register'){
+        const credential=await createUserWithEmailAndPassword(auth,login.email,login.password);
+        if(registerName.trim()) await updateProfile(credential.user,{displayName:registerName.trim()});
+      } else {
+        await signInWithEmailAndPassword(auth,login.email,login.password);
+      }
+      const signed=auth.currentUser;
+      const adminSnap=await get(ref(database,'admins/'+signed.uid));
+      const isAdmin=adminSnap.exists() && adminSnap.val()?.active!==false;
+      setShowLogin(false);
       if(isAdmin){setAdminOpen(true);setCustomerOpen(false);} else {setCustomerOpen(true);setAdminOpen(false);}
-      setLogin({email:'',password:''}); setRegisterName(''); setNotice('');
+      setLogin({email:ADMIN_EMAIL,password:''}); setRegisterName(''); setNotice('');
     } catch(err) {
       setNotice(err.code==='auth/email-already-in-use'?'This email already has an account. Please sign in.':err.code==='auth/weak-password'?'Password must be at least 6 characters.':err.code==='auth/invalid-email'?'Please enter a valid email address.':err.code==='auth/invalid-credential'?'Email or password is incorrect.':'We could not complete this request. Please check your details and try again.');
     }
     finally { setBusy(false); }
   }
+
   async function changeStatus(id,status){ await update(ref(database,`bookings/${id}`),{status,updatedAt:Date.now()}); }
   async function changePaymentStatus(id,paymentStatus){ await update(ref(database,`bookings/${id}`),{paymentStatus,paymentUpdatedAt:Date.now()}); }
   async function changeAdminCredentials({currentPassword,newEmail,newPassword}){
@@ -228,6 +244,6 @@ function App(){
     {customerOpen&&user&&!admin&&<div className="modalBackdrop customerBackdrop"><section className="modal customerDashboard"><button type="button" className="modalClose" onClick={()=>setCustomerOpen(false)}><X/></button><div className="eyebrow dark">CUSTOMER AREA</div><h3>Welcome{user.displayName?`, ${user.displayName}`:''}</h3><p>{user.email}</p><h4>Your bookings</h4>{customerBookings.length===0?<p className="empty">Your account-linked bookings will appear here. Sign in before booking to see your request here.</p>:customerBookings.map(b=>{const stage=bookingStage(b.status);return <article className="customerBooking" key={b.id}><div className="customerBookingHead"><b>{b.pickup} → {b.dropoff}</b><span className={'status '+(b.status||'pending')}>{b.status||'pending'}</span></div><small>{b.category} · {b.shift} · {b.seats} seat(s)</small>{stage>=0&&<div className="customerProgress" aria-label={stage===2?'Booking confirmed':'Booking awaiting confirmation'}><span className="done"/><span className={stage>=2?'done':''}/><span className={stage>=2?'done':''}/></div>}<p className="customerStatusNote">{bookingStageLabel(b.status)}</p><small>Payment: {paymentLabel(b.paymentStatus)}</small><small>{b.paymentMethod==='cash'?'Cash to driver':'Online payment · PKR '+(b.paymentAmount||'—')}</small><small>{b.transactionId?'Reference: '+b.transactionId:''}</small><small>{b.updatedAt?'Last booking update: '+new Date(b.updatedAt).toLocaleString():''}</small></article>})}<button className="secondary" onClick={()=>{setCustomerOpen(false);signOut(auth)}}>Sign out</button></section></div>}
     {adminOpen&&admin&&<AdminWorkspace bookings={bookings} changeStatus={changeStatus} changePaymentStatus={changePaymentStatus} currentUser={user} changeCredentials={changeAdminCredentials} onClose={()=>setAdminOpen(false)} onSignOut={()=>signOut(auth)}/>}
     {adminOpen&&user&&!admin&&<div className="adminDenied"><button onClick={()=>setAdminOpen(false)}><X/></button><h3>Admin permission required</h3><p>This account is signed in, but it is not listed as an active SecureDrop admin.</p></div>}
-  </div>
+  </div>;
 }
 export default App;
