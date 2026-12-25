@@ -33,3 +33,10 @@
 .iconAction.danger{color:#a74c43}
 .adminError{padding:12px;background:#fff0ed;color:#98453a;font-size:11px}
 @media(max-width:650px){.adminFields{grid-template-columns:1fr}.adminFields .wide{grid-column:auto}.adminRecords article{gap:7px;padding:12px 9px}.adminRecords article small{font-size:9px}.adminRecords article .status{font-size:8px}.adminTabs button{padding:9px 10px;font-size:10px}.adminStats>div{flex:1 1 40%}}
+
+
+.customerDashboard { max-width: 620px; max-height: 88vh; overflow: auto; }
+.customerDashboard h4 { margin: 22px 0 10px; color: var(--green, #173f32); }
+.customerBooking { display: grid; gap: 6px; padding: 14px 0; border-bottom: 1px solid rgba(23,63,50,.14); }
+.customerBooking small { color: #6b746f; }
+.customerDashboard .secondary { margin-top: 18px; }
