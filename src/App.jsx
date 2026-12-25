@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth';
-import { get, onValue, push, ref, set, update } from 'firebase/database';
+import { onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, updateProfile } from 'firebase/auth';
+import { equalTo, get, onValue, orderByChild, push, query, ref, set, update } from 'firebase/database';
 import { ArrowRight, ShieldCheck, Clock3, MapPin, Users, Menu, X, Phone, Instagram, Facebook, CheckCircle2, CarFront, HeartHandshake, LifeBuoy, ChevronDown, LockKeyhole, LogOut, CalendarDays } from 'lucide-react';
 import { auth, database } from './firebase';
 import AdminWorkspace from './AdminWorkspace.jsx';
@@ -23,6 +23,10 @@ function App(){
   const [user,setUser]=useState(null);
   const [admin,setAdmin]=useState(false);
   const [adminOpen,setAdminOpen]=useState(false);
+  const [customerOpen,setCustomerOpen]=useState(false);
+  const [customerBookings,setCustomerBookings]=useState([]);
+  const [authMode,setAuthMode]=useState('login');
+  const [registerName,setRegisterName]=useState('');
   const [bookings,setBookings]=useState([]);
   const [form,setForm]=useState({fullName:'',phone:'',category:categories[0],pickup:areas[0],dropoff:'',shift:shifts[0],seats:'1',paymentMethod:'cash',notes:''});
   const [login,setLogin]=useState({email:'',password:''});
@@ -43,18 +47,23 @@ function App(){
       setBookings(Object.entries(val).map(([id,b])=>({id,...b})).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)));
     });
   },[admin]);
+  useEffect(()=>{
+    if(!user || admin) { setCustomerBookings([]); return; }
+    const ownBookings=query(ref(database,'bookings'),orderByChild('userId'),equalTo(user.uid));
+    return onValue(ownBookings,snap=>{ const val=snap.val()||{}; setCustomerBookings(Object.entries(val).map(([id,b])=>({id,...b})).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0))); });
+  },[user,admin]);
 
   const updateField=(e)=>setForm(p=>({...p,[e.target.name]:e.target.value}));
   const waMessage=useMemo(()=>`Assalam-o-Alaikum SecureDrop! I would like to enquire about a seat.\n\nName: ${form.fullName}\nPhone: ${form.phone}\nCategory: ${form.category}\nPickup: ${form.pickup}\nDrop-off: ${form.dropoff}\nShift: ${form.shift}\nSeats: ${form.seats}\nPayment choice: ${form.paymentMethod==='cash'?'Cash paid directly to driver':'Online transfer'}\nNotes: ${form.notes||'None'}`,[form]);
   async function submitBooking(e){
     e.preventDefault(); setBusy(true); setNotice('');
-    const booking={...form,status:'pending',createdAt:Date.now()};
+    const booking={...form,...(user?{userId:user.uid,email:user.email||''}:{}),status:'pending',paymentStatus:form.paymentMethod==='cash'?'awaiting_cash':'awaiting_online',createdAt:Date.now()};
     try {
       const bookingRef=push(ref(database,'bookings'));
       await set(bookingRef,booking);
       setNotice('Your request has been saved. WhatsApp will open so you can confirm the details with our team.');
       window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(waMessage)}`,'_blank','noopener,noreferrer');
-      setForm({fullName:'',phone:'',category:categories[0],pickup:areas[0],dropoff:'',shift:shifts[0],seats:'1',notes:''});
+      setForm({fullName:'',phone:'',category:categories[0],pickup:areas[0],dropoff:'',shift:shifts[0],seats:'1',paymentMethod:'cash',notes:''});
     } catch(err) {
       setNotice('We could not save your request to the booking system. Please contact us on WhatsApp to book directly.');
       window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(waMessage)}`,'_blank','noopener,noreferrer');
@@ -62,8 +71,14 @@ function App(){
   }
   async function doLogin(e){
     e.preventDefault(); setBusy(true); setNotice('');
-    try { await signInWithEmailAndPassword(auth,login.email,login.password); setShowLogin(false); setAdminOpen(true); }
-    catch { setNotice('Login failed. Please check your admin email and password.'); }
+    try {
+      if(authMode==='register'){ const credential=await createUserWithEmailAndPassword(auth,login.email,login.password); if(registerName.trim()) await updateProfile(credential.user,{displayName:registerName.trim()}); }
+      else { await signInWithEmailAndPassword(auth,login.email,login.password); }
+      const signed=auth.currentUser; const adminSnap=await get(ref(database,'admins/'+signed.uid));
+      const isAdmin=adminSnap.exists() && adminSnap.val()?.active!==false; setShowLogin(false);
+      if(isAdmin){setAdminOpen(true);setCustomerOpen(false);} else {setCustomerOpen(true);setAdminOpen(false);}
+      setLogin({email:'',password:''}); setRegisterName('');
+    } catch(err) { setNotice(err.code==='auth/email-already-in-use'?'This email already has an account. Please sign in.':err.code==='auth/weak-password'?'Password must be at least 6 characters.':'Could not sign in or create account. Check details and Firebase Authentication settings.'); }
     finally { setBusy(false); }
   }
   async function changeStatus(id,status){ await update(ref(database,`bookings/${id}`),{status,updatedAt:Date.now()}); }\n  async function changePaymentStatus(id,paymentStatus){ await update(ref(database,`bookings/${id}`),{paymentStatus,paymentUpdatedAt:Date.now()}); }
@@ -112,12 +127,13 @@ function App(){
       <div><h4>Explore</h4><a onClick={()=>scrollTo('packages')}>Packages</a><a onClick={()=>scrollTo('safety')}>Our promise</a><a onClick={()=>scrollTo('booking')}>Seat registration</a></div>
       <div><h4>Contact</h4><p>Main Gate KIU, Nomal Road,<br/>Gilgit, 15100</p><a href="tel:+923119933029">+92 311 9933029</a><a href="tel:+923554564329">+92 355 4564329</a><a href="mailto:securedrop.smc.pvt@gmail.com">securedrop.smc.pvt@gmail.com</a></div>
       <div><h4>Need a ride?</h4><p>Tell us your route and preferred shift. We'll help you find the right option.</p><a className="footerWhatsapp" href="https://wa.me/923119933029">Chat on WhatsApp <ArrowRight size={15}/></a></div>
-    </div><div className="footerBottom"><div className="wrap"><span>© {new Date().getFullYear()} SecureDrop. All rights reserved.</span><span>Made for Gilgit, with care.</span><button onClick={()=>setShowLogin(true)} className="adminLink">Admin access</button></div></div></footer>
+    </div><div className="footerBottom"><div className="wrap"><span>© {new Date().getFullYear()} SecureDrop. All rights reserved.</span><span>Made for Gilgit, with care.</span><button onClick={()=>{setAuthMode('login');setShowLogin(true)}} className="adminLink">Sign in / Create account</button></div></div></footer>
 
     <a className="floatWhats" href="https://wa.me/923119933029?text=Assalam-o-Alaikum%20SecureDrop%2C%20I%20need%20transport%20information." target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp"><Phone size={23}/></a>
 
-    {showLogin&&<div className="modalBackdrop" onClick={()=>setShowLogin(false)}><form className="modal" onClick={e=>e.stopPropagation()} onSubmit={doLogin}><button type="button" className="modalClose" onClick={()=>setShowLogin(false)}><X/></button><div className="eyebrow dark">SECUREDROP TEAM</div><h3>Admin sign in</h3><label>Email<input type="email" value={login.email} onChange={e=>setLogin({...login,email:e.target.value})} required/></label><label>Password<input type="password" value={login.password} onChange={e=>setLogin({...login,password:e.target.value})} required/></label><button className="primary submit" disabled={busy}>Sign in <ArrowRight size={17}/></button><small>Admin access is restricted to accounts listed in the Firebase admins collection.</small></form></div>}
+    {showLogin&&<div className="modalBackdrop" onClick={()=>setShowLogin(false)}><form className="modal" onClick={e=>e.stopPropagation()} onSubmit={doLogin}><button type="button" className="modalClose" onClick={()=>setShowLogin(false)}><X/></button><div className="eyebrow dark">SECUREDROP TEAM</div><h3>{authMode==='register'?'Create customer account':'Sign in to SecureDrop'}</h3>{authMode==='register'&&<label>Full name<input value={registerName} onChange={e=>setRegisterName(e.target.value)} required/></label>}<label>Email<input type="email" value={login.email} onChange={e=>setLogin({...login,email:e.target.value})} required/></label><label>Password<input type="password" value={login.password} onChange={e=>setLogin({...login,password:e.target.value})} required/></label><button className="primary submit" disabled={busy}>{busy?'Please wait…':authMode==='register'?'Create account':'Sign in'} <ArrowRight size={17}/></button><small>Admin accounts open the admin dashboard. Customer accounts open the customer area. Admin access is granted separately.</small><button type="button" className="textlink" onClick={()=>setAuthMode(authMode==='register'?'login':'register')}>{authMode==='register'?'Already have an account? Sign in':'New to SecureDrop? Create an account'}</button></form></div>}
 
+    {customerOpen&&user&&!admin&&<div className="modalBackdrop customerBackdrop"><section className="modal customerDashboard"><button type="button" className="modalClose" onClick={()=>setCustomerOpen(false)}><X/></button><div className="eyebrow dark">CUSTOMER AREA</div><h3>Welcome{user.displayName?`, ${user.displayName}`:''}</h3><p>{user.email}</p><h4>Your bookings</h4>{customerBookings.length===0?<p className="empty">Your account-linked bookings will appear here. Sign in before booking to see your request here.</p>:customerBookings.map(b=><article className="customerBooking" key={b.id}><b>{b.pickup} → {b.dropoff}</b><small>{b.category} · {b.shift} · {b.seats} seat(s)</small><small>Booking: {b.status} · Payment: {b.paymentStatus||'pending'}</small><small>{b.paymentMethod==='online'?'Online transfer':'Cash to driver'}</small></article>)}<button className="secondary" onClick={()=>{setCustomerOpen(false);signOut(auth)}}>Sign out</button></section></div>}
     {adminOpen&&admin&&<AdminWorkspace bookings={bookings} changeStatus={changeStatus} changePaymentStatus={changePaymentStatus} onClose={()=>setAdminOpen(false)} onSignOut={()=>signOut(auth)}/>}
     {adminOpen&&user&&!admin&&<div className="adminDenied"><button onClick={()=>setAdminOpen(false)}><X/></button><h3>Admin permission required</h3><p>This account is signed in, but it is not listed as an active SecureDrop admin.</p></div>}
   </div>
