@@ -1,0 +1,116 @@
+import { useEffect, useState } from 'react';
+import { onValue, push, ref, remove, set, update } from 'firebase/database';
+import { CarFront, MapPinned, CreditCard, ClipboardList, Plus, Trash2, X, LogOut, RefreshCw } from 'lucide-react';
+import { database } from './firebase';
+
+const tabs = [
+  { id: 'bookings', label: 'Bookings', icon: ClipboardList },
+  { id: 'vehicles', label: 'Vehicles & drivers', icon: CarFront },
+  { id: 'routes', label: 'Routes', icon: MapPinned },
+  { id: 'payments', label: 'Monthly payments', icon: CreditCard },
+];
+
+export default function AdminWorkspace({ bookings, changeStatus, onClose, onSignOut }) {
+  const [tab, setTab] = useState('bookings');
+  const [vehicles, setVehicles] = useState([]);
+  const [routes, setRoutes] = useState([]);
+  const [payments, setPayments] = useState([]);
+  const [forms, setForms] = useState({
+    vehicles: { name: '', registration: '', seats: '', driver: '', driverPhone: '', status: 'available', firstAid: false },
+    routes: { name: '', pickup: '', dropoff: '', shift: 'Morning', active: true, notes: '' },
+    payments: { passenger: '', phone: '', month: new Date().toISOString().slice(0, 7), amount: '', status: 'pending', reference: '' }
+  });
+  const [editing, setEditing] = useState({ vehicles: '', routes: '', payments: '' });
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    const unsubscribers = [
+      onValue(ref(database, 'fleet'), snap => setVehicles(Object.entries(snap.val() || {}).map(([id, item]) => ({ id, ...item })))),
+      onValue(ref(database, 'routes'), snap => setRoutes(Object.entries(snap.val() || {}).map(([id, item]) => ({ id, ...item })))),
+      onValue(ref(database, 'payments'), snap => setPayments(Object.entries(snap.val() || {}).map(([id, item]) => ({ id, ...item })).sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0))))
+    ];
+    return () => unsubscribers.forEach(unsubscribe => unsubscribe());
+  }, []);
+
+  const setField = (group, name, value) => setForms(old => ({ ...old, [group]: { ...old[group], [name]: value } }));
+  const resetForm = group => {
+    const defaults = {
+      vehicles: { name: '', registration: '', seats: '', driver: '', driverPhone: '', status: 'available', firstAid: false },
+      routes: { name: '', pickup: '', dropoff: '', shift: 'Morning', active: true, notes: '' },
+      payments: { passenger: '', phone: '', month: new Date().toISOString().slice(0, 7), amount: '', status: 'pending', reference: '' }
+    };
+    setForms(old => ({ ...old, [group]: defaults[group] }));
+    setEditing(old => ({ ...old, [group]: '' }));
+  };
+  async function save(group, event) {
+    event.preventDefault(); setSaving(true); setError('');
+    try {
+      const collection = group === 'vehicles' ? 'fleet' : group;
+      const payload = { ...forms[group], updatedAt: Date.now() };
+      if (editing[group]) await update(ref(database, collection + '/' + editing[group]), payload);
+      else await set(push(ref(database, collection)), { ...payload, createdAt: Date.now() });
+      resetForm(group);
+    } catch (e) { setError('Save nahi ho saka. Firebase permissions aur connection check karein.'); }
+    finally { setSaving(false); }
+  }
+  function edit(group, item) {
+    setForms(old => ({ ...old, [group]: { ...old[group], ...item } }));
+    setEditing(old => ({ ...old, [group]: item.id }));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  async function erase(group, id) {
+    if (!window.confirm('Kya aap is record ko delete karna chahte hain?')) return;
+    const collection = group === 'vehicles' ? 'fleet' : group;
+    try { await remove(ref(database, collection + '/' + id)); }
+    catch { setError('Delete nahi ho saka. Firebase permissions check karein.'); }
+  }
+  const money = value => value ? 'PKR ' + Number(value).toLocaleString('en-PK') : 'Not set';
+
+  return <section className="adminPanel">
+    <div className="adminHead"><div><span className="eyebrow dark">SECUREDROP OPERATIONS</span><h2>Management dashboard</h2></div><div className="adminActions"><button className="secondary" onClick={onClose}><X size={15}/> Close</button><button className="secondary" onClick={onSignOut}><LogOut size={15}/> Sign out</button></div></div>
+    <div className="adminStats">
+      <div><b>{bookings.length}</b><small>Total enquiries</small></div>
+      <div><b>{bookings.filter(b=>b.status==='pending').length}</b><small>Pending</small></div>
+      <div><b>{bookings.filter(b=>b.status==='confirmed').length}</b><small>Confirmed</small></div>
+      <div><b>{vehicles.length}</b><small>Fleet records</small></div>
+    </div>
+    <nav className="adminTabs">{tabs.map(({id,label,icon:Icon})=><button key={id} className={tab===id?'active':''} onClick={()=>{setTab(id);setError('')}}><Icon size={16}/>{label}</button>)}</nav>
+    {error && <p className="adminError" role="alert">{error}</p>}
+    {tab==='bookings' && <div className="tableWrap"><div className="adminSectionTitle"><h3>Booking enquiries</h3><span>Live updates</span></div><table><thead><tr><th>Passenger</th><th>Route</th><th>Shift</th><th>Seats</th><th>Status</th><th>Update</th></tr></thead><tbody>{bookings.map(b=><tr key={b.id}><td><b>{b.fullName}</b><small>{b.phone}</small><small>{b.category}</small></td><td>{b.pickup} → {b.dropoff}</td><td>{b.shift}</td><td>{b.seats}</td><td><span className={'status '+b.status}>{b.status}</span></td><td><select value={b.status||'pending'} onChange={e=>changeStatus(b.id,e.target.value)}><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="cancelled">Cancelled</option></select></td></tr>)}</tbody></table>{bookings.length===0&&<p className="empty">Abhi koi booking enquiry nahi hai.</p>}</div>}
+    {tab==='vehicles' && <div className="adminModule">
+      <form className="adminEditor" onSubmit={e=>save('vehicles',e)}><div className="adminSectionTitle"><h3>{editing.vehicles?'Edit vehicle':'Add vehicle & driver'}</h3><CarFront size={18}/></div><div className="adminFields">
+        <label>Vehicle name / model<input required value={forms.vehicles.name} onChange={e=>setField('vehicles','name',e.target.value)} placeholder="e.g. Vehicle model"/></label>
+        <label>Registration number<input value={forms.vehicles.registration} onChange={e=>setField('vehicles','registration',e.target.value)} placeholder="Registration"/></label>
+        <label>Seat capacity<input type="number" min="1" value={forms.vehicles.seats} onChange={e=>setField('vehicles','seats',e.target.value)} placeholder="Seats"/></label>
+        <label>Driver name<input value={forms.vehicles.driver} onChange={e=>setField('vehicles','driver',e.target.value)} placeholder="Driver name"/></label>
+        <label>Driver phone<input type="tel" value={forms.vehicles.driverPhone} onChange={e=>setField('vehicles','driverPhone',e.target.value)} placeholder="Phone"/></label>
+        <label>Availability<select value={forms.vehicles.status} onChange={e=>setField('vehicles','status',e.target.value)}><option value="available">Available</option><option value="assigned">Assigned</option><option value="maintenance">Maintenance</option></select></label>
+        <label className="checkLabel"><input type="checkbox" checked={forms.vehicles.firstAid} onChange={e=>setField('vehicles','firstAid',e.target.checked)}/> First-aid kit checked</label>
+      </div><div className="adminFormActions"><button className="primary" disabled={saving}><Plus size={15}/>{saving?'Saving…':'Save vehicle'}</button>{editing.vehicles&&<button type="button" className="secondary" onClick={()=>resetForm('vehicles')}>Cancel edit</button>}</div></form>
+      <div className="adminRecords">{vehicles.map(v=><article key={v.id}><div><b>{v.name}</b><small>{v.registration||'No registration'} · {v.seats||'—'} seats · Driver: {v.driver||'Not assigned'}</small><small>{v.driverPhone||''} · {v.firstAid?'First-aid checked':'First-aid not confirmed'}</small></div><span className={'status '+(v.status==='available'?'confirmed':'pending')}>{v.status}</span><button className="iconAction" onClick={()=>edit('vehicles',v)} aria-label="Edit"><RefreshCw size={15}/></button><button className="iconAction danger" onClick={()=>erase('vehicles',v.id)} aria-label="Delete"><Trash2 size={15}/></button></article>)}{!vehicles.length&&<p className="empty">Abhi fleet record add nahi hua.</p>}</div>
+    </div>}
+    {tab==='routes' && <div className="adminModule">
+      <form className="adminEditor" onSubmit={e=>save('routes',e)}><div className="adminSectionTitle"><h3>{editing.routes?'Edit route':'Add route / shift'}</h3><MapPinned size={18}/></div><div className="adminFields">
+        <label>Route title<input required value={forms.routes.name} onChange={e=>setField('routes','name',e.target.value)} placeholder="Route name"/></label>
+        <label>Pickup area<input required value={forms.routes.pickup} onChange={e=>setField('routes','pickup',e.target.value)} placeholder="Pickup"/></label>
+        <label>Drop-off point<input required value={forms.routes.dropoff} onChange={e=>setField('routes','dropoff',e.target.value)} placeholder="Drop-off"/></label>
+        <label>Shift<select value={forms.routes.shift} onChange={e=>setField('routes','shift',e.target.value)}><option>Morning</option><option>Afternoon</option><option>Evening</option></select></label>
+        <label className="wide">Notes<input value={forms.routes.notes} onChange={e=>setField('routes','notes',e.target.value)} placeholder="Optional route notes"/></label>
+        <label className="checkLabel"><input type="checkbox" checked={forms.routes.active} onChange={e=>setField('routes','active',e.target.checked)}/> Route active</label>
+      </div><div className="adminFormActions"><button className="primary" disabled={saving}><Plus size={15}/>{saving?'Saving…':'Save route'}</button>{editing.routes&&<button type="button" className="secondary" onClick={()=>resetForm('routes')}>Cancel edit</button>}</div></form>
+      <div className="adminRecords">{routes.map(r=><article key={r.id}><div><b>{r.name}</b><small>{r.pickup} → {r.dropoff} · {r.shift}</small><small>{r.notes||'No additional notes'}</small></div><span className={'status '+(r.active?'confirmed':'cancelled')}>{r.active?'Active':'Inactive'}</span><button className="iconAction" onClick={()=>edit('routes',r)} aria-label="Edit"><RefreshCw size={15}/></button><button className="iconAction danger" onClick={()=>erase('routes',r.id)} aria-label="Delete"><Trash2 size={15}/></button></article>)}{!routes.length&&<p className="empty">Abhi route record add nahi hua.</p>}</div>
+    </div>}
+    {tab==='payments' && <div className="adminModule">
+      <form className="adminEditor" onSubmit={e=>save('payments',e)}><div className="adminSectionTitle"><h3>{editing.payments?'Edit payment':'Record monthly payment'}</h3><CreditCard size={18}/></div><div className="adminFields">
+        <label>Passenger name<input required value={forms.payments.passenger} onChange={e=>setField('payments','passenger',e.target.value)} placeholder="Passenger name"/></label>
+        <label>Phone<input value={forms.payments.phone} onChange={e=>setField('payments','phone',e.target.value)} placeholder="Contact number"/></label>
+        <label>Billing month<input type="month" required value={forms.payments.month} onChange={e=>setField('payments','month',e.target.value)}/></label>
+        <label>Amount (PKR)<input type="number" min="0" required value={forms.payments.amount} onChange={e=>setField('payments','amount',e.target.value)} placeholder="Amount"/></label>
+        <label>Payment status<select value={forms.payments.status} onChange={e=>setField('payments','status',e.target.value)}><option value="pending">Pending</option><option value="paid">Paid</option><option value="overdue">Overdue</option></select></label>
+        <label>Receipt / reference<input value={forms.payments.reference} onChange={e=>setField('payments','reference',e.target.value)} placeholder="Optional reference"/></label>
+      </div><div className="adminFormActions"><button className="primary" disabled={saving}><Plus size={15}/>{saving?'Saving…':'Save payment'}</button>{editing.payments&&<button type="button" className="secondary" onClick={()=>resetForm('payments')}>Cancel edit</button>}</div></form>
+      <div className="tableWrap"><table><thead><tr><th>Passenger</th><th>Month</th><th>Amount</th><th>Status</th><th>Reference</th><th>Actions</th></tr></thead><tbody>{payments.map(p=><tr key={p.id}><td><b>{p.passenger}</b><small>{p.phone}</small></td><td>{p.month}</td><td>{money(p.amount)}</td><td><span className={'status '+(p.status==='paid'?'confirmed':p.status==='overdue'?'cancelled':'pending')}>{p.status}</span></td><td>{p.reference||'—'}</td><td><button className="iconAction" onClick={()=>edit('payments',p)} aria-label="Edit"><RefreshCw size={15}/></button><button className="iconAction danger" onClick={()=>erase('payments',p.id)} aria-label="Delete"><Trash2 size={15}/></button></td></tr>)}</tbody></table>{!payments.length&&<p className="empty">Abhi payment record nahi hai.</p>}</div>
+    </div>}
+  </section>;
+}
