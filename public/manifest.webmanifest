@@ -1,0 +1,20 @@
+{
+  "id": "/securedrop/",
+  "name": "SecureDrop Gilgit",
+  "short_name": "SecureDrop",
+  "description": "Book and track dependable daily and monthly transport in Gilgit.",
+  "start_url": "/securedrop/",
+  "scope": "/securedrop/",
+  "display": "standalone",
+  "background_color": "#f7f6f0",
+  "theme_color": "#123c32",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/securedrop/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
