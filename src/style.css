@@ -40,3 +40,19 @@
 .customerBooking { display: grid; gap: 6px; padding: 14px 0; border-bottom: 1px solid rgba(23,63,50,.14); }
 .customerBooking small { color: #6b746f; }
 .customerDashboard .secondary { margin-top: 18px; }
+
+
+/* Welcome transition and refined client-facing polish */
+.welcomeLoader{position:fixed;inset:0;z-index:1000;background:#102f27;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#f6f1e5;animation:welcomeOut .55s ease 1.05s forwards}
+.loaderMark{width:68px;height:68px;border:1px solid #c5a568;border-radius:22px;display:grid;place-items:center;color:#d9bd7d;box-shadow:0 12px 40px #0003;animation:markIn .7s ease both}
+.loaderWord{font:800 27px Manrope,sans-serif;letter-spacing:3px;margin-top:20px}.loaderWord span{color:#d9bd7d}
+.welcomeLoader p{font-size:9px;letter-spacing:3px;color:#c4d0c8;margin:8px 0 25px}
+.loaderTrack{width:130px;height:2px;background:#ffffff26;overflow:hidden}.loaderTrack span{display:block;height:100%;width:100%;background:#d9bd7d;transform-origin:left;animation:loadLine 1s ease both}
+.welcomeLoader>small{font-size:8px;letter-spacing:2px;color:#9eafa4;margin-top:16px}
+@keyframes loadLine{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes markIn{from{opacity:0;transform:translateY(10px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes welcomeOut{to{opacity:0;visibility:hidden;pointer-events:none}}
+.hero{isolation:isolate}.heroContent{animation:heroRise .8s ease both}.package,.bookingForm,.safetyCard{transition:transform .25s ease,box-shadow .25s ease}.package:hover{transform:translateY(-5px);box-shadow:0 18px 45px #163b2b12}
+.primary,.navcta,.secondary{transition:transform .2s ease,box-shadow .2s ease}.primary:hover,.navcta:hover{transform:translateY(-2px);box-shadow:0 9px 22px #173e3326}
+@keyframes heroRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.welcomeLoader,.loaderMark,.loaderTrack span,.heroContent{animation:none!important}.welcomeLoader{display:none}.package,.primary,.navcta,.secondary{transition:none}}
