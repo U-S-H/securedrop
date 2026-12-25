@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { onValue, push, ref, remove, set, update } from 'firebase/database';
-import { CarFront, MapPinned, CreditCard, ClipboardList, Plus, Trash2, X, LogOut, RefreshCw } from 'lucide-react';
+import { CarFront, MapPinned, CreditCard, ClipboardList, Plus, Trash2, X, LogOut, RefreshCw, Settings } from 'lucide-react';
 import { database } from './firebase';
 
 const tabs = [
@@ -8,9 +8,10 @@ const tabs = [
   { id: 'vehicles', label: 'Vehicles & drivers', icon: CarFront },
   { id: 'routes', label: 'Routes', icon: MapPinned },
   { id: 'payments', label: 'Monthly payments', icon: CreditCard },
+  { id: 'settings', label: 'Admin settings', icon: Settings },
 ];
 
-export default function AdminWorkspace({ bookings, changeStatus, changePaymentStatus, onClose, onSignOut }) {
+export default function AdminWorkspace({ bookings, changeStatus, changePaymentStatus, currentUser, changeCredentials, onClose, onSignOut }) {
   const [tab, setTab] = useState('bookings');
   const [vehicles, setVehicles] = useState([]);
   const [routes, setRoutes] = useState([]);
@@ -23,6 +24,7 @@ export default function AdminWorkspace({ bookings, changeStatus, changePaymentSt
   const [editing, setEditing] = useState({ vehicles: '', routes: '', payments: '' });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [credentialForm,setCredentialForm]=useState({currentPassword:'',newEmail:'',newPassword:''});
 
   useEffect(() => {
     const unsubscribers = [
@@ -66,6 +68,7 @@ export default function AdminWorkspace({ bookings, changeStatus, changePaymentSt
     catch { setError('Delete nahi ho saka. Firebase permissions check karein.'); }
   }
   const money = value => value ? 'PKR ' + Number(value).toLocaleString('en-PK') : 'Not set';
+  async function saveCredentials(event){ event.preventDefault(); setSaving(true); setError(''); try { await changeCredentials(credentialForm); setCredentialForm({currentPassword:'',newEmail:'',newPassword:''}); setError('Account credentials updated. If email changed, confirm the new address if Firebase requests it.'); } catch(e){ setError(e.code==='auth/wrong-password'?'Current password is incorrect.':'Could not update credentials. Please sign in again and check Firebase Authentication settings.'); } finally { setSaving(false); } }
 
   return <section className="adminPanel">
     <div className="adminHead"><div><span className="eyebrow dark">SECUREDROP OPERATIONS</span><h2>Management dashboard</h2></div><div className="adminActions"><button className="secondary" onClick={onClose}><X size={15}/> Close</button><button className="secondary" onClick={onSignOut}><LogOut size={15}/> Sign out</button></div></div>
@@ -101,6 +104,7 @@ export default function AdminWorkspace({ bookings, changeStatus, changePaymentSt
       </div><div className="adminFormActions"><button className="primary" disabled={saving}><Plus size={15}/>{saving?'Saving…':'Save route'}</button>{editing.routes&&<button type="button" className="secondary" onClick={()=>resetForm('routes')}>Cancel edit</button>}</div></form>
       <div className="adminRecords">{routes.map(r=><article key={r.id}><div><b>{r.name}</b><small>{r.pickup} → {r.dropoff} · {r.shift}</small><small>{r.notes||'No additional notes'}</small></div><span className={'status '+(r.active?'confirmed':'cancelled')}>{r.active?'Active':'Inactive'}</span><button className="iconAction" onClick={()=>edit('routes',r)} aria-label="Edit"><RefreshCw size={15}/></button><button className="iconAction danger" onClick={()=>erase('routes',r.id)} aria-label="Delete"><Trash2 size={15}/></button></article>)}{!routes.length&&<p className="empty">Abhi route record add nahi hua.</p>}</div>
     </div>}
+    {tab==='settings' && <div className="adminModule"><form className="adminEditor" onSubmit={saveCredentials}><div className="adminSectionTitle"><h3>Admin account credentials</h3><Settings size={18}/></div><p>Signed in as: {currentUser?.email||'Admin account'}. Confirm your current password before changing account details.</p><div className="adminFields"><label>Current password<input type="password" required value={credentialForm.currentPassword} onChange={e=>setCredentialForm(v=>({...v,currentPassword:e.target.value}))} autoComplete="current-password"/></label><label>New admin email<input type="email" value={credentialForm.newEmail} onChange={e=>setCredentialForm(v=>({...v,newEmail:e.target.value}))} placeholder="Leave blank to keep current email" autoComplete="email"/></label><label>New password<input type="password" minLength="6" value={credentialForm.newPassword} onChange={e=>setCredentialForm(v=>({...v,newPassword:e.target.value}))} placeholder="Leave blank to keep current password" autoComplete="new-password"/></label></div><div className="adminFormActions"><button className="primary" disabled={saving||(!credentialForm.newEmail&&!credentialForm.newPassword)}>{saving?'Updating…':'Update admin login'}</button></div></form><p className="formDisclaimer">For security, Firebase may require email verification or a fresh sign-in after these changes. Admin privileges remain tied to this account UID.</p></div>}
     {tab==='payments' && <div className="adminModule">
       <form className="adminEditor" onSubmit={e=>save('payments',e)}><div className="adminSectionTitle"><h3>{editing.payments?'Edit payment':'Record monthly payment'}</h3><CreditCard size={18}/></div><div className="adminFields">
         <label>Passenger name<input required value={forms.payments.passenger} onChange={e=>setField('payments','passenger',e.target.value)} placeholder="Passenger name"/></label>
