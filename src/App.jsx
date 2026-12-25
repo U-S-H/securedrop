@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { EmailAuthProvider, onAuthStateChanged, createUserWithEmailAndPassword, reauthenticateWithCredential, signInWithEmailAndPassword, signOut, updatePassword, verifyBeforeUpdateEmail, updateProfile } from 'firebase/auth';
 import { equalTo, get, onValue, orderByChild, push, query, ref, set, update } from 'firebase/database';
-import { getDownloadURL, ref as storageRef, uploadBytes } from 'firebase/storage';
 import { ArrowRight, ShieldCheck, Clock3, MapPin, Users, Menu, X, Phone, Instagram, Facebook, CheckCircle2, CarFront, HeartHandshake, LifeBuoy, ChevronDown, LockKeyhole, LogOut, CalendarDays } from 'lucide-react';
-import { auth, database, storage } from './firebase';
+import { auth, database } from './firebase';
 import AdminWorkspace from './AdminWorkspace.jsx';
 
 const WHATSAPP = '923119933029';
@@ -20,6 +19,32 @@ const packages = [
 function bookingStage(status){ return status==='confirmed'?2:status==='cancelled'?-1:1; }
 function bookingStageLabel(status){ return status==='confirmed'?'Confirmed — your ride is approved':status==='cancelled'?'Cancelled — contact SecureDrop if you need help':'Pending — waiting for SecureDrop confirmation'; }
 function paymentLabel(status){ return ({awaiting_cash:'Cash to driver',awaiting_online:'Transfer proof pending',proof_uploading:'Uploading proof',under_review:'Payment under review',paid:'Paid / verified',rejected:'Payment rejected'})[status] || status || 'Not updated'; }
+
+async function compressPaymentProof(file){
+  if(!file?.type?.startsWith('image/')) throw new Error('Please choose an image receipt.');
+  if(file.size>5*1024*1024) throw new Error('Image must be smaller than 5 MB before compression.');
+  const bitmap=await createImageBitmap(file);
+  const canvas=document.createElement('canvas');
+  let scale=Math.min(1,1280/Math.max(bitmap.width,bitmap.height));
+  let blob=null;
+  for(let attempt=0;attempt<7;attempt++){
+    canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+    canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+    const context=canvas.getContext('2d');
+    context.drawImage(bitmap,0,0,canvas.width,canvas.height);
+    blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',Math.max(0.48,0.82-attempt*0.06)));
+    if(blob&&blob.size<=450*1024) break;
+    scale*=0.82;
+  }
+  bitmap.close?.();
+  if(!blob||blob.size>450*1024) throw new Error('Could not compress this receipt enough. Please choose a smaller or clearer image.');
+  return await new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(reader.result);
+    reader.onerror=()=>reject(new Error('Could not read the receipt image.'));
+    reader.readAsDataURL(blob);
+  });
+}
 
 function App(){
   const [menu,setMenu]=useState(false);
@@ -90,17 +115,24 @@ function App(){
     if(!user){ setNotice('Please sign in or create a customer account before booking so you can track your request.'); setAuthMode('login'); setShowLogin(true); return; }
     setBusy(true); setNotice('');
     if(form.paymentMethod!=='cash' && (!form.paymentAmount || Number(form.paymentAmount)<=0 || !form.transactionId.trim() || !paymentProof)){ setNotice('Online payment ke liye amount, transaction/reference ID aur proof file zaroori hain.'); setBusy(false); return; }
-    const booking={...form,...(user?{userId:user.uid,email:user.email||''}:{}),status:'pending',paymentStatus:form.paymentMethod==='cash'?'awaiting_cash':'proof_uploading',createdAt:Date.now()};
     try {
-      const bookingRef=push(ref(database,'bookings'));
-      await set(bookingRef,booking);
-      if(form.paymentMethod!=='cash'){
-        const safeName=paymentProof.name.replace(/[^a-zA-Z0-9._-]/g,'_');
-        const fileRef=storageRef(storage,`paymentProofs/${user.uid}/${bookingRef.key}/${Date.now()}_${safeName}`);
-        await uploadBytes(fileRef,paymentProof,{contentType:paymentProof.type});
-        const proofUrl=await getDownloadURL(fileRef);
-        await update(bookingRef,{paymentStatus:'under_review',paymentProofUrl:proofUrl,paymentProofPath:fileRef.fullPath,paymentAmount:Number(form.paymentAmount),transactionId:form.transactionId.trim(),paymentSubmittedAt:Date.now()});
-      }
+      const proofData=form.paymentMethod!=='cash'?await compressPaymentProof(paymentProof):null;
+      const booking={
+        ...form,
+        ...(user?{userId:user.uid,email:user.email||''}:{}),
+        status:'pending',
+        paymentStatus:form.paymentMethod==='cash'?'awaiting_cash':'under_review',
+        createdAt:Date.now(),
+        ...(form.paymentMethod!=='cash'?{
+          paymentProofData:proofData,
+          paymentProofType:'image/jpeg',
+          paymentProofName:'payment-receipt.jpg',
+          paymentAmount:Number(form.paymentAmount),
+          transactionId:form.transactionId.trim(),
+          paymentSubmittedAt:Date.now()
+        }:{})
+      };
+      await set(push(ref(database,'bookings')),booking);
       setNotice('Your booking and payment details have been submitted. SecureDrop admin will review the payment proof.');
       window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(waMessage)}`,'_blank','noopener,noreferrer');
       setForm({fullName:'',phone:'',category:categories[0],pickup:areas[0],dropoff:'',shift:shifts[0],seats:'1',paymentMethod:'cash',paymentAmount:'',transactionId:'',notes:''}); setPaymentProof(null);
@@ -170,7 +202,7 @@ function App(){
         <label>Pickup area<select name="pickup" value={form.pickup} onChange={updateField}>{areas.map(x=><option key={x}>{x}</option>)}</select></label><label>Drop-off point<input name="dropoff" value={form.dropoff} onChange={updateField} placeholder="Where are you going?" required/></label>
         <label>Preferred shift<select name="shift" value={form.shift} onChange={updateField}>{shifts.map(x=><option key={x}>{x}</option>)}</select></label><label>Number of seats<select name="seats" value={form.seats} onChange={updateField}>{[1,2,3,4,5,6].map(x=><option key={x}>{x}</option>)}</select></label>
         <label className="wide">Payment preference<select name="paymentMethod" value={form.paymentMethod} onChange={updateField}><option value="cash">Cash — pay directly to the driver</option>{paymentMethods.map(m=><option key={m.id} value={m.id}>{m.label||m.name||'Online transfer'}</option>)}{paymentMethods.length===0&&<option value="online">Online transfer — share transaction proof</option>}</select></label>
-        {form.paymentMethod!=='cash'&&<><div className="wide customerPayInstructions"><b>Transfer instructions</b>{paymentMethods.find(m=>m.id===form.paymentMethod)?.bankName&&<p>Bank: {paymentMethods.find(m=>m.id===form.paymentMethod).bankName}</p>}{paymentMethods.find(m=>m.id===form.paymentMethod)?.accountTitle&&<p>Account title: {paymentMethods.find(m=>m.id===form.paymentMethod).accountTitle}</p>}{paymentMethods.find(m=>m.id===form.paymentMethod)?.accountNumber&&<p>Account / IBAN: {paymentMethods.find(m=>m.id===form.paymentMethod).accountNumber}</p>}{paymentMethods.find(m=>m.id===form.paymentMethod)?.instructions&&<p>{paymentMethods.find(m=>m.id===form.paymentMethod).instructions}</p>}<small>Payment approval SecureDrop admin ki verification ke baad hogi.</small></div><label>Amount paid (PKR)<input type="number" min="1" step="1" name="paymentAmount" value={form.paymentAmount} onChange={updateField} required/></label><label>Transaction / reference ID<input name="transactionId" value={form.transactionId} onChange={updateField} required placeholder="Bank / wallet reference"/></label><label className="wide">Payment proof (image or PDF)<input type="file" accept="image/*,application/pdf" onChange={e=>{const file=e.target.files?.[0]||null;if(file&&(file.size>5*1024*1024||(!file.type.startsWith('image/')&&file.type!=='application/pdf'))){setPaymentProof(null);e.target.value='';setNotice('Proof file image ya PDF ho aur 5 MB se chhoti ho.');return;}setPaymentProof(file);}} required/><small>Max 5 MB. File Firebase Storage mein upload hogi; Base64 use nahi hota.</small></label></>}
+        {form.paymentMethod!=='cash'&&<><div className="wide customerPayInstructions"><b>Transfer instructions</b>{paymentMethods.find(m=>m.id===form.paymentMethod)?.bankName&&<p>Bank: {paymentMethods.find(m=>m.id===form.paymentMethod).bankName}</p>}{paymentMethods.find(m=>m.id===form.paymentMethod)?.accountTitle&&<p>Account title: {paymentMethods.find(m=>m.id===form.paymentMethod).accountTitle}</p>}{paymentMethods.find(m=>m.id===form.paymentMethod)?.accountNumber&&<p>Account / IBAN: {paymentMethods.find(m=>m.id===form.paymentMethod).accountNumber}</p>}{paymentMethods.find(m=>m.id===form.paymentMethod)?.instructions&&<p>{paymentMethods.find(m=>m.id===form.paymentMethod).instructions}</p>}<small>Payment approval SecureDrop admin ki verification ke baad hogi.</small></div><label>Amount paid (PKR)<input type="number" min="1" step="1" name="paymentAmount" value={form.paymentAmount} onChange={updateField} required/></label><label>Transaction / reference ID<input name="transactionId" value={form.transactionId} onChange={updateField} required placeholder="Bank / wallet reference"/></label><label className="wide">Payment proof (image only)<input type="file" accept="image/*" onChange={e=>{const file=e.target.files?.[0]||null;if(file&&(file.size>5*1024*1024||!file.type.startsWith('image/'))){setPaymentProof(null);e.target.value='';setNotice('Receipt image 5 MB se chhoti honi chahiye. PDF supported nahi hai.');return;}setPaymentProof(file);}} required/><small>Image max 5 MB. It is compressed and saved as Base64 in the booking database (not Firebase Storage).</small></label></>}
         <label className="wide">Additional instructions <textarea name="notes" value={form.notes} onChange={updateField} placeholder="Any timing or travel details we should know?"/></label></div>
         <button className="primary submit" disabled={busy}>{busy?'Sending request…':'Submit booking request'} <ArrowRight size={18}/></button><p className="formDisclaimer">Submitting sends your enquiry to SecureDrop and opens WhatsApp for confirmation. Choose cash to pay the driver directly, or online transfer and share proof with our team. Booking and payment are confirmed by SecureDrop.</p>{notice&&<p className="notice" role="status">{notice}</p>}
       </form></div></section>
