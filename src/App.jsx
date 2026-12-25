@@ -170,7 +170,7 @@ function App(){
     <header className="header"><div className="wrap nav">
       <a className="brand" href="#"><span className="brandmark"><ShieldCheck size={25}/></span><span>SECURE<span className="gold">DROP</span><small>SAFE RIDES. PEACE OF MIND.</small></span></a>
       <button className="mobileToggle" onClick={()=>setMenu(!menu)} aria-label="Toggle menu">{menu?<X/>:<Menu/>}</button>
-      <nav className={menu?'navlinks open':'navlinks'}><a onClick={()=>scrollTo('home')}>Home</a><a onClick={()=>scrollTo('packages')}>Packages</a><a onClick={()=>scrollTo('safety')}>Our Promise</a><a onClick={()=>scrollTo('about')}>About</a><a onClick={()=>scrollTo('contact')}>Contact</a><button className="navcta" onClick={()=>scrollTo('booking')}>Book a Seat <ArrowRight size={16}/></button></nav>
+      <nav className={menu?'navlinks open':'navlinks'}><a onClick={()=>scrollTo('home')}>Home</a><a onClick={()=>scrollTo('packages')}>Packages</a><a onClick={()=>scrollTo('safety')}>Our Promise</a><a onClick={()=>scrollTo('about')}>About</a><a onClick={()=>scrollTo('contact')}>Contact</a><button className="navAccount" onClick={()=>{setMenu(false);if(user){if(admin)setAdminOpen(true);else setCustomerOpen(true)}else{setAuthMode('login');setShowLogin(true)}}}>{user?(admin?'Admin dashboard':'My account'):'Sign in / Sign up'}</button><button className="navcta" onClick={()=>scrollTo('booking')}>Book a Seat <ArrowRight size={16}/></button></nav>
     </div></header>
 
     <main>
@@ -214,7 +214,7 @@ function App(){
       <div><h4>Explore</h4><a onClick={()=>scrollTo('packages')}>Packages</a><a onClick={()=>scrollTo('safety')}>Our promise</a><a onClick={()=>scrollTo('booking')}>Seat registration</a></div>
       <div><h4>Contact</h4><p>Main Gate KIU, Nomal Road,<br/>Gilgit, 15100</p><a href="tel:+923119933029">+92 311 9933029</a><a href="tel:+923554564329">+92 355 4564329</a><a href="mailto:securedrop.smc.pvt@gmail.com">securedrop.smc.pvt@gmail.com</a></div>
       <div><h4>Need a ride?</h4><p>Tell us your route and preferred shift. We'll help you find the right option.</p><a className="footerWhatsapp" href="https://wa.me/923119933029">Chat on WhatsApp <ArrowRight size={15}/></a></div>
-    </div><div className="footerBottom"><div className="wrap"><span>© {new Date().getFullYear()} SecureDrop. All rights reserved.</span><span>Made for Gilgit, with care.</span><button onClick={()=>{if(user){if(admin)setAdminOpen(true);else setCustomerOpen(true)}else{setAuthMode('login');setShowLogin(true)}}} className="adminLink">{user?(admin?'Admin dashboard':'My customer account'):'Sign in / Create account'}</button></div></div></footer>
+    </div><div className="footerBottom"><div className="wrap"><span>© {new Date().getFullYear()} SecureDrop. All rights reserved.</span><span>Made for Gilgit, with care.</span></div></div></footer>
 
     <a className="floatWhats" href="https://wa.me/923119933029?text=Assalam-o-Alaikum%20SecureDrop%2C%20I%20need%20transport%20information." target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp"><Phone size={23}/></a>
 
