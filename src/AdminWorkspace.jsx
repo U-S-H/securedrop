@@ -13,6 +13,20 @@ const tabs = [
 
 export default function AdminWorkspace({ bookings, changeStatus, changePaymentStatus, currentUser, changeCredentials, onClose, onSignOut }) {
   const [tab, setTab] = useState('bookings');
+  const [bookingSearch, setBookingSearch] = useState('');
+  const [bookingFilter, setBookingFilter] = useState('all');
+  const filteredBookings = bookings.filter(b => {
+    const term = bookingSearch.trim().toLowerCase();
+    const matchesText = !term || [b.fullName,b.phone,b.email,b.pickup,b.dropoff,b.transactionId].some(value => String(value || '').toLowerCase().includes(term));
+    const matchesStatus = bookingFilter === 'all' || (bookingFilter === 'payment_review' ? ['under_review','proof_uploading'].includes(b.paymentStatus) : (b.status || 'pending') === bookingFilter);
+    return matchesText && matchesStatus;
+  });
+  const verifiedOnlineTotal = bookings.filter(b => b.paymentStatus === 'paid').reduce((sum,b) => sum + (Number(b.paymentAmount) || 0), 0);
+  const shareBookingUpdate = b => {
+    const message = 'Assalam-o-Alaikum ' + (b.fullName || 'Customer') + '! SecureDrop booking update:\nRoute: ' + (b.pickup || '') + ' → ' + (b.dropoff || '') + '\nShift: ' + (b.shift || '') + '\nBooking status: ' + (b.status || 'pending') + '\nPayment status: ' + (b.paymentStatus || 'pending') + '\nFor help, contact SecureDrop.';
+    const phone = String(b.phone || '').replace(/\D/g, '').replace(/^0/, '92');
+    window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(message), '_blank', 'noopener,noreferrer');
+  };
   const [vehicles, setVehicles] = useState([]);
   const [routes, setRoutes] = useState([]);
   const [payments, setPayments] = useState([]);
@@ -85,11 +99,11 @@ export default function AdminWorkspace({ bookings, changeStatus, changePaymentSt
       <div><b>{bookings.filter(b=>b.status==='pending').length}</b><small>Pending</small></div>
       <div><b>{bookings.filter(b=>b.status==='confirmed').length}</b><small>Confirmed</small></div>
       <div><b>{paymentSubmissions.filter(p=>p.paymentStatus==='under_review'||p.paymentStatus==='proof_uploading').length}</b><small>Payments to review</small></div>
-      <div><b>{vehicles.length}</b><small>Fleet records</small></div>
+      <div><b>{vehicles.length}</b><small>Fleet records</small></div><div><b>PKR {verifiedOnlineTotal.toLocaleString('en-PK')}</b><small>Verified online payments</small></div>
     </div>
     <nav className="adminTabs">{tabs.map(({id,label,icon:Icon})=><button key={id} className={tab===id?'active':''} onClick={()=>{setTab(id);setError('')}}><Icon size={16}/>{label}</button>)}</nav>
     {error && <p className="adminError" role="alert">{error}</p>}
-    {tab==='bookings' && <div className="tableWrap"><div className="adminSectionTitle"><h3>Booking enquiries</h3><span>Live updates</span></div><table><thead><tr><th>Passenger</th><th>Route</th><th>Shift</th><th>Seats</th><th>Payment choice</th><th>Payment status</th><th>Booking</th></tr></thead><tbody>{bookings.map(b=><tr key={b.id}><td><b>{b.fullName}</b><small>{b.phone}</small><small>{b.category}</small></td><td>{b.pickup} → {b.dropoff}</td><td>{b.shift}</td><td>{b.seats}</td><td>{b.paymentMethod==='online'?'Online transfer':'Cash to driver'}</td><td><select value={b.paymentStatus||(b.paymentMethod==='online'?'awaiting_online':'awaiting_cash')} onChange={e=>changePaymentStatus(b.id,e.target.value)}><option value="awaiting_cash">Cash to collect</option><option value="awaiting_online">Online proof pending</option><option value="paid">Paid / verified</option></select></td><td><span className={'status '+b.status}>{b.status}</span><select value={b.status||'pending'} onChange={e=>changeStatus(b.id,e.target.value)}><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="cancelled">Cancelled</option></select></td></tr>)}</tbody></table>{bookings.length===0&&<p className="empty">Abhi koi booking enquiry nahi hai.</p>}</div>}
+    {tab==='bookings' && <div className="tableWrap"><div className="adminSectionTitle"><h3>Booking enquiries</h3><span>{filteredBookings.length} of {bookings.length} · Live updates</span></div><div className="bookingTools"><input aria-label="Search bookings" value={bookingSearch} onChange={e=>setBookingSearch(e.target.value)} placeholder="Search name, phone, route or reference…"/><select aria-label="Filter bookings" value={bookingFilter} onChange={e=>setBookingFilter(e.target.value)}><option value="all">All bookings</option><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="cancelled">Cancelled</option><option value="payment_review">Payment review</option></select></div><table><thead><tr><th>Passenger</th><th>Route</th><th>Shift</th><th>Seats</th><th>Payment choice</th><th>Payment status</th><th>Booking</th></tr></thead><tbody>{filteredBookings.map(b=><tr key={b.id}><td><b>{b.fullName}</b><small>{b.phone}</small><small>{b.category}</small></td><td>{b.pickup} → {b.dropoff}</td><td>{b.shift}</td><td>{b.seats}</td><td>{b.paymentMethod==='online'?'Online transfer':'Cash to driver'}</td><td><select value={b.paymentStatus||(b.paymentMethod==='online'?'awaiting_online':'awaiting_cash')} onChange={e=>changePaymentStatus(b.id,e.target.value)}><option value="awaiting_cash">Cash to collect</option><option value="awaiting_online">Online proof pending</option><option value="paid">Paid / verified</option></select></td><td><span className={'status '+b.status}>{b.status || 'pending'}</span><select value={b.status||'pending'} onChange={e=>changeStatus(b.id,e.target.value)}><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="cancelled">Cancelled</option></select><button type="button" className="bookingWhats" onClick={()=>shareBookingUpdate(b)}>WhatsApp update</button></td></tr>)}</tbody></table>{filteredBookings.length===0&&<p className="empty">{bookings.length===0?'Abhi koi booking enquiry nahi hai.':'No bookings match this search or filter.'}</p>}</div>}
     {tab==='vehicles' && <div className="adminModule">
       <form className="adminEditor" onSubmit={e=>save('vehicles',e)}><div className="adminSectionTitle"><h3>{editing.vehicles?'Edit vehicle':'Add vehicle & driver'}</h3><CarFront size={18}/></div><div className="adminFields">
         <label>Vehicle name / model<input required value={forms.vehicles.name} onChange={e=>setField('vehicles','name',e.target.value)} placeholder="e.g. Vehicle model"/></label>
