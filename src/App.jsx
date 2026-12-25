@@ -81,7 +81,12 @@ function App(){
     } catch(err) { setNotice(err.code==='auth/email-already-in-use'?'This email already has an account. Please sign in.':err.code==='auth/weak-password'?'Password must be at least 6 characters.':'Could not sign in or create account. Check details and Firebase Authentication settings.'); }
     finally { setBusy(false); }
   }
-  async function changeStatus(id,status){ await update(ref(database,`bookings/${id}`),{status,updatedAt:Date.now()}); }\n  async function changePaymentStatus(id,paymentStatus){ await update(ref(database,`bookings/${id}`),{paymentStatus,paymentUpdatedAt:Date.now()}); }\n  async function changeAdminCredentials({currentPassword,newEmail,newPassword}){\n    if(!auth.currentUser?.email) throw new Error('Admin account email unavailable.');\n    const credential=EmailAuthProvider.credential(auth.currentUser.email,currentPassword);\n    await reauthenticateWithCredential(auth.currentUser,credential);\n    if(newEmail && newEmail!==auth.currentUser.email) await updateEmail(auth.currentUser,newEmail);\n    if(newPassword) await updatePassword(auth.currentUser,newPassword);\n  }
+  async function changeStatus(id,status){ await update(ref(database,`bookings/${id}`),{status,updatedAt:Date.now()}); }\n  async function changePaymentStatus(id,paymentStatus){ await update(ref(database,`bookings/${id}`),{paymentStatus,paymentUpdatedAt:Date.now()}); }\n  async function changeAdminCredentials({currentPassword,newEmail,newPassword}){
+    if(!auth.currentUser?.email) throw new Error('Admin account email unavailable.');
+    const credential=EmailAuthProvider.credential(auth.currentUser.email,currentPassword);
+    await reauthenticateWithCredential(auth.currentUser,credential);
+    if(newEmail && newEmail!==auth.currentUser.email) await updateEmail(auth.currentUser,newEmail);
+    if(newPassword) await updatePassword(auth.currentUser,newPassword);\n  }
   const scrollTo=(id)=>{setMenu(false);document.getElementById(id)?.scrollIntoView({behavior:'smooth'});};
 
   return <div>
