@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { EmailAuthProvider, onAuthStateChanged, createUserWithEmailAndPassword, reauthenticateWithCredential, signInWithEmailAndPassword, signOut, updatePassword, verifyBeforeUpdateEmail, updateProfile } from 'firebase/auth';
 import { equalTo, get, onValue, orderByChild, push, query, ref, set, update } from 'firebase/database';
 import { getDownloadURL, ref as storageRef, uploadBytes } from 'firebase/storage';
@@ -35,6 +35,25 @@ function App(){
   const [booting,setBooting]=useState(true);
   const [paymentMethods,setPaymentMethods]=useState([]);
   const [paymentProof,setPaymentProof]=useState(null);
+  const panelsRef=useRef({showLogin:false,customerOpen:false,adminOpen:false});
+  panelsRef.current={showLogin,customerOpen,adminOpen};
+
+  // Keep the single-page app alive on mobile browser Back. If an overlay is open,
+  // Back closes the topmost overlay first; otherwise it stays on the current page.
+  useEffect(()=>{
+    const keepAppOpen=()=>window.history.pushState({securedropStay:true},'',window.location.href);
+    keepAppOpen();
+    const handleBack=()=>{
+      const panels=panelsRef.current;
+      if(panels.showLogin) setShowLogin(false);
+      else if(panels.customerOpen) setCustomerOpen(false);
+      else if(panels.adminOpen) setAdminOpen(false);
+      setMenu(false);
+      keepAppOpen();
+    };
+    window.addEventListener('popstate',handleBack);
+    return ()=>window.removeEventListener('popstate',handleBack);
+  },[]);
   useEffect(()=>{ const timer=window.setTimeout(()=>setBooting(false),1400); return ()=>window.clearTimeout(timer); },[]);
 
   useEffect(()=>onValue(ref(database,'paymentMethods'),snap=>setPaymentMethods(Object.entries(snap.val()||{}).map(([id,m])=>({id,...m})).filter(m=>m.active!==false))),[]);
