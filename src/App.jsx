@@ -24,7 +24,7 @@ function App(){
   const [admin,setAdmin]=useState(false);
   const [adminOpen,setAdminOpen]=useState(false);
   const [bookings,setBookings]=useState([]);
-  const [form,setForm]=useState({fullName:'',phone:'',category:categories[0],pickup:areas[0],dropoff:'',shift:shifts[0],seats:'1',notes:''});
+  const [form,setForm]=useState({fullName:'',phone:'',category:categories[0],pickup:areas[0],dropoff:'',shift:shifts[0],seats:'1',paymentMethod:'cash',notes:''});
   const [login,setLogin]=useState({email:'',password:''});
   const [showLogin,setShowLogin]=useState(false);
 
@@ -45,7 +45,7 @@ function App(){
   },[admin]);
 
   const updateField=(e)=>setForm(p=>({...p,[e.target.name]:e.target.value}));
-  const waMessage=useMemo(()=>`Assalam-o-Alaikum SecureDrop! I would like to enquire about a seat.\n\nName: ${form.fullName}\nPhone: ${form.phone}\nCategory: ${form.category}\nPickup: ${form.pickup}\nDrop-off: ${form.dropoff}\nShift: ${form.shift}\nSeats: ${form.seats}\nNotes: ${form.notes||'None'}`,[form]);
+  const waMessage=useMemo(()=>`Assalam-o-Alaikum SecureDrop! I would like to enquire about a seat.\n\nName: ${form.fullName}\nPhone: ${form.phone}\nCategory: ${form.category}\nPickup: ${form.pickup}\nDrop-off: ${form.dropoff}\nShift: ${form.shift}\nSeats: ${form.seats}\nPayment choice: ${form.paymentMethod==='cash'?'Cash paid directly to driver':'Online transfer'}\nNotes: ${form.notes||'None'}`,[form]);
   async function submitBooking(e){
     e.preventDefault(); setBusy(true); setNotice('');
     const booking={...form,status:'pending',createdAt:Date.now()};
@@ -66,7 +66,7 @@ function App(){
     catch { setNotice('Login failed. Please check your admin email and password.'); }
     finally { setBusy(false); }
   }
-  async function changeStatus(id,status){ await update(ref(database,`bookings/${id}`),{status,updatedAt:Date.now()}); }
+  async function changeStatus(id,status){ await update(ref(database,`bookings/${id}`),{status,updatedAt:Date.now()}); }\n  async function changePaymentStatus(id,paymentStatus){ await update(ref(database,`bookings/${id}`),{paymentStatus,paymentUpdatedAt:Date.now()}); }
   const scrollTo=(id)=>{setMenu(false);document.getElementById(id)?.scrollIntoView({behavior:'smooth'});};
 
   return <div>
@@ -101,8 +101,8 @@ function App(){
         <label className="wide">Rider category<select name="category" value={form.category} onChange={updateField}>{categories.map(x=><option key={x}>{x}</option>)}</select></label>
         <label>Pickup area<select name="pickup" value={form.pickup} onChange={updateField}>{areas.map(x=><option key={x}>{x}</option>)}</select></label><label>Drop-off point<input name="dropoff" value={form.dropoff} onChange={updateField} placeholder="Where are you going?" required/></label>
         <label>Preferred shift<select name="shift" value={form.shift} onChange={updateField}>{shifts.map(x=><option key={x}>{x}</option>)}</select></label><label>Number of seats<select name="seats" value={form.seats} onChange={updateField}>{[1,2,3,4,5,6].map(x=><option key={x}>{x}</option>)}</select></label>
-        <label className="wide">Additional instructions <textarea name="notes" value={form.notes} onChange={updateField} placeholder="Any timing or travel details we should know?"/></label></div>
-        <button className="primary submit" disabled={busy}>{busy?'Sending request…':'Submit booking request'} <ArrowRight size={18}/></button><p className="formDisclaimer">Submitting sends your enquiry to SecureDrop and opens WhatsApp for confirmation. A booking is not confirmed until our team responds.</p>{notice&&<p className="notice" role="status">{notice}</p>}
+        <label className="wide">Payment preference<select name="paymentMethod" value={form.paymentMethod} onChange={updateField}><option value="cash">Cash — pay directly to the driver</option><option value="online">Online transfer — share transaction proof</option></select></label>\n        <label className="wide">Additional instructions <textarea name="notes" value={form.notes} onChange={updateField} placeholder="Any timing or travel details we should know?"/></label></div>
+        <button className="primary submit" disabled={busy}>{busy?'Sending request…':'Submit booking request'} <ArrowRight size={18}/></button><p className="formDisclaimer">Submitting sends your enquiry to SecureDrop and opens WhatsApp for confirmation. Choose cash to pay the driver directly, or online transfer and share proof with our team. Booking and payment are confirmed by SecureDrop.</p>{notice&&<p className="notice" role="status">{notice}</p>}
       </form></div></section>
 
       <section className="about section" id="about"><div className="wrap aboutGrid"><div><div className="eyebrow dark">ROOTED IN GILGIT</div><h2>Local journeys.<br/><em>Lasting trust.</em></h2></div><div><p>SecureDrop is being built around a simple belief: dependable transport can make education, work and family life more accessible. We want every passenger to feel heard, respected and informed.</p><p>Have a route in mind or want to discuss a monthly arrangement? Reach out and let's plan it together.</p><button className="textlink" onClick={()=>scrollTo('contact')}>Get in touch <ArrowRight size={16}/></button></div></div></section>
@@ -118,7 +118,7 @@ function App(){
 
     {showLogin&&<div className="modalBackdrop" onClick={()=>setShowLogin(false)}><form className="modal" onClick={e=>e.stopPropagation()} onSubmit={doLogin}><button type="button" className="modalClose" onClick={()=>setShowLogin(false)}><X/></button><div className="eyebrow dark">SECUREDROP TEAM</div><h3>Admin sign in</h3><label>Email<input type="email" value={login.email} onChange={e=>setLogin({...login,email:e.target.value})} required/></label><label>Password<input type="password" value={login.password} onChange={e=>setLogin({...login,password:e.target.value})} required/></label><button className="primary submit" disabled={busy}>Sign in <ArrowRight size={17}/></button><small>Admin access is restricted to accounts listed in the Firebase admins collection.</small></form></div>}
 
-    {adminOpen&&admin&&<AdminWorkspace bookings={bookings} changeStatus={changeStatus} onClose={()=>setAdminOpen(false)} onSignOut={()=>signOut(auth)}/>}
+    {adminOpen&&admin&&<AdminWorkspace bookings={bookings} changeStatus={changeStatus} changePaymentStatus={changePaymentStatus} onClose={()=>setAdminOpen(false)} onSignOut={()=>signOut(auth)}/>}
     {adminOpen&&user&&!admin&&<div className="adminDenied"><button onClick={()=>setAdminOpen(false)}><X/></button><h3>Admin permission required</h3><p>This account is signed in, but it is not listed as an active SecureDrop admin.</p></div>}
   </div>
 }
