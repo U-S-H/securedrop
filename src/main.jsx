@@ -36,9 +36,19 @@ class AppErrorBoundary extends React.Component {
 
 const rootElement = document.getElementById('root');
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/securedrop/sw.js', { scope: '/securedrop/' })
-      .catch(error => console.error('SecureDrop offline support could not be enabled:', error));
+  window.addEventListener('load', async () => {
+    try {
+      const registration = await navigator.serviceWorker.register('/securedrop/sw.js', { scope: '/securedrop/', updateViaCache: 'none' });
+      registration.update().catch(() => {});
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (refreshing) return;
+        refreshing = true;
+        window.location.reload();
+      });
+    } catch (error) {
+      console.error('SecureDrop offline support could not be enabled:', error);
+    }
   });
 }
 if (rootElement) {

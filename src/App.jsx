@@ -174,7 +174,7 @@ function App(){
     <div className="topline"><div className="wrap topinner"><span><MapPin size={14}/> Main Gate KIU, Nomal Road, Gilgit</span><span><Phone size={14}/> +92 311 9933029</span></div></div>
     <header className="header"><div className="wrap nav">
       <a className="brand" href="#"><span className="brandmark"><ShieldCheck size={25}/></span><span>SECURE<span className="gold">DROP</span><small>SAFE RIDES. PEACE OF MIND.</small></span></a>
-      <button className="mobileToggle" onClick={()=>setMenu(!menu)} aria-label="Toggle menu">{menu?<X/>:<Menu/>}</button>
+      <div className="headerActions"><button className="mobileAccount" onClick={()=>{if(user){if(admin)setAdminOpen(true);else setCustomerOpen(true)}else{setAuthMode('login');setShowLogin(true)}}}>{user?(admin?'Admin':'My account'):'Sign in'}</button><button className="mobileToggle" onClick={()=>setMenu(!menu)} aria-label="Toggle menu">{menu?<X/>:<Menu/>}</button></div>
       <nav className={menu?'navlinks open':'navlinks'}><a onClick={()=>scrollTo('home')}>Home</a><a onClick={()=>scrollTo('packages')}>Packages</a><a onClick={()=>scrollTo('safety')}>Our Promise</a><a onClick={()=>scrollTo('about')}>About</a><a onClick={()=>scrollTo('contact')}>Contact</a><button className="navAccount" onClick={()=>{setMenu(false);if(user){if(admin)setAdminOpen(true);else setCustomerOpen(true)}else{setAuthMode('login');setShowLogin(true)}}}>{user?(admin?'Admin dashboard':'My account'):'Sign in / Sign up'}</button><button className="navcta" onClick={()=>scrollTo('booking')}>Book a Seat <ArrowRight size={16}/></button></nav>
     </div></header>
 
