@@ -56,3 +56,17 @@
 .primary,.navcta,.secondary{transition:transform .2s ease,box-shadow .2s ease}.primary:hover,.navcta:hover{transform:translateY(-2px);box-shadow:0 9px 22px #173e3326}
 @keyframes heroRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.welcomeLoader,.loaderMark,.loaderTrack span,.heroContent{animation:none!important}.welcomeLoader{display:none}.package,.primary,.navcta,.secondary{transition:none}}
+
+
+.journeySteps{padding:88px 0;background:#f3f2eb;border-top:1px solid #e8e7dc;border-bottom:1px solid #e8e7dc}
+.stepsHeading{display:flex;align-items:end;justify-content:space-between;gap:45px;margin-bottom:34px}
+.stepsHeading h2{font:800 clamp(38px,5vw,58px)/1.05 Manrope,sans-serif;letter-spacing:-2.5px;color:#173e33;margin:14px 0 0}
+.stepsHeading h2 em{font-family:Georgia,serif;color:#b28b4d;font-weight:400}
+.stepsHeading>p{max-width:390px;color:#78837c;font-size:13px;line-height:1.9;margin:0 0 5px}
+.stepsGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.stepsGrid article{position:relative;min-height:220px;padding:25px;background:#fff;border:1px solid #e8e8df;box-shadow:0 12px 35px #183b2c08}
+.stepsGrid article>span{position:absolute;right:22px;top:20px;color:#b59a68;font:700 11px Manrope;letter-spacing:1px}
+.stepIcon{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:#edf2ec;color:#1b503c;font-size:20px}
+.stepsGrid h3{font:700 17px Manrope;color:#173e33;margin:25px 0 9px}
+.stepsGrid p{font-size:11px;line-height:1.8;color:#7a857d;margin:0;max-width:280px}
+@media(max-width:650px){.journeySteps{padding:65px 0}.stepsHeading{display:block}.stepsHeading>p{margin-top:18px}.stepsGrid{grid-template-columns:1fr}.stepsGrid article{min-height:185px}.stepsGrid h3{margin-top:18px}}
