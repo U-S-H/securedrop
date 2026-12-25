@@ -86,7 +86,8 @@ function App(){
     const credential=EmailAuthProvider.credential(auth.currentUser.email,currentPassword);
     await reauthenticateWithCredential(auth.currentUser,credential);
     if(newEmail && newEmail!==auth.currentUser.email) await updateEmail(auth.currentUser,newEmail);
-    if(newPassword) await updatePassword(auth.currentUser,newPassword);\n  }
+    if(newPassword) await updatePassword(auth.currentUser,newPassword);
+  }
   const scrollTo=(id)=>{setMenu(false);document.getElementById(id)?.scrollIntoView({behavior:'smooth'});};
 
   return <div>
