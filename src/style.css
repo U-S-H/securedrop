@@ -145,3 +145,5 @@ button, .navlinks a, .textlink { touch-action: manipulation; }
 .navAccount{border:1px solid #b9c8bd;background:transparent;color:#173e33;padding:11px 14px;border-radius:4px;font-size:12px;font-weight:700;white-space:nowrap;transition:background .2s ease,border-color .2s ease}
 .navAccount:hover{background:#edf2ec;border-color:#8da895}
 @media(max-width:650px){.navAccount{width:100%;min-height:44px}.navcta{width:100%}}
+
+.authNotice{margin:0;padding:11px 12px;border-radius:4px;background:#edf5ed;color:#28543d;font-size:11px;line-height:1.6}.authForgot{justify-self:end;margin-top:-8px}

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { EmailAuthProvider, onAuthStateChanged, createUserWithEmailAndPassword, reauthenticateWithCredential, signInWithEmailAndPassword, signOut, updatePassword, verifyBeforeUpdateEmail, updateProfile } from 'firebase/auth';
+import { EmailAuthProvider, onAuthStateChanged, createUserWithEmailAndPassword, reauthenticateWithCredential, sendPasswordResetEmail, signInWithEmailAndPassword, signOut, updatePassword, verifyBeforeUpdateEmail, updateProfile } from 'firebase/auth';
 import { equalTo, get, onValue, orderByChild, push, query, ref, set, update } from 'firebase/database';
 import { ArrowRight, ShieldCheck, Clock3, MapPin, Users, Menu, X, Phone, Instagram, Facebook, CheckCircle2, CarFront, HeartHandshake, LifeBuoy, ChevronDown, LockKeyhole, LogOut, CalendarDays } from 'lucide-react';
 import { auth, database } from './firebase';
@@ -61,7 +61,6 @@ function App(){
   const [form,setForm]=useState({fullName:'',phone:'',category:categories[0],pickup:areas[0],dropoff:'',shift:shifts[0],seats:'1',paymentMethod:'cash',paymentAmount:'',transactionId:'',notes:''});
   const [login,setLogin]=useState({email:'',password:''});
   const [showLogin,setShowLogin]=useState(false);
-  const [booting,setBooting]=useState(true);
   const [paymentMethods,setPaymentMethods]=useState([]);
   const [paymentProof,setPaymentProof]=useState(null);
   const panelsRef=useRef({showLogin:false,customerOpen:false,adminOpen:false});
@@ -83,7 +82,6 @@ function App(){
     window.addEventListener('popstate',handleBack);
     return ()=>window.removeEventListener('popstate',handleBack);
   },[]);
-  useEffect(()=>{ const timer=window.setTimeout(()=>setBooting(false),1400); return ()=>window.clearTimeout(timer); },[]);
 
   useEffect(()=>onValue(ref(database,'paymentMethods'),snap=>setPaymentMethods(Object.entries(snap.val()||{}).map(([id,m])=>({id,...m})).filter(m=>m.active!==false))),[]);
 
@@ -144,13 +142,21 @@ function App(){
   async function doLogin(e){
     e.preventDefault(); setBusy(true); setNotice('');
     try {
+      if(authMode==='reset'){
+        await sendPasswordResetEmail(auth,login.email.trim());
+        setNotice('If an account exists for this email, a password reset link has been sent. Please check your inbox and spam folder.');
+        setBusy(false);
+        return;
+      }
       if(authMode==='register'){ const credential=await createUserWithEmailAndPassword(auth,login.email,login.password); if(registerName.trim()) await updateProfile(credential.user,{displayName:registerName.trim()}); }
       else { await signInWithEmailAndPassword(auth,login.email,login.password); }
       const signed=auth.currentUser; const adminSnap=await get(ref(database,'admins/'+signed.uid));
       const isAdmin=adminSnap.exists() && adminSnap.val()?.active!==false; setShowLogin(false);
       if(isAdmin){setAdminOpen(true);setCustomerOpen(false);} else {setCustomerOpen(true);setAdminOpen(false);}
-      setLogin({email:'',password:''}); setRegisterName('');
-    } catch(err) { setNotice(err.code==='auth/email-already-in-use'?'This email already has an account. Please sign in.':err.code==='auth/weak-password'?'Password must be at least 6 characters.':'Could not sign in or create account. Check details and Firebase Authentication settings.'); }
+      setLogin({email:'',password:''}); setRegisterName(''); setNotice('');
+    } catch(err) {
+      setNotice(err.code==='auth/email-already-in-use'?'This email already has an account. Please sign in.':err.code==='auth/weak-password'?'Password must be at least 6 characters.':err.code==='auth/invalid-email'?'Please enter a valid email address.':err.code==='auth/invalid-credential'?'Email or password is incorrect.':'We could not complete this request. Please check your details and try again.');
+    }
     finally { setBusy(false); }
   }
   async function changeStatus(id,status){ await update(ref(database,`bookings/${id}`),{status,updatedAt:Date.now()}); }
@@ -165,7 +171,6 @@ function App(){
   const scrollTo=(id)=>{setMenu(false);document.getElementById(id)?.scrollIntoView({behavior:'smooth'});};
 
   return <div>
-    {booting&&<div className="welcomeLoader" role="status" aria-label="Welcome to SecureDrop"><div className="loaderMark"><ShieldCheck size={34}/></div><div className="loaderWord">SECURE<span>DROP</span></div><p>SAFE RIDES. PEACE OF MIND.</p><div className="loaderTrack"><span/></div><small>WELCOME TO GILGIT</small></div>}
     <div className="topline"><div className="wrap topinner"><span><MapPin size={14}/> Main Gate KIU, Nomal Road, Gilgit</span><span><Phone size={14}/> +92 311 9933029</span></div></div>
     <header className="header"><div className="wrap nav">
       <a className="brand" href="#"><span className="brandmark"><ShieldCheck size={25}/></span><span>SECURE<span className="gold">DROP</span><small>SAFE RIDES. PEACE OF MIND.</small></span></a>
@@ -218,7 +223,7 @@ function App(){
 
     <a className="floatWhats" href="https://wa.me/923119933029?text=Assalam-o-Alaikum%20SecureDrop%2C%20I%20need%20transport%20information." target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp"><Phone size={23}/></a>
 
-    {showLogin&&<div className="modalBackdrop" onClick={()=>setShowLogin(false)}><form className="modal" onClick={e=>e.stopPropagation()} onSubmit={doLogin}><button type="button" className="modalClose" onClick={()=>setShowLogin(false)}><X/></button><div className="eyebrow dark">SECUREDROP TEAM</div><h3>{authMode==='register'?'Create customer account':'Sign in to SecureDrop'}</h3>{authMode==='register'&&<label>Full name<input value={registerName} onChange={e=>setRegisterName(e.target.value)} required/></label>}<label>Email<input type="email" value={login.email} onChange={e=>setLogin({...login,email:e.target.value})} required/></label><label>Password<input type="password" value={login.password} onChange={e=>setLogin({...login,password:e.target.value})} required/></label><button className="primary submit" disabled={busy}>{busy?'Please wait…':authMode==='register'?'Create account':'Sign in'} <ArrowRight size={17}/></button><small>Admin accounts open the admin dashboard. Customer accounts open the customer area. Admin access is granted separately.</small><button type="button" className="textlink" onClick={()=>setAuthMode(authMode==='register'?'login':'register')}>{authMode==='register'?'Already have an account? Sign in':'New to SecureDrop? Create an account'}</button></form></div>}
+    {showLogin&&<div className="modalBackdrop" onClick={()=>setShowLogin(false)}><form className="modal" onClick={e=>e.stopPropagation()} onSubmit={doLogin}><button type="button" className="modalClose" onClick={()=>{setShowLogin(false);setNotice('')}}><X/></button><div className="eyebrow dark">SECUREDROP ACCOUNT</div><h3>{authMode==='register'?'Create customer account':authMode==='reset'?'Reset your password':'Sign in to SecureDrop'}</h3>{authMode==='register'&&<label>Full name<input value={registerName} onChange={e=>setRegisterName(e.target.value)} required/></label>}<label>Email<input type="email" autoComplete="email" value={login.email} onChange={e=>setLogin({...login,email:e.target.value})} required/></label>{authMode!=='reset'&&<label>Password<input type="password" autoComplete={authMode==='register'?'new-password':'current-password'} value={login.password} onChange={e=>setLogin({...login,password:e.target.value})} minLength={6} required/></label>}{notice&&<p className="authNotice" role="status">{notice}</p>}<button className="primary submit" disabled={busy}>{busy?'Please wait…':authMode==='register'?'Create account':authMode==='reset'?'Send reset link':'Sign in'} <ArrowRight size={17}/></button>{authMode==='login'&&<button type="button" className="textlink authForgot" onClick={()=>{setNotice('');setAuthMode('reset')}}>Forgot password?</button>}{authMode==='reset'?<button type="button" className="textlink" onClick={()=>{setNotice('');setAuthMode('login')}}>Back to sign in</button>:<><small>Admin accounts open the admin dashboard. Customer accounts open the customer area. Admin access is granted separately.</small><button type="button" className="textlink" onClick={()=>{setNotice('');setAuthMode(authMode==='register'?'login':'register')}}>{authMode==='register'?'Already have an account? Sign in':'New to SecureDrop? Create an account'}</button></>}</form></div>}
 
     {customerOpen&&user&&!admin&&<div className="modalBackdrop customerBackdrop"><section className="modal customerDashboard"><button type="button" className="modalClose" onClick={()=>setCustomerOpen(false)}><X/></button><div className="eyebrow dark">CUSTOMER AREA</div><h3>Welcome{user.displayName?`, ${user.displayName}`:''}</h3><p>{user.email}</p><h4>Your bookings</h4>{customerBookings.length===0?<p className="empty">Your account-linked bookings will appear here. Sign in before booking to see your request here.</p>:customerBookings.map(b=>{const stage=bookingStage(b.status);return <article className="customerBooking" key={b.id}><div className="customerBookingHead"><b>{b.pickup} → {b.dropoff}</b><span className={'status '+(b.status||'pending')}>{b.status||'pending'}</span></div><small>{b.category} · {b.shift} · {b.seats} seat(s)</small>{stage>=0&&<div className="customerProgress" aria-label={stage===2?'Booking confirmed':'Booking awaiting confirmation'}><span className="done"/><span className={stage>=2?'done':''}/><span className={stage>=2?'done':''}/></div>}<p className="customerStatusNote">{bookingStageLabel(b.status)}</p><small>Payment: {paymentLabel(b.paymentStatus)}</small><small>{b.paymentMethod==='cash'?'Cash to driver':'Online payment · PKR '+(b.paymentAmount||'—')}</small><small>{b.transactionId?'Reference: '+b.transactionId:''}</small><small>{b.updatedAt?'Last booking update: '+new Date(b.updatedAt).toLocaleString():''}</small></article>})}<button className="secondary" onClick={()=>{setCustomerOpen(false);signOut(auth)}}>Sign out</button></section></div>}
     {adminOpen&&admin&&<AdminWorkspace bookings={bookings} changeStatus={changeStatus} changePaymentStatus={changePaymentStatus} currentUser={user} changeCredentials={changeAdminCredentials} onClose={()=>setAdminOpen(false)} onSignOut={()=>signOut(auth)}/>}
