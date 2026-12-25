@@ -10,7 +10,7 @@ const tabs = [
   { id: 'payments', label: 'Monthly payments', icon: CreditCard },
 ];
 
-export default function AdminWorkspace({ bookings, changeStatus, onClose, onSignOut }) {
+export default function AdminWorkspace({ bookings, changeStatus, changePaymentStatus, onClose, onSignOut }) {
   const [tab, setTab] = useState('bookings');
   const [vehicles, setVehicles] = useState([]);
   const [routes, setRoutes] = useState([]);
@@ -18,7 +18,7 @@ export default function AdminWorkspace({ bookings, changeStatus, onClose, onSign
   const [forms, setForms] = useState({
     vehicles: { name: '', registration: '', seats: '', driver: '', driverPhone: '', status: 'available', firstAid: false },
     routes: { name: '', pickup: '', dropoff: '', shift: 'Morning', active: true, notes: '' },
-    payments: { passenger: '', phone: '', month: new Date().toISOString().slice(0, 7), amount: '', status: 'pending', reference: '' }
+    payments: { passenger: '', phone: '', month: new Date().toISOString().slice(0, 7), amount: '', method: 'cash', status: 'pending', reference: '' }
   });
   const [editing, setEditing] = useState({ vehicles: '', routes: '', payments: '' });
   const [saving, setSaving] = useState(false);
@@ -38,7 +38,7 @@ export default function AdminWorkspace({ bookings, changeStatus, onClose, onSign
     const defaults = {
       vehicles: { name: '', registration: '', seats: '', driver: '', driverPhone: '', status: 'available', firstAid: false },
       routes: { name: '', pickup: '', dropoff: '', shift: 'Morning', active: true, notes: '' },
-      payments: { passenger: '', phone: '', month: new Date().toISOString().slice(0, 7), amount: '', status: 'pending', reference: '' }
+      payments: { passenger: '', phone: '', month: new Date().toISOString().slice(0, 7), amount: '', method: 'cash', status: 'pending', reference: '' }
     };
     setForms(old => ({ ...old, [group]: defaults[group] }));
     setEditing(old => ({ ...old, [group]: '' }));
@@ -77,7 +77,7 @@ export default function AdminWorkspace({ bookings, changeStatus, onClose, onSign
     </div>
     <nav className="adminTabs">{tabs.map(({id,label,icon:Icon})=><button key={id} className={tab===id?'active':''} onClick={()=>{setTab(id);setError('')}}><Icon size={16}/>{label}</button>)}</nav>
     {error && <p className="adminError" role="alert">{error}</p>}
-    {tab==='bookings' && <div className="tableWrap"><div className="adminSectionTitle"><h3>Booking enquiries</h3><span>Live updates</span></div><table><thead><tr><th>Passenger</th><th>Route</th><th>Shift</th><th>Seats</th><th>Status</th><th>Update</th></tr></thead><tbody>{bookings.map(b=><tr key={b.id}><td><b>{b.fullName}</b><small>{b.phone}</small><small>{b.category}</small></td><td>{b.pickup} → {b.dropoff}</td><td>{b.shift}</td><td>{b.seats}</td><td><span className={'status '+b.status}>{b.status}</span></td><td><select value={b.status||'pending'} onChange={e=>changeStatus(b.id,e.target.value)}><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="cancelled">Cancelled</option></select></td></tr>)}</tbody></table>{bookings.length===0&&<p className="empty">Abhi koi booking enquiry nahi hai.</p>}</div>}
+    {tab==='bookings' && <div className="tableWrap"><div className="adminSectionTitle"><h3>Booking enquiries</h3><span>Live updates</span></div><table><thead><tr><th>Passenger</th><th>Route</th><th>Shift</th><th>Seats</th><th>Payment choice</th><th>Payment status</th><th>Booking</th></tr></thead><tbody>{bookings.map(b=><tr key={b.id}><td><b>{b.fullName}</b><small>{b.phone}</small><small>{b.category}</small></td><td>{b.pickup} → {b.dropoff}</td><td>{b.shift}</td><td>{b.seats}</td><td>{b.paymentMethod==='online'?'Online transfer':'Cash to driver'}</td><td><select value={b.paymentStatus||(b.paymentMethod==='online'?'awaiting_online':'awaiting_cash')} onChange={e=>changePaymentStatus(b.id,e.target.value)}><option value="awaiting_cash">Cash to collect</option><option value="awaiting_online">Online proof pending</option><option value="paid">Paid / verified</option></select></td><td><span className={'status '+b.status}>{b.status}</span><select value={b.status||'pending'} onChange={e=>changeStatus(b.id,e.target.value)}><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="cancelled">Cancelled</option></select></td></tr>)}</tbody></table>{bookings.length===0&&<p className="empty">Abhi koi booking enquiry nahi hai.</p>}</div>}
     {tab==='vehicles' && <div className="adminModule">
       <form className="adminEditor" onSubmit={e=>save('vehicles',e)}><div className="adminSectionTitle"><h3>{editing.vehicles?'Edit vehicle':'Add vehicle & driver'}</h3><CarFront size={18}/></div><div className="adminFields">
         <label>Vehicle name / model<input required value={forms.vehicles.name} onChange={e=>setField('vehicles','name',e.target.value)} placeholder="e.g. Vehicle model"/></label>
@@ -107,10 +107,10 @@ export default function AdminWorkspace({ bookings, changeStatus, onClose, onSign
         <label>Phone<input value={forms.payments.phone} onChange={e=>setField('payments','phone',e.target.value)} placeholder="Contact number"/></label>
         <label>Billing month<input type="month" required value={forms.payments.month} onChange={e=>setField('payments','month',e.target.value)}/></label>
         <label>Amount (PKR)<input type="number" min="0" required value={forms.payments.amount} onChange={e=>setField('payments','amount',e.target.value)} placeholder="Amount"/></label>
-        <label>Payment status<select value={forms.payments.status} onChange={e=>setField('payments','status',e.target.value)}><option value="pending">Pending</option><option value="paid">Paid</option><option value="overdue">Overdue</option></select></label>
+        <label>Payment method<select value={forms.payments.method} onChange={e=>setField('payments','method',e.target.value)}><option value="cash">Cash to driver</option><option value="online">Online transfer</option></select></label>\n        <label>Payment status<select value={forms.payments.status} onChange={e=>setField('payments','status',e.target.value)}><option value="pending">Pending</option><option value="paid">Paid</option><option value="overdue">Overdue</option></select></label>
         <label>Receipt / reference<input value={forms.payments.reference} onChange={e=>setField('payments','reference',e.target.value)} placeholder="Optional reference"/></label>
       </div><div className="adminFormActions"><button className="primary" disabled={saving}><Plus size={15}/>{saving?'Saving…':'Save payment'}</button>{editing.payments&&<button type="button" className="secondary" onClick={()=>resetForm('payments')}>Cancel edit</button>}</div></form>
-      <div className="tableWrap"><table><thead><tr><th>Passenger</th><th>Month</th><th>Amount</th><th>Status</th><th>Reference</th><th>Actions</th></tr></thead><tbody>{payments.map(p=><tr key={p.id}><td><b>{p.passenger}</b><small>{p.phone}</small></td><td>{p.month}</td><td>{money(p.amount)}</td><td><span className={'status '+(p.status==='paid'?'confirmed':p.status==='overdue'?'cancelled':'pending')}>{p.status}</span></td><td>{p.reference||'—'}</td><td><button className="iconAction" onClick={()=>edit('payments',p)} aria-label="Edit"><RefreshCw size={15}/></button><button className="iconAction danger" onClick={()=>erase('payments',p.id)} aria-label="Delete"><Trash2 size={15}/></button></td></tr>)}</tbody></table>{!payments.length&&<p className="empty">Abhi payment record nahi hai.</p>}</div>
+      <div className="tableWrap"><table><thead><tr><th>Passenger</th><th>Month</th><th>Amount</th><th>Method</th><th>Status</th><th>Reference</th><th>Actions</th></tr></thead><tbody>{payments.map(p=><tr key={p.id}><td><b>{p.passenger}</b><small>{p.phone}</small></td><td>{p.month}</td><td>{money(p.amount)}</td><td>{p.method==='online'?'Online':'Cash'}</td><td><span className={'status '+(p.status==='paid'?'confirmed':p.status==='overdue'?'cancelled':'pending')}>{p.status}</span></td><td>{p.reference||'—'}</td><td><button className="iconAction" onClick={()=>edit('payments',p)} aria-label="Edit"><RefreshCw size={15}/></button><button className="iconAction danger" onClick={()=>erase('payments',p.id)} aria-label="Delete"><Trash2 size={15}/></button></td></tr>)}</tbody></table>{!payments.length&&<p className="empty">Abhi payment record nahi hai.</p>}</div>
     </div>}
   </section>;
 }
