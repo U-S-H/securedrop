@@ -122,3 +122,20 @@ button, .navlinks a, .textlink { touch-action: manipulation; }
 .customerProgress span{height:5px;border-radius:8px;background:#e7ebe5}.customerProgress span.done{background:#2e7752}
 .customerStatusNote{font-size:11px;color:#5d7165;line-height:1.6}
 @media(max-width:650px){.bookingTools{padding:10px;flex-direction:column}.bookingTools input,.bookingTools select{width:100%;min-width:0}.bookingWhats{min-height:36px}.customerBookingHead{align-items:flex-start;flex-direction:column}}
+
+/* Helpful answers and trust-building content */
+.faqSection{padding:86px 0;background:#fbfaf6;border-top:1px solid #ece9df}
+.faqGrid{display:grid;grid-template-columns:.8fr 1.2fr;gap:70px;align-items:start}
+.faqIntro h2{font:800 clamp(36px,4.5vw,54px)/1.08 Manrope,sans-serif;letter-spacing:-2px;color:#173e33;margin:15px 0}
+.faqIntro h2 em{font-family:Georgia,serif;color:#b28b4d;font-weight:400}
+.faqIntro>p{font-size:13px;line-height:1.8;color:#78837c;max-width:320px}
+.faqContact{display:inline-flex;align-items:center;gap:8px;margin-top:20px;color:#8a6b39;font-size:12px;font-weight:700;text-decoration:none}
+.faqList details{border-bottom:1px solid #e7e5dc;padding:19px 2px}
+.faqList details:first-child{border-top:1px solid #e7e5dc}
+.faqList summary{cursor:pointer;list-style:none;position:relative;padding-right:32px;color:#173e33;font:700 14px Manrope}
+.faqList summary::-webkit-details-marker{display:none}
+.faqList summary:after{content:'+';position:absolute;right:3px;top:-4px;color:#b28b4d;font:400 23px Georgia}
+.faqList details[open] summary:after{content:'−'}
+.faqList details p{max-width:610px;margin:12px 30px 0 0;color:#78837c;font-size:12px;line-height:1.85}
+.bookingWhats:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:720px){.faqSection{padding:62px 0}.faqGrid{grid-template-columns:1fr;gap:26px}.faqIntro>p{max-width:100%}.faqList summary{font-size:13px}}
