@@ -38,32 +38,46 @@
   <body>
     <div id="root">
       <main id="startup-loader" role="status" aria-live="polite">
-        <div class="startup-mark" aria-hidden="true"><svg viewBox="0 0 48 48" width="30" height="30" fill="none"><path d="M24 4 40 10v12c0 10-6.8 17.4-16 22C14.8 39.4 8 32 8 22V10L24 4Z" stroke="currentColor" stroke-width="2.4"/><path d="m16 24 5 5 11-12" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-        <div class="startup-name">Secure<span>Drop</span></div>
-        <p>SecureDrop tayyar ho raha hai...</p>
-        <div class="startup-progress" aria-hidden="true"><span></span></div>
+        <div class="startup-glow" aria-hidden="true"></div>
+        <div class="startup-card">
+          <div class="startup-mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48" width="32" height="32" fill="none">
+              <path d="M24 4 40 10v12c0 10-6.8 17.4-16 22C14.8 39.4 8 32 8 22V10L24 4Z" stroke="currentColor" stroke-width="2.4"/>
+              <path d="m16 24 5 5 11-12" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="startup-name">Secure<span>Drop</span></div>
+          <p class="startup-tagline">A better way to get there.</p>
+          <div class="startup-loading"><span class="startup-spinner" aria-hidden="true"></span><span>Loading SecureDrop...</span></div>
+          <div class="startup-progress" aria-hidden="true"><span></span></div>
+        </div>
       </main>
     </div>
     <noscript>
       <main style="padding:32px;font-family:Arial,sans-serif;color:#19382f">
-        <h1>SecureDrop needs JavaScript</h1>
-        <p>Please enable JavaScript in your browser to use booking, accounts, and payment features.</p>
+        <h1>JavaScript is required</h1>
+        <p>Please enable JavaScript in your browser to use SecureDrop booking, account, and payment features.</p>
       </main>
     </noscript>
     <style>
-      #startup-loader{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:#f7f6f0;color:#173e33;font-family:Arial,sans-serif;text-align:center}
-      .startup-mark{width:62px;height:62px;display:grid;place-items:center;border:1px solid #c6a96b;border-radius:19px;background:#173e33;color:#e3c987;box-shadow:0 10px 30px #173e3318;animation:startupFloat 1.8s ease-in-out infinite}
-      .startup-name{margin-top:17px;font-size:25px;font-weight:800;letter-spacing:1px}.startup-name span{color:#b18b4b}
-      #startup-loader p{margin:8px 0 20px;color:#78847c;font-size:12px}
-      .startup-progress{width:116px;height:3px;overflow:hidden;border-radius:5px;background:#e4e6dd}.startup-progress span{display:block;width:42%;height:100%;border-radius:5px;background:#b18b4b;animation:startupMove 1.25s ease-in-out infinite}
-      @keyframes startupMove{0%{transform:translateX(-110%)}100%{transform:translateX(280%)}}@keyframes startupFloat{50%{transform:translateY(-4px)}}
-      @media(prefers-reduced-motion:reduce){.startup-mark,.startup-progress span{animation:none}}
+      #startup-loader{position:relative;isolation:isolate;min-height:100svh;display:grid;place-items:center;overflow:hidden;padding:24px;background:radial-gradient(ellipse at 50% 42%,#fff 0%,#f7f8f4 48%,#edf1eb 100%);color:#173e33;font-family:'DM Sans',Arial,sans-serif;text-align:center}
+      .startup-glow{position:absolute;z-index:-1;width:min(72vw,560px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#dce9df 0%,#eaf0e8 38%,transparent 70%);filter:blur(12px);opacity:.8}
+      .startup-card{width:min(100%,340px);padding:38px 30px 34px;border:1px solid #ffffff;border-radius:28px;background:#ffffffa8;box-shadow:0 24px 80px #173e3310,0 2px 8px #173e3308;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+      .startup-mark{width:68px;height:68px;margin:0 auto;display:grid;place-items:center;border:1px solid #d8c49a;border-radius:21px;background:linear-gradient(145deg,#204b3e,#12372e);color:#e7cc91;box-shadow:0 12px 28px #173e3328;animation:startupFloat 2.4s ease-in-out infinite}
+      .startup-name{margin-top:19px;font:800 27px/1.1 Manrope,Arial,sans-serif;letter-spacing:-1.2px}.startup-name span{color:#b18b4b}
+      .startup-tagline{margin:8px 0 27px;color:#87928a;font-size:12px;letter-spacing:.15px}
+      .startup-loading{display:flex;align-items:center;justify-content:center;gap:10px;color:#52645b;font-size:12px;font-weight:600}
+      .startup-spinner{width:15px;height:15px;border:2px solid #e5e9e1;border-top-color:#b18b4b;border-radius:50%;animation:startupSpin .8s linear infinite}
+      .startup-progress{width:100%;height:3px;margin-top:23px;overflow:hidden;border-radius:8px;background:#e9ede7}
+      .startup-progress span{display:block;width:36%;height:100%;border-radius:8px;background:linear-gradient(90deg,#b18b4b,#d9c18e);animation:startupMove 1.5s cubic-bezier(.4,0,.2,1) infinite}
+      @keyframes startupSpin{to{transform:rotate(360deg)}}@keyframes startupMove{0%{transform:translateX(-110%)}100%{transform:translateX(300%)}}@keyframes startupFloat{50%{transform:translateY(-4px)}}
+      @media(prefers-reduced-motion:reduce){.startup-mark,.startup-spinner,.startup-progress span{animation:none}}
     </style>
     <script>
       window.setTimeout(() => {
         const root = document.getElementById('root');
         if (root && document.getElementById('startup-loader')) {
-          root.innerHTML = '<main style="min-height:100vh;display:grid;place-content:center;padding:24px;font-family:Arial,sans-serif;color:#19382f"><h1>Website start nahi ho saki</h1><p>Internet connection check karein aur website dobara kholein.</p><button onclick="window.location.reload()" style="padding:12px 18px;background:#173e33;color:white;border:0;border-radius:8px">Dobara kholein</button></main>';
+          root.innerHTML = '<main style="min-height:100svh;display:grid;place-content:center;gap:10px;padding:24px;font-family:Arial,sans-serif;color:#19382f;text-align:center"><h1>SecureDrop could not start</h1><p>Please check your internet connection and try again.</p><button onclick="window.location.reload()" style="justify-self:center;padding:12px 20px;background:#173e33;color:white;border:0;border-radius:10px;font-weight:600">Try again</button></main>';
         }
       }, 10000);
     </script>
