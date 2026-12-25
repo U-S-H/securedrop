@@ -36,17 +36,21 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   </head>
   <body>
-    <style>
-      .startup-screen{min-height:100vh;display:grid;place-items:center;background:#f7f8f4;color:#19382f;font-family:Arial,sans-serif}
-      .startup-loading{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:600;letter-spacing:.2px}
-      .startup-spinner{width:18px;height:18px;border:2px solid #d5e1d8;border-top-color:#174b3a;border-radius:50%;animation:startup-spin .8s linear infinite}
-      @keyframes startup-spin{to{transform:rotate(360deg)}}
-    </style>
-    <div id="root">
-      <main class="startup-screen" role="status" aria-live="polite">
-        <div class="startup-loading"><span class="startup-spinner" aria-hidden="true"></span><span>Loading SecureDrop…</span></div>
+    <div id="root"></div>
+    <noscript>
+      <main style="padding:32px;font-family:Arial,sans-serif;color:#19382f">
+        <h1>SecureDrop needs JavaScript</h1>
+        <p>Please enable JavaScript in your browser to use booking, accounts, and payment features.</p>
       </main>
-    </div>
+    </noscript>
+    <script>
+      window.setTimeout(() => {
+        const root = document.getElementById('root');
+        if (root && root.childElementCount === 0) {
+          root.innerHTML = '<main style="min-height:100vh;display:grid;place-content:center;padding:24px;font-family:Arial,sans-serif;color:#19382f"><h1>Website start nahi ho saki</h1><p>Internet connection check karein aur website dobara kholein.</p><button onclick="window.location.reload()" style="padding:12px 18px;background:#173e33;color:white;border:0;border-radius:8px">Dobara kholein</button></main>';
+        }
+      }, 10000);
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
